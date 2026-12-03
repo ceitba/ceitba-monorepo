@@ -587,13 +587,14 @@
     "eyebrow": "Student Center",
     "title": "CEITBA",
     "subtitle": "The voice and executive arm of students at the Instituto Tecnológico de Buenos Aires.",
-    "description": "We work to improve the university experience for every ITBA student, representing their interests, organizing activities, and building tools that make academic life easier."
+    "description": "We work to improve the university experience for every ITBA student, representing their interests, organizing activities, and building tools that make academic life easier.",
+    "ctaScheduler": "Build my schedule",
+    "ctaJoin": "Get involved"
   },
   "home": {
     "benefits": {
       "eyebrow": "What we offer members",
       "title": "Benefits designed for your time at ITBA",
-      "subtitle": "Access to sports, exclusive discounts, events, academic support and student representation. Filter by category in the Benefits tab.",
       "seeAll": "See every benefit"
     },
     "cta": {
@@ -605,8 +606,6 @@
     }
   },
   "apps": {
-    "sectionTitle": "Our tools",
-    "sectionSubtitle": "Platforms developed by the CEITBA IT team for the student community.",
     "scheduler": {
       "label": "Schedule Builder",
       "description": "Generate all possible schedule combinations for your courses and find the perfect arrangement for your semester.",

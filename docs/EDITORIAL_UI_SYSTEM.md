@@ -282,6 +282,44 @@ Mobile:
 </div>
 ```
 
+### Home bento grid
+
+The home page (`pages/HomePage.tsx`) is one grid of tiles of different sizes
+instead of stacked sections: it shows every tool and what the CEITBA is in one
+screen, asymmetric rather than a centered hero (§14).
+
+```
+lg (4 columns)                      sm (2 columns) · mobile: 1 column
+┌───────────┬───────────┐           ┌─────────────┐
+│           │ Scheduler │           │    Hero     │
+│   Hero    ├─────┬─────┤           ├─────────────┤
+│           │News │Bene.│           │  Scheduler  │
+├─────┬─────┼─────┴─────┤           ├──────┬──────┤
+│Apun.│ IA  │   Depts   │           │ News │ Bene │
+├─────┴─────┴───────────┤           ├──────┼──────┤
+│         Join          │           │ Apun │  IA  │
+└───────────────────────┘           ├──────┴──────┤
+                                    │ Depts, Join │
+```
+
+- Every tile is a standard card (§5) through `HomeTile`: `rounded-card`,
+  `border-border`, `shadow-card`, `bg-white dark:bg-night-surface`. Its size
+  comes only from grid spans (`sm:col-span-2`, `lg:row-span-2`…).
+- A tile that is one destination is one link (`HomeTile to`), with the card
+  hover shadow and a mono "Abrir →" foot (`TileCta`). A tile with its own
+  controls (retry, several links) is a `<section>` and its controls stay
+  separate.
+- Two tiles carry color: the hero (`bg-primary-50 dark:bg-night-navy`, with the
+  page's one `primary` button) and the scheduler, the most used tool
+  (`bg-primary dark:bg-primary-700`, `HomeTile brand`, a decorative week drawn
+  with the `subject_color_*` tokens). The rest stay white so color keeps
+  meaning. Join uses the `accent` button, not a second `primary`.
+- Data tiles (benefits, departments) keep the three states of §8 inside the
+  tile: skeletons, `ErrorState compact` with retry, then the list.
+- Gated tools (Apuntes, AI assistants) may be absent: the departments tile
+  spans what is left of its row and a lone gated tile takes the whole `sm` row,
+  so the grid never shows a hole.
+
 ---
 
 ## 5. Card patterns

@@ -25,7 +25,7 @@ One router (a data router, so pages can use `useBlocker`), one shell (`Navbar`, 
 - `src/` root: the shared core and the main site. `api/client.ts` (`apiRequest`/`apiGet`/`apiSend`,
   `ApiError(message, status, code, data)` from the API's `{error, message}` body, the code is in `error`; network
   failures throw `NETWORK_ERROR`), `store/authStore.ts` + `prefsStore.ts` (hand-rolled module-level stores),
-  `context/ThemeContext`, `components/`, `pages/sections/` (public home tabs), `pages/manage/` (STAFF-only admin),
+  `context/ThemeContext`, `components/`, `pages/sections/` (the home bento tiles and the Beneficios page), `pages/manage/` (STAFF-only admin),
   `pages/apuntes/`. Guards: `AuthGuard`, `StaffGuard`, `CapabilityGuard` (`apps/api/docs/CAPABILITIES.md`).
 - `src/scheduler/`: the scheduler section, lazily mounted at `/scheduler/*` (`SchedulerApp.tsx`).
 - `src/newsletter/`: the newsletter section, lazily mounted at `/newsletter/*` (`NewsletterApp.tsx`); its admin

@@ -587,13 +587,14 @@
     "eyebrow": "Centro de Estudiantes",
     "title": "CEITBA",
     "subtitle": "La voz y el brazo ejecutor de los estudiantes del Instituto Tecnológico de Buenos Aires.",
-    "description": "Trabajamos para mejorar la experiencia universitaria de cada estudiante ITBA, representando sus intereses, organizando actividades y gestionando herramientas que hacen la vida académica más fácil."
+    "description": "Trabajamos para mejorar la experiencia universitaria de cada estudiante ITBA, representando sus intereses, organizando actividades y gestionando herramientas que hacen la vida académica más fácil.",
+    "ctaScheduler": "Armar mi horario",
+    "ctaJoin": "Sumate"
   },
   "home": {
     "benefits": {
       "eyebrow": "Lo que ofrecemos a los socios",
       "title": "Beneficios pensados para tu paso por el ITBA",
-      "subtitle": "Acceso a deportes, descuentos exclusivos, eventos, apoyo académico y representación estudiantil. Filtrá por categoría dentro de la sección Beneficios.",
       "seeAll": "Ver todos los beneficios"
     },
     "cta": {
@@ -605,8 +606,6 @@
     }
   },
   "apps": {
-    "sectionTitle": "Nuestras herramientas",
-    "sectionSubtitle": "Plataformas desarrolladas por el equipo IT de CEITBA para la comunidad estudiantil.",
     "scheduler": {
       "label": "Combinador de horarios",
       "description": "Generá todas las combinaciones posibles de horarios para tus materias y encontrá el arreglo perfecto para tu cuatrimestre.",
