@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { IconButton, buttonClass } from '../ui'
 
-// Zoom toolbar shared by the wiki graph and the correlatividades map:
+// Zoom toolbar for the wiki graph:
 // − / + icon buttons (44px on touch), an optional control between them
 // (e.g. a range slider), then short text buttons for "fit" and "reset".
 export default function ZoomControls({

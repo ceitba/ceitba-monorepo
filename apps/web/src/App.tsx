@@ -25,7 +25,6 @@ const FilePage = lazy(() => import('./pages/apuntes/FilePage'))
 const MyApuntesPage = lazy(() => import('./pages/apuntes/MyApuntesPage'))
 const WikiPage = lazy(() => import('./pages/apuntes/WikiPage'))
 const WikiGraphPage = lazy(() => import('./pages/apuntes/WikiGraphPage'))
-const CorrelativasPage = lazy(() => import('./pages/apuntes/CorrelativasPage'))
 
 // Sections that used to be separate SPAs, each in its own chunk.
 // Administración (staff only): its own chunk, with the queue and its areas.
@@ -91,7 +90,6 @@ function Layout() {
           <Route path="/ia" element={<CapabilityGuard capability="asistentes_ia"><Suspense fallback={<PageFallback />}><AiConnectPage /></Suspense></CapabilityGuard>} />
           <Route path="/apuntes" element={<CapabilityGuard capability="apuntes"><Suspense fallback={<PageFallback />}><ApuntesHomePage /></Suspense></CapabilityGuard>} />
           <Route path="/apuntes/mis-apuntes" element={<CapabilityGuard capability="apuntes"><Suspense fallback={<PageFallback />}><MyApuntesPage /></Suspense></CapabilityGuard>} />
-          <Route path="/apuntes/correlativas" element={<CapabilityGuard capability="apuntes"><Suspense fallback={<PageFallback />}><CorrelativasPage /></Suspense></CapabilityGuard>} />
           <Route path="/apuntes/archivo/:fileId" element={<CapabilityGuard capability="apuntes"><Suspense fallback={<PageFallback />}><FilePage /></Suspense></CapabilityGuard>} />
           <Route path="/apuntes/:subjectId" element={<CapabilityGuard capability="apuntes"><Suspense fallback={<PageFallback />}><SubjectFilesPage /></Suspense></CapabilityGuard>} />
           <Route path="/apuntes/:subjectId/wiki/:slug" element={<CapabilityGuard capability="apuntes"><Suspense fallback={<PageFallback />}><WikiPage /></Suspense></CapabilityGuard>} />
