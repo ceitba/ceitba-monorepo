@@ -3,6 +3,7 @@ import type { CareerColumn, CareerView } from '@ceitba/career-core'
 import { Badge, Button } from '@/components/ui'
 import { STATE_TONE } from '../utils/states'
 import { useColumnLabel } from './labels'
+import ElectiveSections from './ElectiveSections'
 
 // This lists the plan by year and term, then electives by section. Phones always get this view
 export default function CareerList({ view, showStates, onOpen, onMarkColumn }: {
@@ -58,17 +59,7 @@ export default function CareerList({ view, showStates, onOpen, onMarkColumn }: {
           {rows(c.ids)}
         </section>
       ))}
-      {view.electiveSections.length > 0 && (
-        <section className="flex flex-col gap-4" aria-labelledby="career-list-electives">
-          <h2 id="career-list-electives" className="font-display font-bold text-h5 text-ink-primary dark:text-night-text">{t('groups.electives')}</h2>
-          {view.electiveSections.map((s) => (
-            <div key={s.section || '-'}>
-              <h3 className="font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted mb-2">{s.section || t('groups.other')}</h3>
-              {rows(s.ids)}
-            </div>
-          ))}
-        </section>
-      )}
+      <ElectiveSections view={view} headingId="career-list-electives" renderIds={rows} />
     </div>
   )
 }

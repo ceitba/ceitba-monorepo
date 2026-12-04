@@ -6,13 +6,11 @@ import { edgePath, layoutColumns } from '../utils/layout'
 import { useColumnLabel } from './labels'
 import { cardDomId } from '../utils/dom'
 import SubjectCard from './SubjectCard'
+import ElectiveSections from './ElectiveSections'
+import { normalize } from '../utils/search'
 
 const MIN_Z = 0.4
 const MAX_Z = 1.4
-
-function normalize(s: string): string {
-  return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
-}
 
 interface Focus { id: string; up: Set<string>; down: Set<string> }
 
@@ -155,19 +153,12 @@ export default function CareerMap({ view, showStates, onOpen, onMarkColumn }: {
         </div>
       )}
 
-      {view.electiveSections.length > 0 && (
-        <section className={`career-map flex flex-col gap-6 ${focus || matches ? 'has-focus' : ''}`} aria-labelledby="career-electives-heading">
-          <h2 id="career-electives-heading" className="font-display font-bold text-h5 text-ink-primary dark:text-night-text">{t('groups.electives')}</h2>
-          {view.electiveSections.map((s) => (
-            <div key={s.section || '-'}>
-              <h3 className="font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted mb-2">{s.section || t('groups.other')}</h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                {s.ids.map((id) => card(id, { minHeight: 96 }))}
-              </div>
-            </div>
-          ))}
-        </section>
-      )}
+      <ElectiveSections
+        view={view}
+        headingId="career-electives-heading"
+        className={`career-map ${focus || matches ? 'has-focus' : ''}`}
+        renderIds={(ids) => <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">{ids.map((id) => card(id, { minHeight: 96 }))}</div>}
+      />
     </div>
   )
 }

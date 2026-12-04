@@ -106,7 +106,8 @@ they keep shared wiki contributions.
   unlocks, search, zoom, fit and reset. A highlighted card also says "↑ Requisito" or "↓ La necesita", so the
   highlight does not rely on color alone, and the search scroll is instant under `prefers-reduced-motion`. The map is
   a named, keyboard-scrollable region. Each card shows its state as a label and a colored left bar. Electives and
-  other sections go below; marked Subjects outside the plan are listed under "Fuera de este plan" with "Quitar".
+  other sections go below, in both views, with their own search by code or name (case and accents ignored) that
+  hides non-matching Subjects and empty sections, since some Plans list over a hundred electives; marked Subjects outside the plan are listed under "Fuera de este plan" with "Quitar".
 - **Summary.** "Cómo venís": passed credits, how many Subjects in each state, "Podés cursar" (each opens its detail)
   and the credits each elective group still owes.
 - **Detail.** A dialog (`Modal`) with credits, the credits it requires, its prerequisites and the Subjects it
