@@ -1,4 +1,4 @@
-// Subject progress in Carrera (docs/SUBJECT-PROGRESS.md): GET and PUT /v1/me/subject-progress.
+// GET and PUT /v1/me/subject-progress, the student's progress in Carrera (docs/SUBJECT-PROGRESS.md)
 import { beforeEach, describe, expect, test } from 'bun:test';
 import { apiKey, bearer, mintJwt, seedApiKey, seedPlanEntry, truncateUsers, useServer, userIdByEmail } from '../support';
 
