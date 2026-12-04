@@ -9,14 +9,16 @@ interface AppCardProps {
   cta: string
   icon: React.ReactNode
   colorVar: string
+  // The scheduler's card: full width, color panel beside the text from sm up.
+  featured?: boolean
 }
 
-function AppCard({ href, label, description, cta, icon, colorVar }: AppCardProps) {
-  const className = 'group flex flex-col rounded-card border border-border dark:border-night-border bg-white dark:bg-night-surface shadow-card hover:shadow-card-hover transition-shadow duration-200 overflow-hidden'
+function AppCard({ href, label, description, cta, icon, colorVar, featured = false }: AppCardProps) {
+  const className = `group flex ${featured ? 'flex-col sm:flex-row' : 'flex-col'} rounded-card border border-border dark:border-night-border bg-white dark:bg-night-surface shadow-card hover:shadow-card-hover transition-shadow duration-200 overflow-hidden`
   const body = (
     <>
       <div
-        className="flex items-center justify-center h-24 sm:h-32"
+        className={`flex items-center justify-center ${featured ? 'h-28 sm:h-auto sm:w-2/5 sm:min-h-[12rem] shrink-0' : 'h-24 sm:h-32'}`}
         style={{ backgroundColor: `var(${colorVar})` }}
         aria-hidden="true"
       >
@@ -24,11 +26,11 @@ function AppCard({ href, label, description, cta, icon, colorVar }: AppCardProps
           {icon}
         </div>
       </div>
-      <div className="flex flex-col flex-1 p-5 gap-3">
-        <h3 className="font-display font-bold text-h5 text-ink-primary dark:text-night-text group-hover:text-primary transition-colors duration-150">
+      <div className={`flex flex-col flex-1 gap-3 ${featured ? 'p-6 sm:p-8 sm:justify-center' : 'p-5'}`}>
+        <h3 className={`font-display font-bold ${featured ? 'text-h4' : 'text-h5'} text-ink-primary dark:text-night-text group-hover:text-primary transition-colors duration-150`}>
           {label}
         </h3>
-        <p className="font-body text-body-sm text-ink-secondary dark:text-night-muted flex-1">
+        <p className={`font-body ${featured ? 'text-body max-w-xl' : 'text-body-sm flex-1'} text-ink-secondary dark:text-night-muted`}>
           {description}
         </p>
         <div className="flex items-center gap-1.5 font-mono text-label uppercase tracking-widest text-primary font-bold">
@@ -96,7 +98,9 @@ export default function AppsSection() {
   // Apuntes is capability-gated; logged out, it shows once it's enabled for everyone.
   const { enabled: apuntesEnabled } = useCapability('apuntes')
   const { enabled: aiEnabled } = useCapability('asistentes_ia')
-  const cards = 3 + (apuntesEnabled ? 1 : 0) + (aiEnabled ? 1 : 0)
+  // The cards under the featured scheduler.
+  const cards = 2 + (apuntesEnabled ? 1 : 0) + (aiEnabled ? 1 : 0)
+  const cols = cards === 4 ? 'sm:grid-cols-2 lg:grid-cols-4' : cards === 3 ? 'sm:grid-cols-2 lg:grid-cols-3' : 'sm:grid-cols-2'
 
   return (
     <section className="py-section-mobile lg:py-section bg-white dark:bg-night-raised" aria-labelledby="apps-heading">
@@ -109,15 +113,16 @@ export default function AppsSection() {
             {t('apps.sectionSubtitle')}
           </p>
         </div>
-        <div className={`grid grid-cols-1 sm:grid-cols-2 gap-4 ${cards === 4 ? 'lg:grid-cols-4' : cards === 5 ? 'lg:grid-cols-3 xl:grid-cols-5' : 'lg:grid-cols-3'}`}>
-          <AppCard
-            href="/scheduler"
-            label={t('apps.scheduler.label')}
-            description={t('apps.scheduler.description')}
-            cta={t('apps.scheduler.cta')}
-            icon={<SchedulerIcon />}
-            colorVar="--dept-color-it"
-          />
+        <AppCard
+          featured
+          href="/scheduler"
+          label={t('apps.scheduler.label')}
+          description={t('apps.scheduler.description')}
+          cta={t('apps.scheduler.cta')}
+          icon={<SchedulerIcon />}
+          colorVar="--dept-color-it"
+        />
+        <div className={`grid grid-cols-1 gap-4 mt-4 ${cols}`}>
           <AppCard
             href="/carrera"
             label={t('apps.career.label')}

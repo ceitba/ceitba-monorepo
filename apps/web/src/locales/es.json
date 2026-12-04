@@ -588,7 +588,9 @@
     "eyebrow": "Centro de Estudiantes",
     "title": "CEITBA",
     "subtitle": "La voz y el brazo ejecutor de los estudiantes del Instituto Tecnológico de Buenos Aires.",
-    "description": "Trabajamos para mejorar la experiencia universitaria de cada estudiante ITBA, representando sus intereses, organizando actividades y gestionando herramientas que hacen la vida académica más fácil."
+    "description": "Trabajamos para mejorar la experiencia universitaria de cada estudiante ITBA, representando sus intereses, organizando actividades y gestionando herramientas que hacen la vida académica más fácil.",
+    "ctaScheduler": "Armar mi horario",
+    "ctaEvents": "Ver eventos"
   },
   "home": {
     "benefits": {
@@ -603,6 +605,16 @@
       "body": "Si te interesa formar parte de un equipo, proponer un proyecto o tenés algún tema que te gustaría llevar adelante, escribinos. El CEITBA está abierto a toda la comunidad ITBA.",
       "contact": "Escribinos",
       "follow": "Seguinos en Instagram"
+    },
+    "thisWeek": {
+      "eyebrow": "Agenda y novedades",
+      "title": "Esta semana en el CEITBA",
+      "events": "Próximos eventos",
+      "seeEvents": "Ver agenda",
+      "noEvents": "No hay eventos en los próximos días.",
+      "latest": "Última nota",
+      "seeNewsletter": "Ver newsletter",
+      "noArticles": "Todavía no hay notas publicadas."
     }
   },
   "apps": {
