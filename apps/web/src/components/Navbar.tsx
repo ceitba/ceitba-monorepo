@@ -69,15 +69,15 @@ export default function Navbar() {
           <Link
             to="/"
             aria-label={t('nav.homeAria')}
-            className="flex flex-col justify-center hover:opacity-80 transition-opacity duration-150"
+            className="shrink-0 flex flex-col justify-center hover:opacity-80 transition-opacity duration-150"
           >
             <span className="font-display text-h5 font-bold text-primary tracking-tight leading-tight">CEITBA</span>
-            <span className="hidden sm:block font-mono text-label text-ink-secondary dark:text-night-muted uppercase tracking-widest leading-tight">
+            <span className="hidden sm:block whitespace-nowrap font-mono text-label text-ink-secondary dark:text-night-muted uppercase tracking-widest leading-tight">
               {t('nav.tagline')}
             </span>
           </Link>
 
-          <SectionLinks className="hidden md:flex items-center gap-6 mr-auto ml-10" linkClassName="px-0.5" />
+          <SectionLinks className="hidden lg:flex items-center gap-5 xl:gap-6 mr-auto ml-6 xl:ml-10" linkClassName="px-0.5" />
 
           <div className="flex items-center gap-2 sm:gap-3">
             <button
@@ -119,7 +119,7 @@ export default function Navbar() {
         </div>
       </header>
       <SectionLinks
-        className="md:hidden flex flex-wrap items-center gap-x-4 px-4 border-b border-border dark:border-night-border bg-surface dark:bg-night-bg"
+        className="lg:hidden flex flex-wrap items-center gap-x-4 px-4 border-b border-border dark:border-night-border bg-surface dark:bg-night-bg"
         linkClassName=""
       />
     </>

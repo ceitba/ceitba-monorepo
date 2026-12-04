@@ -37,8 +37,15 @@ export class SubjectProgressService {
       const known = await repo.knownSubjectIds(tx, setting.map((i) => i.subjectId));
       const unknown = setting.find((i) => !known.has(i.subjectId));
       if (unknown) throw new ProgressError('UNKNOWN_SUBJECT', `Unknown subject ${unknown.subjectId}`);
-      await repo.removeMany(tx, userId, items.filter((i) => i.status === null).map((i) => i.subjectId));
-      await repo.upsertMany(tx, userId, items.flatMap((i) => (i.status === null ? [] : [{ subjectId: i.subjectId, status: i.status, term: i.term }])), stamped);
+      // Serialize per-user writes and sort upserts so concurrent mixed delete+upsert PUTs cannot deadlock
+      await repo.lockUserProgress(tx, userId);
+      const bySubjectId = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+      const toRemove = items.filter((i) => i.status === null).map((i) => i.subjectId);
+      const toUpsert = items
+        .flatMap((i) => (i.status === null ? [] : [{ subjectId: i.subjectId, status: i.status, term: i.term }]))
+        .sort((a, b) => bySubjectId(a.subjectId, b.subjectId));
+      await repo.removeMany(tx, userId, toRemove);
+      await repo.upsertMany(tx, userId, toUpsert, stamped);
       return this.response(await repo.listForUser(tx, userId));
     });
   }

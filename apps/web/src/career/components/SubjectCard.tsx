@@ -6,14 +6,13 @@ import { cardDomId } from '../utils/dom'
 import { STATE_TONE } from '../utils/states'
 
 // Each subject in the map is a button that opens its detail. Hover or focus highlights what it needs and what it unlocks
-export default function SubjectCard({ subject: s, highlight, showState, style, onOpen, onFocusChange, describedBy }: {
+export default function SubjectCard({ subject: s, highlight, showState, style, onOpen, onFocusChange }: {
   subject: CareerSubject
   highlight: string
   showState: boolean
   style?: CSSProperties
   onOpen: () => void
   onFocusChange: (on: boolean) => void
-  describedBy?: string
 }) {
   const { t } = useTranslation()
   return (
@@ -25,7 +24,6 @@ export default function SubjectCard({ subject: s, highlight, showState, style, o
       onMouseLeave={() => onFocusChange(false)}
       onFocus={() => onFocusChange(true)}
       onBlur={() => onFocusChange(false)}
-      aria-describedby={describedBy}
       className={`career-card ${showState ? `career-st-${s.state}` : ''} ${highlight} text-left flex flex-col gap-0.5 pl-3 pr-2 py-2 rounded-card border bg-white dark:bg-night-surface focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent`}
       style={style}
     >

@@ -8,11 +8,10 @@
     "chooseCareer": "Elegí una carrera",
     "choosePlan": "Elegí un plan",
     "intro": "Elegí tu carrera y tu plan para ver sus materias y correlativas.",
-    "pickToSee_one": "Ya tenés {{count}} materia marcada. Elegí tu carrera y tu plan para verla: lo guardamos como tu plan y la próxima vez Carrera abre directo acá.",
-    "pickToSee_other": "Ya tenés {{count}} materias marcadas. Elegí tu carrera y tu plan para verlas: lo guardamos como tu plan y la próxima vez Carrera abre directo acá.",
+    "pickToSee_one": "Ya tenés {{count}} materia marcada. Elegí tu carrera y tu plan para verla.",
+    "pickToSee_other": "Ya tenés {{count}} materias marcadas. Elegí tu carrera y tu plan para verlas.",
     "save": "Guardar como mi plan",
     "saved": "Guardamos {{plan}} como tu plan.",
-    "adopted": "Guardamos {{plan}} como tu plan, así Carrera abre directo acá con tu progreso.",
     "saveFailed": "No pudimos guardar tu plan. Probá de nuevo."
   },
   "unknownPlan": {
@@ -124,6 +123,7 @@
     "failed": "No pudimos guardar el cambio. Probá de nuevo.",
     "bulkDone_one": "Marcamos {{count}} materia como aprobada.",
     "bulkDone_other": "Marcamos {{count}} materias como aprobadas.",
+    "cleared": "Quitamos {{subject}} de tu progreso.",
     "undo": "Deshacer"
   },
   "rollover": {

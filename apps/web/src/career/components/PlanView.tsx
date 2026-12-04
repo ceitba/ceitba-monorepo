@@ -4,7 +4,8 @@ import { computeCareerView, type CareerColumn, type PlanEntryInput, type Progres
 import { Alert, Button, ConfirmDialog, EmptyState, ErrorState, LoadingRegion, Skeleton, ToggleGroup, toast } from '@/components/ui'
 import { startGoogleSignIn } from '@/store/authStore'
 import { fetchPlanEntries, fetchPlanRequirements } from '../api/plans'
-import { useProgress, type ChangeWithInfo } from '../hooks/useProgress'
+import type { ProgressItem } from '../api/progress'
+import type { ChangeWithInfo, ProgressState } from '../hooks/useProgress'
 import { careerPlanPath } from '../paths'
 import { useIsPhone, useViewChoice } from '../hooks/useViewChoice'
 import { todayInArgentina } from '../utils/today'
@@ -19,13 +20,12 @@ import { useColumnLabel } from './labels'
 interface PlanData { entries: PlanEntryInput[]; requirements: RequirementInput[] }
 
 // This shows one plan as a map or list, with the student's progress on it and the actions that change it
-export default function PlanView({ planId, signedIn, onMarked }: { planId: string; signedIn: boolean; onMarked?: () => void }) {
+export default function PlanView({ planId, signedIn, progress }: { planId: string; signedIn: boolean; progress: ProgressState }) {
   const { t } = useTranslation()
   const columnLabel = useColumnLabel()
   const [data, setData] = useState<PlanData | null>(null)
   const [failed, setFailed] = useState(false)
   const [tick, setTick] = useState(0)
-  const progress = useProgress(signedIn)
   const phone = useIsPhone()
   const [choice, setChoice] = useViewChoice()
   const viewMode = phone ? 'list' : choice
@@ -48,7 +48,7 @@ export default function PlanView({ planId, signedIn, onMarked }: { planId: strin
     return computeCareerView(data.entries, data.requirements, marks, todayInArgentina())
   }, [data, progress.items])
 
-  if (failed) return <ErrorState message={t('loadFailed')} onRetry={() => setTick((n) => n + 1)} backTo="/" />
+  if (failed) return <ErrorState message={t('loadFailed')} onRetry={() => { setFailed(false); setTick((n) => n + 1) }} backTo="/" />
   if (!view) {
     return (
       <LoadingRegion>
@@ -65,36 +65,49 @@ export default function PlanView({ planId, signedIn, onMarked }: { planId: strin
     return { name: s?.name ?? o?.name ?? null, credits: s?.credits ?? o?.credits ?? null }
   }
   // A subject keeps the term the student took it in when it moves on from Cursando or Final pendiente. Taking it again (back to Cursando) starts a new term
-  const change = (subjectId: string, status: ProgressStatus | null): ChangeWithInfo => {
-    const old = progress.items?.find((i) => i.subjectId === subjectId)
+  const buildChange = (current: ProgressItem[], subjectId: string, status: ProgressStatus | null): ChangeWithInfo => {
+    const old = current.find((i) => i.subjectId === subjectId)
     const keepTerm = old && status !== null && (status !== 'IN_PROGRESS' || old.status === 'IN_PROGRESS')
     return { subjectId, status, year: keepTerm ? old.year : null, period: keepTerm ? old.period : null, ...infoOf(subjectId) }
   }
-  // Once a save that marks a subject lands, the page can adopt this plan as the student's (see CareerPage)
-  const save = async (changes: ChangeWithInfo[]): Promise<boolean> => {
-    const ok = await progress.save(changes)
-    if (ok && changes.some((c) => c.status !== null)) onMarked?.()
-    return ok
-  }
   const setStatus = (subjectId: string, status: ProgressStatus | null) => {
-    void save([change(subjectId, status)])
+    void progress.save((current) => [buildChange(current, subjectId, status)])
+  }
+  // One-click clears ("Quitar", "La dejé") offer Undo so an accidental click is reversible
+  async function clearWithUndo(subjectId: string) {
+    const res = await progress.save((current) => (
+      current.some((i) => i.subjectId === subjectId) ? [{ subjectId, status: null, year: null, period: null, ...infoOf(subjectId) }] : []
+    ))
+    if (!res.ok || res.changes.length === 0) return
+    const old = res.before.find((i) => i.subjectId === subjectId)
+    if (!old) return
+    toast.success(t('save.cleared', { subject: old.subjectName ?? infoOf(subjectId).name ?? subjectId }), {
+      label: t('save.undo'),
+      onClick: () => {
+        void progress.save(() => [{ subjectId, status: old.status, year: old.year, period: old.period, name: old.subjectName, credits: old.credits }])
+      },
+    })
   }
   // "Sigo cursando" moves the subject to the current term, which the API gives an in-progress row without one
   const stillTaking = (subjectId: string) => {
-    void save([{ subjectId, status: 'IN_PROGRESS', year: null, period: null, ...infoOf(subjectId) }])
+    void progress.save(() => [{ subjectId, status: 'IN_PROGRESS', year: null, period: null, ...infoOf(subjectId) }])
   }
 
   async function markColumn(column: CareerColumn) {
-    const before = new Map((progress.items ?? []).map((i) => [i.subjectId, i]))
-    const ids = column.ids.filter((id) => before.get(id)?.status !== 'PASSED')
     setBulk(null)
-    if (ids.length === 0) return
-    const ok = await save(ids.map((id) => change(id, 'PASSED')))
-    if (!ok) return
-    toast.success(t('save.bulkDone', { count: ids.length }), {
+    const res = await progress.save((current) => {
+      const byId = new Map(current.map((i) => [i.subjectId, i]))
+      return column.ids
+        .filter((id) => byId.get(id)?.status !== 'PASSED')
+        .map((id) => buildChange(current, id, 'PASSED'))
+    })
+    if (!res.ok || res.changes.length === 0) return
+    const before = new Map(res.before.map((i) => [i.subjectId, i]))
+    const changedIds = res.changes.map((c) => c.subjectId)
+    toast.success(t('save.bulkDone', { count: changedIds.length }), {
       label: t('save.undo'),
       onClick: () => {
-        void progress.save(ids.map((id) => {
+        void progress.save(() => changedIds.map((id) => {
           const old = before.get(id)
           return { subjectId: id, status: old?.status ?? null, year: old?.year ?? null, period: old?.period ?? null, ...infoOf(id) }
         }))
@@ -113,12 +126,24 @@ export default function PlanView({ planId, signedIn, onMarked }: { planId: strin
         </Alert>
       )}
       {progress.failed && (
-        <Alert tone="error" action={<Button variant="outline" size="sm" onClick={progress.retry}>{t('retry')}</Button>}>
+        <Alert tone="error" action={<Button variant="outline" size="sm" loading={progress.loading} onClick={progress.retry}>{t('retry')}</Button>}>
           {t('progressFailed')}
         </Alert>
       )}
+      {signedIn && progress.loading && progress.items === null && (
+        <LoadingRegion>
+          <Skeleton className="h-32 rounded-card!" />
+        </LoadingRegion>
+      )}
       {showStates && view.pendingRollover.length > 0 && (
-        <RolloverBanner items={view.pendingRollover} onAnswer={(id, status) => (status === 'IN_PROGRESS' ? stillTaking(id) : setStatus(id, status))} />
+        <RolloverBanner
+          items={view.pendingRollover}
+          onAnswer={(id, status) => {
+            if (status === 'IN_PROGRESS') stillTaking(id)
+            else if (status === null) void clearWithUndo(id)
+            else setStatus(id, status)
+          }}
+        />
       )}
       {showStates && <Summary view={view} onOpen={setOpenId} />}
 
@@ -136,7 +161,7 @@ export default function PlanView({ planId, signedIn, onMarked }: { planId: strin
         {viewMode === 'map'
           ? <CareerMap view={view} showStates={showStates} onOpen={setOpenId} onMarkColumn={showStates ? setBulk : undefined} />
           : <CareerList view={view} showStates={showStates} onOpen={setOpenId} onMarkColumn={showStates ? setBulk : undefined} />}
-        {showStates && view.outsidePlan.length > 0 && <OutsidePlan items={view.outsidePlan} onClear={(id) => setStatus(id, null)} />}
+        {showStates && view.outsidePlan.length > 0 && <OutsidePlan items={view.outsidePlan} onClear={(id) => { void clearWithUndo(id) }} />}
       </section>
 
       {open && (
@@ -157,6 +182,7 @@ export default function PlanView({ planId, signedIn, onMarked }: { planId: strin
           body={t('groups.markTermBody', { count: bulkCount })}
           confirmLabel={t('groups.markTermConfirm')}
           cancelLabel={t('groups.cancel')}
+          danger={false}
           onConfirm={() => void markColumn(bulk)}
           onCancel={() => setBulk(null)}
         />

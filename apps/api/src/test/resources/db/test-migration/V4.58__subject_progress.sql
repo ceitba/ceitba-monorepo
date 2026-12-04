@@ -22,3 +22,5 @@ CREATE TABLE "public"."subject_progress" (
     CONSTRAINT "subject_progress_term_check" CHECK (("year" IS NULL) = ("period" IS NULL)),
     CONSTRAINT "subject_progress_in_progress_term_check" CHECK ("status" <> 'IN_PROGRESS' OR "year" IS NOT NULL)
 );
+
+CREATE INDEX "plan_entry_subject_id_idx" ON "public"."plan_entry" ("subject_id");

@@ -79,7 +79,8 @@ cached in `localStorage` (`prefs.theme`, `prefs.lang`).
 - **career** (Carrera, `apps/api/docs/SUBJECT-PROGRESS.md`): the rules (available/blocked, credits, elective groups,
   end of term) are the pure `computeCareerView` in `packages/career-core`; change them there, never in a copy. The
   section only adds the pixel layout of the map (`utils/layout.ts`), the API calls and the UI. Progress saves go one
-  after the other (`hooks/useProgress.ts`) and a failed save reloads the list from the API.
+  after the other (`hooks/useProgress.ts`), building each payload against the latest confirmed list right before
+  sending; a failed save is dropped so the page returns to what the API holds.
 - **newsletter**: API shapes are in `newsletter/types.ts`. The contributor/suggestion flow is a `localStorage` mock
   hidden behind `CONTRIBUTIONS_ENABLED = false` (`config/features.ts`; `apps/api/docs/SPA-MIGRATION.md` is the plan to
   move it onto the API). Dates are `YYYY-MM-DD` strings: parse them with `utils/dates.ts`, never `new Date(str)`

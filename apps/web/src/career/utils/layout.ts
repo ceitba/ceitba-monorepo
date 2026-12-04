@@ -15,13 +15,13 @@ export interface MapLayout {
   header: number
 }
 
-export function layoutColumns(view: CareerView, opts: { cardW?: number; cardH?: number; colGap?: number; rowGap?: number; pad?: number; header?: number } = {}): MapLayout {
-  const cardW = opts.cardW ?? 184
-  const cardH = opts.cardH ?? 96
-  const colGap = opts.colGap ?? 72
-  const rowGap = opts.rowGap ?? 16
-  const pad = opts.pad ?? 16
-  const header = opts.header ?? 56
+export function layoutColumns(view: CareerView): MapLayout {
+  const cardW = 184
+  const cardH = 96
+  const colGap = 72
+  const rowGap = 16
+  const pad = 16
+  const header = 56
   const maxRows = Math.max(1, ...view.columns.map((c) => c.ids.length))
   const pos = new Map<string, { x: number; y: number }>()
   const columnX: number[] = []

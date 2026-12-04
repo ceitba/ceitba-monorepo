@@ -51,3 +51,33 @@ test('the second term of the year is in the future until August 1', async () => 
   clock.set('2026-08-01T00:00:00-03:00');
   expect((await service.save(user, second)).items[0]).toMatchObject({ year: 2026, period: 2 });
 });
+
+test('concurrent saves with opposing order and mixed deletes do not deadlock', async () => {
+  await t.sql`DELETE FROM public.subject WHERE id IN ('93.27', '93.28')`;
+  await t.sql`INSERT INTO public.subject (id, name, credits, updated_at) VALUES ('93.27', 'Álgebra', 6, now()), ('93.28', 'Física I', 6, now())`;
+  clock.set('2026-08-15T12:00:00-03:00');
+  await service.save(user, {
+    items: [
+      { subjectId: '93.26', status: 'PASSED', year: 2026, period: 1 },
+      { subjectId: '93.27', status: 'PASSED', year: 2026, period: 1 },
+    ],
+  });
+  await Promise.all([
+    service.save(user, {
+      items: [
+        { subjectId: '93.27', status: null, year: null, period: null },
+        { subjectId: '93.26', status: 'IN_PROGRESS', year: null, period: null },
+        { subjectId: '93.28', status: 'PASSED', year: 2026, period: 1 },
+      ],
+    }),
+    service.save(user, {
+      items: [
+        { subjectId: '93.28', status: 'FINAL_PENDING', year: 2026, period: 1 },
+        { subjectId: '93.26', status: null, year: null, period: null },
+        { subjectId: '93.27', status: 'PASSED', year: 2026, period: 1 },
+      ],
+    }),
+  ]);
+  const final = await service.list(user);
+  expect(final.items.length).toBeGreaterThan(0);
+});

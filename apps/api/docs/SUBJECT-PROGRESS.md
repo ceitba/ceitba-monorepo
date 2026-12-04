@@ -104,10 +104,9 @@ they keep shared wiki contributions.
 - **Plan.** `?plan=` in the URL, else the signed-in student's profile plan, else a career-then-plan picker that writes
   `?plan=`. A plan id missing from `GET /v1/careers/plans` shows "No encontramos ese plan" (the subjects and
   requirements routes answer empty for an unknown plan, so they can't tell it apart). A signed-in student without a
-  profile plan is offered "Guardar como mi plan" (`PATCH /v1/me/profile`), and the first save that marks a Subject
-  saves the plan for them, so Carrera in the navbar opens it with their progress next time. A student without a
-  profile plan who already has marks sees "Ya tenés N materias marcadas" above the picker, and the plan they pick
-  from there is saved right away. A profile plan that is already set is never replaced by browsing another plan.
+  profile plan is offered "Guardar como mi plan" (`PATCH /v1/me/profile`). A student without a profile plan who already
+  has marks sees "Ya tenés N materias marcadas" above the picker. A profile plan that is already set is never replaced
+  by browsing another plan.
 - **Signed out.** The plan shows without states, with a "Iniciá sesión" prompt that comes back to the same
   `/carrera?plan=…` after Google sign-in.
 - **Views.** Map (desktop default) and List (phones always, desktop on demand; the choice is kept in `localStorage`
@@ -129,15 +128,18 @@ they keep shared wiki contributions.
   dialog moves focus to its content.
 - **Marking.** A change shows at once and is saved in the background, one save after the other
   (`hooks/useProgress.ts`). The page shows the last list the API confirmed with the saves still on their way applied
-  on top, so an earlier save's response never undoes a later change. A save that fails is dropped and an error toast
-  says so; the page then shows what the API holds, even when two saves of the same Subject fail. "Marcar aprobado" on a term (map column or list
-  group) asks for confirmation, then marks every Subject of the term not already passed, with "Deshacer" in the
-  success toast (it restores the previous states in one `PUT`).
+  on top, and each queued save builds its payload against the latest confirmed list right before sending, so an earlier
+  save's response never undoes a later change and a failed save never leaks its optimistic state into the next one. A
+  save that fails is dropped and an error toast says so; the page then shows what the API holds, even when two saves of
+  the same Subject fail. "Marcar aprobado" on a term (map column or list group, hidden once every Subject in the term
+  is already passed) asks for confirmation, then marks every Subject of the term not already passed, with "Deshacer" in
+  the success toast (it restores the previous states in one `PUT`). One-click clears ("Quitar" in "Fuera de este plan"
+  and "La dejé" in the rollover banner) also offer "Deshacer" in their toast.
 - **New term.** When `pendingRollover` is not empty, "Empezó un cuatrimestre nuevo" lists those Subjects with
   Aprobada, Final pendiente, Sigo cursando and La dejé. Each answer saves at once and the banner goes away with the
   last one.
-- `/apuntes/correlativas`, where the map used to live, redirects to `/carrera`. Apuntes has nothing about
-  prerequisites.
+- `/apuntes/correlativas`, where the map used to live, redirects to `/carrera`. Apuntes no longer has its own
+  prerequisite map (its wiki sidebar still lists related subjects and prerequisites for each article).
 
 ## Usage
 

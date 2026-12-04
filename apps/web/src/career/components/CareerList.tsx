@@ -50,7 +50,7 @@ export default function CareerList({ view, showStates, onOpen, onMarkColumn }: {
         <section key={c.key} aria-label={columnLabel(c)}>
           <div className="flex items-center justify-between gap-3 mb-2">
             <h2 className="font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted">{columnLabel(c)}</h2>
-            {onMarkColumn && (
+            {onMarkColumn && c.ids.some((id) => view.subjects.get(id)?.state !== 'PASSED') && (
               <Button size="sm" variant="ghost" onClick={() => onMarkColumn(c)} aria-label={t('groups.markTermAria', { term: columnLabel(c) })}>
                 {t('groups.markTerm')}
               </Button>

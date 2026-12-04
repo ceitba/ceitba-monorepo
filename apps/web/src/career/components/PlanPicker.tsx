@@ -12,6 +12,11 @@ export default function PlanPicker({ careers, planId, onChoose }: {
   const { t } = useTranslation()
   const owner = planId ? careers.find((c) => c.plans.some((p) => p.id === planId)) : undefined
   const [careerId, setCareerId] = useState<string>(owner?.id ?? '')
+  const [prevPlanId, setPrevPlanId] = useState<string | null>(planId)
+  if (planId !== prevPlanId) {
+    setPrevPlanId(planId)
+    setCareerId(owner?.id ?? '')
+  }
   const career = careers.find((c) => c.id === careerId)
 
   return (

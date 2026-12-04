@@ -1,3 +1,5 @@
+import { currentTerm as termForDate } from '@ceitba/career-core'
+import { todayInArgentina } from '../../../career/utils/today'
 import type { Difficulty, Period, Review } from '../../../api/reviews'
 
 // Pure helpers for the Opiniones tab: no fetches, no React.
@@ -17,14 +19,7 @@ export const compareTerms = (a: Term, b: Term) => b.year - a.year || b.period - 
 // The term running today in Argentina: January–July is the first, August–
 // December the second (summer courses count as the first).
 export function currentTerm(now = new Date()): Term {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'America/Argentina/Buenos_Aires',
-    year: 'numeric',
-    month: 'numeric',
-  }).formatToParts(now)
-  const year = Number(parts.find((p) => p.type === 'year')?.value)
-  const month = Number(parts.find((p) => p.type === 'month')?.value)
-  return { year, period: month <= 7 ? 1 : 2 }
+  return termForDate(todayInArgentina(now))
 }
 
 // The current term and the `count - 1` before it, newest first.

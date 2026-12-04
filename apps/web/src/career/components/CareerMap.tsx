@@ -44,15 +44,17 @@ export default function CareerMap({ view, showStates, onOpen, onMarkColumn }: {
     return new Set([...view.subjects.values()].filter((s) => normalize(s.id).includes(q) || normalize(s.name).includes(q)).map((s) => s.id))
   }, [query, view])
 
-  // I scroll the first match into view, a moment after typing stops. I skip the smooth scroll when the student asked for reduced motion
+  const firstMatchId = matches && matches.size > 0 ? [...matches][0]! : null
+
+  // I scroll the first match into view, a moment after typing stops. Depending on firstMatchId keeps progress saves from re-scrolling
   useEffect(() => {
-    if (!matches || matches.size === 0) return
+    if (!firstMatchId) return
     const timer = window.setTimeout(() => {
       const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-      document.getElementById(cardDomId([...matches][0]!))?.scrollIntoView({ block: 'center', inline: 'center', behavior: reduce ? 'auto' : 'smooth' })
+      document.getElementById(cardDomId(firstMatchId))?.scrollIntoView({ block: 'center', inline: 'center', behavior: reduce ? 'auto' : 'smooth' })
     }, 250)
     return () => window.clearTimeout(timer)
-  }, [matches])
+  }, [firstMatchId])
 
   const highlight = (id: string): string => {
     if (matches) return matches.has(id) ? 'is-match' : 'is-dim'
@@ -130,7 +132,7 @@ export default function CareerMap({ view, showStates, onOpen, onMarkColumn }: {
                 {view.columns.map((c, ci) => (
                   <div key={c.key} className="absolute flex flex-col gap-1" style={{ left: layout.columnX[ci], top: 12, width: layout.cardW }}>
                     <span className="font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted">{columnLabel(c)}</span>
-                    {onMarkColumn && (
+                    {onMarkColumn && c.ids.some((id) => view.subjects.get(id)?.state !== 'PASSED') && (
                       <Button size="sm" variant="ghost" className="self-start" onClick={() => onMarkColumn(c)} aria-label={t('groups.markTermAria', { term: columnLabel(c) })}>
                         {t('groups.markTerm')}
                       </Button>

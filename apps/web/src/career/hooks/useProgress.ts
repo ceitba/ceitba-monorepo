@@ -10,7 +10,23 @@ export interface ChangeWithInfo extends ProgressChange {
   credits: number | null
 }
 
-interface PendingSave { id: number; changes: ChangeWithInfo[] }
+export type ProgressChangeBuilder = (current: ProgressItem[]) => ChangeWithInfo[]
+
+export interface SaveResult {
+  ok: boolean
+  before: ProgressItem[]
+  changes: ChangeWithInfo[]
+}
+
+export interface ProgressState {
+  items: ProgressItem[] | null
+  loading: boolean
+  failed: boolean
+  save: (build: ProgressChangeBuilder) => Promise<SaveResult>
+  retry: () => void
+}
+
+interface PendingSave { id: number; build: ProgressChangeBuilder }
 
 const bySubject = (a: ProgressItem, b: ProgressItem) => (a.subjectId < b.subjectId ? -1 : a.subjectId > b.subjectId ? 1 : 0)
 
@@ -33,43 +49,78 @@ function applyChanges(prev: ProgressItem[], changes: ChangeWithInfo[]): Progress
   return [...byId.values()].sort(bySubject)
 }
 
-// The student's progress, only when signed in. I keep the last list the API confirmed apart from the saves still on their way, and show the second applied on top of the first. Saves go one after the other. A save that fails is dropped from the pending ones, so the page goes back to what the API holds and never shows a state that was not saved
-export function useProgress(enabled: boolean) {
+// The student's progress, only when signed in. I keep the last list the API confirmed apart from the saves still on their way, and show the second applied on top of the first. Saves go one after the other and build their payload against the latest confirmed list right before sending, so a failed save never leaks its optimistic state into the next one
+export function useProgress(enabled: boolean): ProgressState {
   const { t } = useTranslation()
   const [server, setServer] = useState<ProgressItem[] | null>(null)
+  const serverRef = useRef<ProgressItem[]>([])
   const [pending, setPending] = useState<PendingSave[]>([])
   const [failed, setFailed] = useState(false)
   const [tick, setTick] = useState(0)
+  const [settledTick, setSettledTick] = useState(-1)
+  const [prevEnabled, setPrevEnabled] = useState(enabled)
   const queue = useRef<Promise<unknown>>(Promise.resolve())
   const nextId = useRef(1)
 
+  if (enabled !== prevEnabled) {
+    setPrevEnabled(enabled)
+    if (!enabled) {
+      setServer(null)
+      setPending([])
+      setFailed(false)
+      setSettledTick(-1)
+    }
+  }
+
   useEffect(() => {
-    if (!enabled) return
+    if (!enabled) {
+      serverRef.current = []
+      return
+    }
     let cancelled = false
     fetchProgress()
-      .then((list) => { if (!cancelled) { setServer(list); setFailed(false) } })
-      .catch((e) => { console.error(e); if (!cancelled) setFailed(true) })
+      .then((list) => {
+        if (!cancelled) {
+          serverRef.current = list
+          setServer(list)
+          setFailed(false)
+          setSettledTick(tick)
+        }
+      })
+      .catch((e) => {
+        console.error(e)
+        if (!cancelled) {
+          setFailed(true)
+          setSettledTick(tick)
+        }
+      })
     return () => { cancelled = true }
   }, [enabled, tick])
 
   const items = useMemo(
-    () => (server ? pending.reduce((list, p) => applyChanges(list, p.changes), server) : null),
+    () => (server ? pending.reduce((list, p) => applyChanges(list, p.build(list)), server) : null),
     [server, pending],
   )
 
-  const save = useCallback((changes: ChangeWithInfo[]): Promise<boolean> => {
-    if (changes.length === 0) return Promise.resolve(true)
+  const save = useCallback((build: ProgressChangeBuilder): Promise<SaveResult> => {
     const id = nextId.current++
-    setPending((p) => [...p, { id, changes }])
-    const run = queue.current.then(async () => {
+    setPending((p) => [...p, { id, build }])
+    const run = queue.current.then(async (): Promise<SaveResult> => {
+      const before = serverRef.current
+      const changes = build(before)
+      if (changes.length === 0) {
+        setPending((p) => p.filter((s) => s.id !== id))
+        return { ok: true, before, changes }
+      }
       try {
         const list = await saveProgress(changes.map(({ subjectId, status, year, period }) => ({ subjectId, status, year, period })))
+        serverRef.current = list
         setServer(list)
-        return true
+        return { ok: true, before, changes }
       } catch (e) {
         console.error(e)
         toast.error(t('save.failed'))
-        return false
+        return { ok: false, before, changes }
       } finally {
         setPending((p) => p.filter((s) => s.id !== id))
       }
@@ -80,5 +131,5 @@ export function useProgress(enabled: boolean) {
 
   const retry = useCallback(() => { setFailed(false); setTick((n) => n + 1) }, [])
 
-  return { items: enabled ? items : null, failed: enabled && failed, save, retry }
+  return { items: enabled ? items : null, loading: enabled && settledTick !== tick, failed: enabled && failed, save, retry }
 }
