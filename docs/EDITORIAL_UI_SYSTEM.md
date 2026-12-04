@@ -48,6 +48,7 @@ does the heavy lifting. Color is used for meaning, not decoration.
 | `surface` | `#FAFAF8` | Page background — **not pure white** |
 | `ink-primary` | `#1C1C1E` | All body text, headlines |
 | `ink-secondary` | `#6B7280` | Metadata, captions, secondary labels |
+| `ink-pastel` | `#1C1C1E` | Text on pastel blocks (scheduler subjects); stays dark in dark mode, unlike `ink-primary` |
 | `border` | `#E5E7EB` | All dividers, card borders, input borders |
 
 ### The off-white rule
@@ -241,6 +242,7 @@ fatigue the eye.
 
 ```
 Section vertical padding: py-section-mobile (48px) on mobile, py-section (80px) on desktop
+Sticky bars under the navbar: `top-navbar` (68px, the navbar's height)
 Card gap: gap-6 (24px)
 Sidebar gap: gap-8 to gap-10 (32–40px)
 Form field gap: gap-5 (20px)
@@ -964,8 +966,9 @@ export default {
 
 - Horizontal-overflow guards on `html`, `body` and `main` use `overflow-x: clip`, never `hidden`: `hidden` on both
   `html` and `body` turns `body` into a scroll container and silently breaks every `position: sticky` (the navbar).
-- The base layer gives `cursor: pointer` back to enabled buttons, `[role=button]`, `summary`, `select` and
-  `label[for]` (Tailwind v4's preflight removes it). Don't remove it.
+- The base layer gives `cursor: pointer` back to enabled buttons, `[role=button]`, `summary`, `select` and labels
+  wrapping an enabled checkbox or radio (Tailwind v4's preflight removes it). Don't remove it.
+- Modals lock scroll with `overflow: hidden` on `<html>`, never on `<body>` (same sticky breakage).
 
 ---
 

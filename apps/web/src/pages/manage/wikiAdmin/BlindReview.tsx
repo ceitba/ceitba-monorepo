@@ -180,7 +180,7 @@ function ReviewColumn({ label, page, subjectId, slug, reveal }: {
 
   return (
     <article className="min-w-0 rounded-card border border-border dark:border-night-border bg-white dark:bg-night-surface">
-      <header className="sticky top-16 z-10 flex items-center justify-between gap-2 px-4 py-2 border-b border-border dark:border-night-border bg-white/95 dark:bg-night-surface/95 rounded-t-card">
+      <header className="sticky top-navbar z-10 flex items-center justify-between gap-2 px-4 py-2 border-b border-border dark:border-night-border bg-white/95 dark:bg-night-surface/95 rounded-t-card">
         <span className="font-display font-bold text-h4">{label}</span>
         {reveal ? (
           <span className="font-mono text-label text-emerald-700 dark:text-emerald-300 break-all text-right">

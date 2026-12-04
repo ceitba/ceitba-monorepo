@@ -7,6 +7,7 @@ import { signOut, startGoogleSignIn } from '../store/authStore'
 import { safeHttpUrl } from '../utils/url'
 import DigestToggle from './DigestToggle'
 import { buttonClass } from './ui'
+import { initials } from '../utils/initials'
 
 // Enabled items of the account menu, in DOM order.
 function menuItems(menu: HTMLElement | null) {
@@ -91,13 +92,7 @@ export default function AuthMenu() {
     )
   }
 
-  const initials = (profile.name ?? profile.email)
-    .split(/\s+/)
-    .map((p) => p[0])
-    .filter(Boolean)
-    .slice(0, 2)
-    .join('')
-    .toUpperCase()
+  const avatarInitials = initials(profile.name, profile.email)
   const avatarUrl = safeHttpUrl(profile.avatarUrl)
   return (
     <div className="relative" ref={ref}>
@@ -117,7 +112,7 @@ export default function AuthMenu() {
           {avatarUrl ? (
             <img src={avatarUrl} alt="" className="w-full h-full object-cover" />
           ) : (
-            <span className="font-display font-bold text-label text-primary dark:text-primary-200" aria-hidden="true">{initials}</span>
+            <span className="font-display font-bold text-label text-primary dark:text-primary-200" aria-hidden="true">{avatarInitials}</span>
           )}
         </span>
       </button>

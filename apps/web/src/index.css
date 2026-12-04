@@ -28,7 +28,7 @@
   [role='button']:not([aria-disabled='true']),
   summary,
   select,
-  label[for] {
+  label:has(input:is([type='checkbox'], [type='radio']):not(:disabled)) {
     cursor: pointer;
   }
 }
