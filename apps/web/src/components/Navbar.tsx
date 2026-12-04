@@ -27,7 +27,7 @@ function SectionLinks({ className, linkClassName }: { className: string; linkCla
           key={to}
           to={to}
           className={({ isActive }) =>
-            `${linkClassName} min-h-[44px] inline-flex items-center shrink-0 font-mono text-label uppercase tracking-wide md:tracking-widest transition-colors duration-150 border-b-2 ${
+            `${linkClassName} min-h-[44px] inline-flex items-center shrink-0 font-mono text-label uppercase tracking-wide xl:tracking-widest transition-colors duration-150 border-b-2 ${
               isActive
                 ? 'text-primary border-accent'
                 : 'text-ink-secondary dark:text-night-muted hover:text-primary border-transparent'
@@ -77,7 +77,7 @@ export default function Navbar() {
             </span>
           </Link>
 
-          <SectionLinks className="hidden lg:flex items-center gap-5 xl:gap-6 mr-auto ml-6 xl:ml-10" linkClassName="px-0.5" />
+          <SectionLinks className="hidden lg:flex items-center gap-3.5 xl:gap-6 mr-auto ml-4 xl:ml-10" linkClassName="px-0.5" />
 
           <div className="flex items-center gap-2 sm:gap-3">
             <button

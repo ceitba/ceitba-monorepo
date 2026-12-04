@@ -24,7 +24,6 @@ export default function CareerList({ view, showStates, onOpen, onMarkColumn }: {
             <button
               type="button"
               onClick={() => onOpen(id)}
-              aria-label={t('detail.open', { subject: `${id} ${s.name}` })}
               className="w-full min-h-[44px] px-3 py-2.5 flex items-center gap-3 text-left hover:bg-surface dark:hover:bg-night-raised focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
             >
               <span className="flex-1 min-w-0">

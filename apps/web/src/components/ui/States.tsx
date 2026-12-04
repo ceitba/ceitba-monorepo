@@ -57,6 +57,7 @@ export function ErrorState({
   onRetry,
   backTo,
   backLabel,
+  action,
   compact = false,
 }: {
   title?: ReactNode
@@ -65,6 +66,7 @@ export function ErrorState({
   onRetry?: () => void
   backTo?: string
   backLabel?: string
+  action?: ReactNode
   compact?: boolean
 }) {
   const { t } = useTranslation()
@@ -84,9 +86,10 @@ export function ErrorState({
         <p className="font-display font-bold text-h5 text-ink-primary dark:text-night-text">{headingText(title ?? t('errors.somethingWrong'))}</p>
         {message && <p className="font-body text-body-sm text-ink-secondary dark:text-night-muted mt-1">{message}</p>}
       </div>
-      {(onRetry || backTo) && (
+      {(onRetry || backTo || action) && (
         <div className="flex flex-wrap items-center justify-center gap-2">
           {onRetry && <Button variant="outline" onClick={onRetry}>{t('errors.retry')}</Button>}
+          {action}
           {backTo && <Link to={backTo} className={buttonClass({ variant: 'ghost' })}>{backLabel ?? t('ui.back')}</Link>}
         </div>
       )}

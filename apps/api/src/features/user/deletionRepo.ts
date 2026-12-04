@@ -22,10 +22,6 @@ export async function deleteStaffMembership(db: Db, u: string): Promise<void> {
   await exec(db, sql`DELETE FROM public.ceitba_moderators WHERE user_id = ${u}`);
 }
 
-export async function deleteSubjectProgress(db: Db, u: string): Promise<void> {
-  await exec(db, sql`DELETE FROM public.subject_progress WHERE user_id = ${u}`);
-}
-
 export async function deleteSocialData(db: Db, u: string): Promise<void> {
   await exec(db, sql`DELETE FROM public.user_follows WHERE user_id = ${u}`);
   await exec(db, sql`DELETE FROM public.user_organizations WHERE user_id = ${u}`);
@@ -185,6 +181,15 @@ export async function anonymizeUser(db: Db, u: string): Promise<void> {
         theme = NULL, preferred_language = NULL,
         updated_at = now()
     WHERE id = ${u}`);
+}
+
+/** True while the user row exists and has not been anonymized by anonymizeUser above. */
+export async function isActiveUser(db: Db, u: string): Promise<boolean> {
+  const rows = await db.execute<{ ok: number }>(sql`
+    SELECT 1 AS ok FROM public."user"
+    WHERE id = ${u} AND email NOT LIKE 'deleted-%@deleted.invalid'
+    LIMIT 1`);
+  return [...rows].length > 0;
 }
 
 async function tableExists(db: Db, qualifiedName: string): Promise<boolean> {

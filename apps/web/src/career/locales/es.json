@@ -91,12 +91,10 @@
     "outsideHint": "Materias que marcaste y no están en este plan.",
     "clear": "Quitar",
     "clearAria": "Quitar {{subject}} de tu progreso",
+    "clearTitle": "¿Quitar {{subject}}?",
+    "clearBody": "Vamos a borrar esta marca de tu progreso. Si la materia ya no está en ningún plan ni en el catálogo, puede que no la puedas volver a marcar.",
     "markTerm": "Marcar aprobado",
-    "markTermAria": "Marcar {{term}} como aprobado",
-    "markTermTitle": "¿Marcar {{term}} como aprobado?",
-    "markTermBody_one": "Vamos a marcar {{count}} materia como aprobada.",
-    "markTermBody_other": "Vamos a marcar {{count}} materias como aprobadas.",
-    "markTermConfirm": "Marcar como aprobadas",
+    "markTermAria": "Marcar aprobado: {{term}}",
     "cancel": "Cancelar",
     "subjectCount_one": "{{count}} materia",
     "subjectCount_other": "{{count}} materias"
@@ -116,8 +114,7 @@
     "missingCourse": "la cursada de {{subject}}",
     "state": "Estado",
     "apuntes": "Ver apuntes",
-    "close": "Cerrar",
-    "open": "Ver {{subject}}"
+    "close": "Cerrar"
   },
   "save": {
     "failed": "No pudimos guardar el cambio. Probá de nuevo.",

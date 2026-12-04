@@ -95,4 +95,4 @@ The MCP tool `get_plan_subjects` adds the requirements as `requirements`
 (filtered by its year, semester and section arguments). The web app reads the
 plan subjects and requirements in Carrera (`apps/web/src/career/api/plans.ts`,
 `apps/api/docs/SUBJECT-PROGRESS.md`), which keeps a repeated subject's first
-entry.
+entry for its position and takes the union of its entries' prerequisites.

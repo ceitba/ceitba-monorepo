@@ -1,9 +1,11 @@
 // Each student only reads and writes their own subject progress rows (docs/SUBJECT-PROGRESS.md)
 
 import type { Deps } from '../../deps';
-import { withTx } from '../../db/client';
+import { withTx, type Db, type Tx } from '../../db/client';
+import { InvalidTokenError } from '../../http/errors';
 import { currentTerm, termAfter, type AcademicTerm } from '../../lib/academicTerm';
 import { formatOffsetDateTime, parsePgTimestamp, systemNowMicros } from '../../lib/time';
+import { isActiveUser } from '../user/deletionRepo';
 import type { ProgressResponse, ProgressStatus, SaveProgressRequest } from './dto';
 import { ProgressError } from './errors';
 import * as repo from './repo';
@@ -16,7 +18,7 @@ export class SubjectProgressService {
   }
 
   /** All or nothing. A null status deletes. A row without a term keeps none, except IN_PROGRESS, which gets the current one */
-  async save(userId: string, req: SaveProgressRequest): Promise<ProgressResponse> {
+  async save(userId: string, req: SaveProgressRequest, db: Db = this.deps.db): Promise<ProgressResponse> {
     const now = currentTerm(this.deps.clock.today());
     const seen = new Set<string>();
     const items = req.items!.map((i) => {
@@ -30,15 +32,16 @@ export class SubjectProgressService {
       if (!term && status === 'IN_PROGRESS') term = now;
       return { subjectId, status, term };
     });
-    const stamped = systemNowMicros();
-    return withTx(this.deps.db, async (tx) => {
+    return withTx(db, async (tx) => {
+      // Serialize per-user writes (and account deletion) before touching rows so concurrent mixed PUTs cannot deadlock or leave rows on an anonymized account
+      await repo.lockUserProgress(tx, userId);
+      if (!(await isActiveUser(tx, userId))) throw new InvalidTokenError('User account no longer exists');
+      const stamped = systemNowMicros();
       // I only check the subjects being set. A clear must work even when the subject left every plan after the student marked it
       const setting = items.filter((i) => i.status !== null);
       const known = await repo.knownSubjectIds(tx, setting.map((i) => i.subjectId));
       const unknown = setting.find((i) => !known.has(i.subjectId));
       if (unknown) throw new ProgressError('UNKNOWN_SUBJECT', `Unknown subject ${unknown.subjectId}`);
-      // Serialize per-user writes and sort upserts so concurrent mixed delete+upsert PUTs cannot deadlock
-      await repo.lockUserProgress(tx, userId);
       const bySubjectId = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
       const toRemove = items.filter((i) => i.status === null).map((i) => i.subjectId);
       const toUpsert = items
@@ -48,6 +51,12 @@ export class SubjectProgressService {
       await repo.upsertMany(tx, userId, toUpsert, stamped);
       return this.response(await repo.listForUser(tx, userId));
     });
+  }
+
+  /** Account deletion step: locks the user's progress writes and removes all their rows in the caller's transaction */
+  async deleteUserDataIn(tx: Tx, userId: string): Promise<void> {
+    await repo.lockUserProgress(tx, userId);
+    await repo.removeAllForUser(tx, userId);
   }
 
   private response(rows: repo.ProgressRow[]): ProgressResponse {

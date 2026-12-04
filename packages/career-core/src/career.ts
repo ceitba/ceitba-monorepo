@@ -59,7 +59,8 @@ export function computeCareerView(
 
   // A repeated subject counts for every section the plan lists it in, not only its first entry's
   const electiveGroups: ElectiveGroup[] = requirements.map((r) => {
-    const inSection = new Set(plan.filter((e) => e.section === r.section).map((e) => e.subjectId));
+    const target = r.section.trim();
+    const inSection = new Set(plan.filter((e) => e.section?.trim() === target).map((e) => e.subjectId));
     let passed = 0;
     for (const id of inSection) if (statusOf.get(id) === "PASSED") passed += subjects.get(id)!.credits ?? 0;
     return { section: r.section, required: r.credits, passed, remaining: Math.max(0, r.credits - passed), year: r.year, semester: r.semester };

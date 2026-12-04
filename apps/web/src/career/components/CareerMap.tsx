@@ -44,17 +44,29 @@ export default function CareerMap({ view, showStates, onOpen, onMarkColumn }: {
     return new Set([...view.subjects.values()].filter((s) => normalize(s.id).includes(q) || normalize(s.name).includes(q)).map((s) => s.id))
   }, [query, view])
 
-  const firstMatchId = matches && matches.size > 0 ? [...matches][0]! : null
+  const firstMapMatchId = matches && matches.size > 0 ? [...matches].find((id) => layout.pos.has(id)) ?? null : null
+  const firstAnyMatchId = matches && matches.size > 0 ? [...matches][0]! : null
+  const scrollTargetId = firstMapMatchId ?? firstAnyMatchId
 
-  // I scroll the first match into view, a moment after typing stops. Depending on firstMatchId keeps progress saves from re-scrolling
+  // Scroll only the map region when a curricular card matches (keeps search input in view); fall back to scrollIntoView({ block: 'nearest' }) when only electives match. Depending on scrollTargetId keeps progress saves from re-scrolling
   useEffect(() => {
-    if (!firstMatchId) return
+    if (!scrollTargetId) return
     const timer = window.setTimeout(() => {
       const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-      document.getElementById(cardDomId(firstMatchId))?.scrollIntoView({ block: 'center', inline: 'center', behavior: reduce ? 'auto' : 'smooth' })
+      const behavior: ScrollBehavior = reduce ? 'auto' : 'smooth'
+      const box = scrollRef.current
+      const p = layout.pos.get(scrollTargetId)
+      if (box && p) {
+        const left = Math.max(0, (p.x + layout.cardW / 2) * zoom - box.clientWidth / 2)
+        const top = Math.max(0, (p.y + layout.cardH / 2) * zoom - box.clientHeight / 2)
+        box.scrollTo({ left, top, behavior })
+      } else {
+        document.getElementById(cardDomId(scrollTargetId))?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior })
+      }
     }, 250)
     return () => window.clearTimeout(timer)
-  }, [firstMatchId])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scrollTargetId])
 
   const highlight = (id: string): string => {
     if (matches) return matches.has(id) ? 'is-match' : 'is-dim'
@@ -96,7 +108,7 @@ export default function CareerMap({ view, showStates, onOpen, onMarkColumn }: {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <input
           type="search"
           value={query}
@@ -105,16 +117,16 @@ export default function CareerMap({ view, showStates, onOpen, onMarkColumn }: {
           aria-label={t('map.search')}
           className={inputClass({ className: 'sm:w-72!' })}
         />
-        {matches && (
-          <span className="font-mono text-label text-ink-secondary dark:text-night-muted" aria-live="polite">{t('map.matches', { count: matches.size })}</span>
-        )}
+        <span className="font-mono text-label text-ink-secondary dark:text-night-muted" aria-live="polite">
+          {matches ? t('map.matches', { count: matches.size }) : ''}
+        </span>
         <ul aria-label={t('map.legend')} className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted sm:ml-auto">
           <li className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-xs career-swatch-up" aria-hidden="true" /><span aria-hidden="true">↑</span>{t('map.legendUp')}</li>
           <li className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-xs career-swatch-down" aria-hidden="true" /><span aria-hidden="true">↓</span>{t('map.legendDown')}</li>
         </ul>
         <div role="group" aria-label={t('map.zoomAria')} className="flex items-center gap-1 p-1 rounded-xs border border-border dark:border-night-border bg-white dark:bg-night-surface">
           <IconButton size="sm" onClick={() => setZoom((z) => Math.max(MIN_Z, +(z - 0.1).toFixed(2)))} aria-label={t('map.zoomOut')}><span aria-hidden="true">−</span></IconButton>
-          <input type="range" min={MIN_Z} max={MAX_Z} step={0.05} value={zoom} onChange={(e) => setZoom(Number(e.target.value))} aria-label={t('map.zoom')} className="w-24 accent-primary" />
+          <input type="range" min={MIN_Z} max={MAX_Z} step={0.05} value={zoom} onChange={(e) => setZoom(Number(e.target.value))} aria-label={t('map.zoom')} className="w-24 accent-primary dark:accent-accent" />
           <IconButton size="sm" onClick={() => setZoom((z) => Math.min(MAX_Z, +(z + 0.1).toFixed(2)))} aria-label={t('map.zoomIn')}><span aria-hidden="true">+</span></IconButton>
           <button type="button" onClick={fit} className={buttonClass({ variant: 'ghost', size: 'sm', className: 'px-2!' })}>{t('map.fit')}</button>
           <button type="button" onClick={() => setZoom(1)} className={buttonClass({ variant: 'ghost', size: 'sm', className: 'px-2!' })}>{t('map.reset')}</button>

@@ -62,9 +62,13 @@ export async function upsertMany(db: Db, userId: string, rows: ProgressWrite[], 
     });
 }
 
-/** Serialize concurrent writes for one user so mixed delete+upsert PUTs cannot deadlock */
+/** Serialize concurrent writes and account deletion for one user so mixed PUTs and DELETE /v1/me cannot race or deadlock */
 export async function lockUserProgress(db: Db, userId: string): Promise<void> {
   await db.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${`subject_progress:${userId}`}, 0))`);
+}
+
+export async function removeAllForUser(db: Db, userId: string): Promise<void> {
+  await db.delete(subjectProgress).where(eq(subjectProgress.userId, userId));
 }
 
 export async function removeMany(db: Db, userId: string, subjectIds: string[]): Promise<void> {

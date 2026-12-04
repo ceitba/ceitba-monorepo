@@ -91,12 +91,10 @@
     "outsideHint": "Subjects you marked that are not in this plan.",
     "clear": "Remove",
     "clearAria": "Remove {{subject}} from your progress",
+    "clearTitle": "Remove {{subject}}?",
+    "clearBody": "This deletes the mark from your progress. If the subject is no longer in any plan or the catalog, you may not be able to mark it again.",
     "markTerm": "Mark passed",
-    "markTermAria": "Mark {{term}} as passed",
-    "markTermTitle": "Mark {{term}} as passed?",
-    "markTermBody_one": "We'll mark {{count}} subject as passed.",
-    "markTermBody_other": "We'll mark {{count}} subjects as passed.",
-    "markTermConfirm": "Mark as passed",
+    "markTermAria": "Mark passed: {{term}}",
     "cancel": "Cancel",
     "subjectCount_one": "{{count}} subject",
     "subjectCount_other": "{{count}} subjects"
@@ -116,8 +114,7 @@
     "missingCourse": "to pass the course of {{subject}}",
     "state": "Status",
     "apuntes": "See notes",
-    "close": "Close",
-    "open": "Open {{subject}}"
+    "close": "Close"
   },
   "save": {
     "failed": "We couldn't save the change. Try again.",

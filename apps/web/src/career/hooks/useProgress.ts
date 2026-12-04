@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from '@/components/ui'
 import { currentTerm } from '@ceitba/career-core'
@@ -12,9 +12,18 @@ export interface ChangeWithInfo extends ProgressChange {
 
 export type ProgressChangeBuilder = (current: ProgressItem[]) => ChangeWithInfo[]
 
+export interface SaveOptions {
+  /** Guard for delayed Undo toasts so a logout/account switch turns a stale Undo into a no-op */
+  expectedEpoch?: number
+  /** Skip the error toast when the caller shows the error inline (e.g. inside ConfirmDialog) */
+  silent?: boolean
+}
+
 export interface SaveResult {
   ok: boolean
+  epoch: number
   before: ProgressItem[]
+  after: ProgressItem[]
   changes: ChangeWithInfo[]
 }
 
@@ -22,7 +31,7 @@ export interface ProgressState {
   items: ProgressItem[] | null
   loading: boolean
   failed: boolean
-  save: (build: ProgressChangeBuilder) => Promise<SaveResult>
+  save: (build: ProgressChangeBuilder, opts?: SaveOptions) => Promise<SaveResult>
   retry: () => void
 }
 
@@ -49,87 +58,154 @@ function applyChanges(prev: ProgressItem[], changes: ChangeWithInfo[]): Progress
   return [...byId.values()].sort(bySubject)
 }
 
-// The student's progress, only when signed in. I keep the last list the API confirmed apart from the saves still on their way, and show the second applied on top of the first. Saves go one after the other and build their payload against the latest confirmed list right before sending, so a failed save never leaks its optimistic state into the next one
-export function useProgress(enabled: boolean): ProgressState {
-  const { t } = useTranslation()
-  const [server, setServer] = useState<ProgressItem[] | null>(null)
-  const serverRef = useRef<ProgressItem[]>([])
-  const [pending, setPending] = useState<PendingSave[]>([])
-  const [failed, setFailed] = useState(false)
-  const [tick, setTick] = useState(0)
-  const [settledTick, setSettledTick] = useState(-1)
-  const [prevEnabled, setPrevEnabled] = useState(enabled)
-  const queue = useRef<Promise<unknown>>(Promise.resolve())
-  const nextId = useRef(1)
+// Module-level store (like toastStore/authStore) so Undo toasts keep updating the live state even after leaving /carrera and coming back
+interface StoreSnapshot { items: ProgressItem[] | null; loading: boolean; failed: boolean }
 
-  if (enabled !== prevEnabled) {
-    setPrevEnabled(enabled)
-    if (!enabled) {
-      setServer(null)
-      setPending([])
-      setFailed(false)
-      setSettledTick(-1)
-    }
+let activeUserId: string | null = null
+let server: ProgressItem[] | null = null
+let pending: PendingSave[] = []
+let loading = false
+let failed = false
+let loaded = false
+let epoch = 0
+let saveVersion = 0
+let queue: Promise<unknown> = Promise.resolve()
+let nextId = 1
+const listeners = new Set<() => void>()
+let snapshot: StoreSnapshot = { items: null, loading: false, failed: false }
+
+function emit() {
+  const items = server ? pending.reduce((list, p) => applyChanges(list, p.build(list)), server) : null
+  snapshot = { items, loading, failed }
+  listeners.forEach((l) => l())
+}
+
+function subscribe(l: () => void) {
+  listeners.add(l)
+  return () => { listeners.delete(l) }
+}
+
+const getSnapshot = () => snapshot
+
+function loadProgress(background = false) {
+  const myEpoch = epoch
+  const mySaveVersion = saveVersion
+  if (!background) {
+    loading = true
+    emit()
   }
+  fetchProgress()
+    .then((list) => {
+      // Drop stale refreshes if the session changed or a newer save landed while this GET was in flight
+      if (myEpoch !== epoch || mySaveVersion !== saveVersion) return
+      server = list
+      loaded = true
+      failed = false
+      loading = false
+      emit()
+    })
+    .catch((e) => {
+      console.error(e)
+      if (myEpoch !== epoch) return
+      if (!background) failed = true
+      loading = false
+      emit()
+    })
+}
+
+function resetProgress() {
+  if (activeUserId === null && !loaded && server === null && pending.length === 0 && !loading && !failed) return
+  epoch++
+  saveVersion++
+  activeUserId = null
+  server = null
+  pending = []
+  loading = false
+  failed = false
+  loaded = false
+  queue = Promise.resolve()
+  emit()
+}
+
+export function saveProgressChanges(build: ProgressChangeBuilder, failedMessage: string, opts: SaveOptions = {}): Promise<SaveResult> {
+  if (activeUserId === null || (opts.expectedEpoch !== undefined && opts.expectedEpoch !== epoch)) {
+    return Promise.resolve({ ok: false, epoch, before: [], after: [], changes: [] })
+  }
+  const id = nextId++
+  const myEpoch = epoch
+  pending = [...pending, { id, build }]
+  emit()
+  const run = queue.then(async (): Promise<SaveResult> => {
+    if (myEpoch !== epoch) {
+      pending = pending.filter((s) => s.id !== id)
+      emit()
+      return { ok: false, epoch: myEpoch, before: [], after: [], changes: [] }
+    }
+    const before = server ?? []
+    let changes: ChangeWithInfo[] = []
+    try {
+      changes = build(before)
+      if (changes.length === 0) return { ok: true, epoch: myEpoch, before, after: before, changes }
+      const list = await saveProgress(changes.map(({ subjectId, status, year, period }) => ({ subjectId, status, year, period })))
+      if (myEpoch !== epoch) return { ok: false, epoch: myEpoch, before, after: before, changes }
+      saveVersion++
+      server = list
+      return { ok: true, epoch: myEpoch, before, after: list, changes }
+    } catch (e) {
+      console.error(e)
+      if (!opts.silent) toast.error(failedMessage)
+      return { ok: false, epoch: myEpoch, before, after: before, changes }
+    } finally {
+      if (myEpoch === epoch) {
+        pending = pending.filter((s) => s.id !== id)
+        emit()
+      }
+    }
+  })
+  // Never let a rejection stall subsequent queued saves
+  queue = run.catch(() => {})
+  return run
+}
+
+// The student's progress, only when signed in. Keyed by userId so signing out and back in as another user away from /carrera never serves stale progress. Keeps the last list the API confirmed apart from the saves still on their way, and shows the second applied on top of the first. Saves go one after the other and build their payload against the latest confirmed list right before sending, so a failed save never leaks its optimistic state into the next one
+export function useProgress(userId: string | null): ProgressState {
+  const { t } = useTranslation()
+  const snap = useSyncExternalStore(subscribe, getSnapshot)
+  const matchesUser = userId !== null && userId === activeUserId
 
   useEffect(() => {
-    if (!enabled) {
-      serverRef.current = []
+    if (!userId) {
+      resetProgress()
       return
     }
-    let cancelled = false
-    fetchProgress()
-      .then((list) => {
-        if (!cancelled) {
-          serverRef.current = list
-          setServer(list)
-          setFailed(false)
-          setSettledTick(tick)
-        }
-      })
-      .catch((e) => {
-        console.error(e)
-        if (!cancelled) {
-          setFailed(true)
-          setSettledTick(tick)
-        }
-      })
-    return () => { cancelled = true }
-  }, [enabled, tick])
+    if (activeUserId !== userId) {
+      resetProgress()
+      activeUserId = userId
+      loadProgress()
+      return
+    }
+    if (!loaded && !loading) {
+      loadProgress()
+    } else if (loaded && !loading && pending.length === 0) {
+      // Refresh in the background when returning to /carrera so marks from other tabs/devices appear without losing the cached list
+      loadProgress(true)
+    }
+  }, [userId])
 
-  const items = useMemo(
-    () => (server ? pending.reduce((list, p) => applyChanges(list, p.build(list)), server) : null),
-    [server, pending],
+  const save = useCallback(
+    (build: ProgressChangeBuilder, opts?: SaveOptions) => saveProgressChanges(build, t('save.failed'), opts),
+    [t],
   )
 
-  const save = useCallback((build: ProgressChangeBuilder): Promise<SaveResult> => {
-    const id = nextId.current++
-    setPending((p) => [...p, { id, build }])
-    const run = queue.current.then(async (): Promise<SaveResult> => {
-      const before = serverRef.current
-      const changes = build(before)
-      if (changes.length === 0) {
-        setPending((p) => p.filter((s) => s.id !== id))
-        return { ok: true, before, changes }
-      }
-      try {
-        const list = await saveProgress(changes.map(({ subjectId, status, year, period }) => ({ subjectId, status, year, period })))
-        serverRef.current = list
-        setServer(list)
-        return { ok: true, before, changes }
-      } catch (e) {
-        console.error(e)
-        toast.error(t('save.failed'))
-        return { ok: false, before, changes }
-      } finally {
-        setPending((p) => p.filter((s) => s.id !== id))
-      }
-    })
-    queue.current = run
-    return run
-  }, [t])
+  const retry = useCallback(() => {
+    if (!loading && activeUserId) loadProgress()
+  }, [])
 
-  const retry = useCallback(() => { setFailed(false); setTick((n) => n + 1) }, [])
-
-  return { items: enabled ? items : null, loading: enabled && settledTick !== tick, failed: enabled && failed, save, retry }
+  return {
+    items: matchesUser ? snap.items : null,
+    loading: userId !== null && (!matchesUser || snap.loading),
+    failed: matchesUser && snap.failed,
+    save,
+    retry,
+  }
 }

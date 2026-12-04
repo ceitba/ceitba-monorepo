@@ -1,13 +1,15 @@
-import { useState } from 'react'
+import { useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { CareerWithPlans } from '@/api/profile'
 import { Field, selectClass } from '@/components/ui'
 
 // The student picks a career, then a plan. Choosing a plan calls onChoose, which writes ?plan= so the choice is in the URL
-export default function PlanPicker({ careers, planId, onChoose }: {
+export default function PlanPicker({ careers, planId, onChoose, onCareerChange, careerSelectRef }: {
   careers: CareerWithPlans[]
   planId: string | null
   onChoose: (planId: string) => void
+  onCareerChange?: (careerId: string) => void
+  careerSelectRef?: RefObject<HTMLSelectElement | null>
 }) {
   const { t } = useTranslation()
   const owner = planId ? careers.find((c) => c.plans.some((p) => p.id === planId)) : undefined
@@ -25,10 +27,13 @@ export default function PlanPicker({ careers, planId, onChoose }: {
         {(props) => (
           <select
             {...props}
+            ref={careerSelectRef}
             value={careerId}
             onChange={(e) => {
-              const next = careers.find((c) => c.id === e.target.value)
-              setCareerId(e.target.value)
+              const nextId = e.target.value
+              const next = careers.find((c) => c.id === nextId)
+              setCareerId(nextId)
+              onCareerChange?.(nextId)
               if (next && next.plans.length === 1) onChoose(next.plans[0]!.id)
             }}
             className={selectClass()}

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { computeCareerView, type CareerColumn, type PlanEntryInput, type ProgressStatus, type RequirementInput } from '@ceitba/career-core'
+import { computeCareerView, type CareerColumn, type PlanEntryInput, type ProgressInput, type ProgressStatus, type RequirementInput } from '@ceitba/career-core'
 import { Alert, Button, ConfirmDialog, EmptyState, ErrorState, LoadingRegion, Skeleton, ToggleGroup, toast } from '@/components/ui'
 import { startGoogleSignIn } from '@/store/authStore'
 import { fetchPlanEntries, fetchPlanRequirements } from '../api/plans'
@@ -15,14 +15,16 @@ import OutsidePlan from './OutsidePlan'
 import RolloverBanner from './RolloverBanner'
 import SubjectDetail from './SubjectDetail'
 import Summary from './Summary'
-import { useColumnLabel } from './labels'
 
 interface PlanData { entries: PlanEntryInput[]; requirements: RequirementInput[] }
+
+const sameMark = (a: ProgressItem | undefined, b: ProgressItem | undefined) => (
+  a?.status === b?.status && (a?.year ?? null) === (b?.year ?? null) && (a?.period ?? null) === (b?.period ?? null)
+)
 
 // This shows one plan as a map or list, with the student's progress on it and the actions that change it
 export default function PlanView({ planId, signedIn, progress }: { planId: string; signedIn: boolean; progress: ProgressState }) {
   const { t } = useTranslation()
-  const columnLabel = useColumnLabel()
   const [data, setData] = useState<PlanData | null>(null)
   const [failed, setFailed] = useState(false)
   const [tick, setTick] = useState(0)
@@ -30,7 +32,10 @@ export default function PlanView({ planId, signedIn, progress }: { planId: strin
   const [choice, setChoice] = useViewChoice()
   const viewMode = phone ? 'list' : choice
   const [openId, setOpenId] = useState<string | null>(null)
-  const [bulk, setBulk] = useState<CareerColumn | null>(null)
+  // Outside-plan subjects may have left every plan (so PUT cannot restore them): snapshot the row so ConfirmDialog stays open with busy/error while saving
+  const [confirmClear, setConfirmClear] = useState<ProgressInput | null>(null)
+  const [clearingBusy, setClearingBusy] = useState(false)
+  const [clearingError, setClearingError] = useState<string | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -73,8 +78,8 @@ export default function PlanView({ planId, signedIn, progress }: { planId: strin
   const setStatus = (subjectId: string, status: ProgressStatus | null) => {
     void progress.save((current) => [buildChange(current, subjectId, status)])
   }
-  // One-click clears ("Quitar", "La dejé") offer Undo so an accidental click is reversible
-  async function clearWithUndo(subjectId: string) {
+  // "La dejé" in the rollover banner for an in-plan subject: clear immediately with Undo, restoring only if it is still cleared
+  async function dropWithUndo(subjectId: string) {
     const res = await progress.save((current) => (
       current.some((i) => i.subjectId === subjectId) ? [{ subjectId, status: null, year: null, period: null, ...infoOf(subjectId) }] : []
     ))
@@ -84,17 +89,30 @@ export default function PlanView({ planId, signedIn, progress }: { planId: strin
     toast.success(t('save.cleared', { subject: old.subjectName ?? infoOf(subjectId).name ?? subjectId }), {
       label: t('save.undo'),
       onClick: () => {
-        void progress.save(() => [{ subjectId, status: old.status, year: old.year, period: old.period, name: old.subjectName, credits: old.credits }])
+        void progress.save((current) => (
+          current.some((i) => i.subjectId === subjectId)
+            ? []
+            : [{ subjectId, status: old.status, year: old.year, period: old.period, name: old.subjectName, credits: old.credits }]
+        ), { expectedEpoch: res.epoch })
       },
     })
+  }
+  async function confirmClearSubject(subjectId: string) {
+    if (clearingBusy) return
+    setClearingBusy(true)
+    setClearingError(null)
+    const res = await progress.save((current) => [buildChange(current, subjectId, null)], { silent: true })
+    setClearingBusy(false)
+    if (res.ok) setConfirmClear(null)
+    else setClearingError(t('save.failed'))
   }
   // "Sigo cursando" moves the subject to the current term, which the API gives an in-progress row without one
   const stillTaking = (subjectId: string) => {
     void progress.save(() => [{ subjectId, status: 'IN_PROGRESS', year: null, period: null, ...infoOf(subjectId) }])
   }
 
+  // Reversible action (has Undo), so it acts right away without a confirm dialog (EDITORIAL_UI_SYSTEM.md). Undo only reverts rows still in the state this action left them in
   async function markColumn(column: CareerColumn) {
-    setBulk(null)
     const res = await progress.save((current) => {
       const byId = new Map(current.map((i) => [i.subjectId, i]))
       return column.ids
@@ -103,20 +121,25 @@ export default function PlanView({ planId, signedIn, progress }: { planId: strin
     })
     if (!res.ok || res.changes.length === 0) return
     const before = new Map(res.before.map((i) => [i.subjectId, i]))
+    const after = new Map(res.after.map((i) => [i.subjectId, i]))
     const changedIds = res.changes.map((c) => c.subjectId)
     toast.success(t('save.bulkDone', { count: changedIds.length }), {
       label: t('save.undo'),
       onClick: () => {
-        void progress.save(() => changedIds.map((id) => {
-          const old = before.get(id)
-          return { subjectId: id, status: old?.status ?? null, year: old?.year ?? null, period: old?.period ?? null, ...infoOf(id) }
-        }))
+        void progress.save((current) => {
+          const curById = new Map(current.map((i) => [i.subjectId, i]))
+          return changedIds
+            .filter((id) => sameMark(curById.get(id), after.get(id)))
+            .map((id) => {
+              const old = before.get(id)
+              return { subjectId: id, status: old?.status ?? null, year: old?.year ?? null, period: old?.period ?? null, ...infoOf(id) }
+            })
+        }, { expectedEpoch: res.epoch })
       },
     })
   }
 
   const open = openId ? view.subjects.get(openId) ?? null : null
-  const bulkCount = bulk ? bulk.ids.filter((id) => view.subjects.get(id)?.state !== 'PASSED').length : 0
 
   return (
     <div className="flex flex-col gap-8">
@@ -130,7 +153,7 @@ export default function PlanView({ planId, signedIn, progress }: { planId: strin
           {t('progressFailed')}
         </Alert>
       )}
-      {signedIn && progress.loading && progress.items === null && (
+      {signedIn && progress.loading && progress.items === null && !progress.failed && (
         <LoadingRegion>
           <Skeleton className="h-32 rounded-card!" />
         </LoadingRegion>
@@ -140,8 +163,14 @@ export default function PlanView({ planId, signedIn, progress }: { planId: strin
           items={view.pendingRollover}
           onAnswer={(id, status) => {
             if (status === 'IN_PROGRESS') stillTaking(id)
-            else if (status === null) void clearWithUndo(id)
-            else setStatus(id, status)
+            else if (status === null) {
+              if (view.subjects.has(id)) void dropWithUndo(id)
+              else {
+                const item = view.pendingRollover.find((p) => p.subjectId === id) ?? null
+                setClearingError(null)
+                setConfirmClear(item)
+              }
+            } else setStatus(id, status)
           }}
         />
       )}
@@ -159,9 +188,18 @@ export default function PlanView({ planId, signedIn, progress }: { planId: strin
           />
         )}
         {viewMode === 'map'
-          ? <CareerMap view={view} showStates={showStates} onOpen={setOpenId} onMarkColumn={showStates ? setBulk : undefined} />
-          : <CareerList view={view} showStates={showStates} onOpen={setOpenId} onMarkColumn={showStates ? setBulk : undefined} />}
-        {showStates && view.outsidePlan.length > 0 && <OutsidePlan items={view.outsidePlan} onClear={(id) => { void clearWithUndo(id) }} />}
+          ? <CareerMap view={view} showStates={showStates} onOpen={setOpenId} onMarkColumn={showStates ? (c) => { void markColumn(c) } : undefined} />
+          : <CareerList view={view} showStates={showStates} onOpen={setOpenId} onMarkColumn={showStates ? (c) => { void markColumn(c) } : undefined} />}
+        {showStates && view.outsidePlan.length > 0 && (
+          <OutsidePlan
+            items={view.outsidePlan}
+            onClear={(id) => {
+              const item = view.outsidePlan.find((p) => p.subjectId === id) ?? null
+              setClearingError(null)
+              setConfirmClear(item)
+            }}
+          />
+        )}
       </section>
 
       {open && (
@@ -176,15 +214,16 @@ export default function PlanView({ planId, signedIn, progress }: { planId: strin
           onClose={() => setOpenId(null)}
         />
       )}
-      {bulk && (
+      {confirmClear && (
         <ConfirmDialog
-          title={t('groups.markTermTitle', { term: columnLabel(bulk) })}
-          body={t('groups.markTermBody', { count: bulkCount })}
-          confirmLabel={t('groups.markTermConfirm')}
+          title={t('groups.clearTitle', { subject: confirmClear.name ? `${confirmClear.subjectId} ${confirmClear.name}` : confirmClear.subjectId })}
+          body={t('groups.clearBody')}
+          confirmLabel={t('groups.clear')}
           cancelLabel={t('groups.cancel')}
-          danger={false}
-          onConfirm={() => void markColumn(bulk)}
-          onCancel={() => setBulk(null)}
+          busy={clearingBusy}
+          error={clearingError}
+          onConfirm={() => { void confirmClearSubject(confirmClear.subjectId) }}
+          onCancel={() => { if (!clearingBusy) { setConfirmClear(null); setClearingError(null) } }}
         />
       )}
     </div>

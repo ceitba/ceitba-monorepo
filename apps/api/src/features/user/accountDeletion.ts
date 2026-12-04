@@ -6,7 +6,7 @@
 // cannot delete their account (409 LastActiveStaff; the check locks the active
 // staff rows), nor the only admin of an organization (409 LastOrgAdmin).
 //
-// Three steps belong to other features; this service composes them from the owning features' services
+// Four steps belong to other features; this service composes them from the owning features' services
 // (accountDeletionSteps), so a deletion never depends on which routes were registered (a jobs-only
 // process, a test without routes):
 //   'scheduleCorrections.withdrawVotesOf'  ScheduleCorrectionService.withdrawVotesOf
@@ -16,6 +16,8 @@
 //       (withdraw the user's reports and recompute, kb.forgetFiles, stored copies deleted after commit)
 //   'reviews.deleteUserData'               SubjectReviewService.deleteUserDataIn
 //       (the user's subject reviews, votes and reports; reports recounted)
+//   'progress.deleteUserData'              SubjectProgressService.deleteUserDataIn
+//       (takes the per-user progress lock and deletes the user's subject_progress rows)
 // A step may return a function run after the deletion commits (best effort).
 
 import type { Deps } from '../../deps';
@@ -27,9 +29,10 @@ import { lockActiveStaffIds, lockOrgAdmins, isActiveStaffAt } from './repo';
 import { ScheduleCorrectionService } from '../correction/service';
 import { driveServices } from '../drive/services';
 import { SubjectReviewService } from '../review/service';
+import { SubjectProgressService } from '../progress/service';
 import { firePushes } from '../news/pushTriggers';
 
-export type AccountDeletionStepName = 'scheduleCorrections.withdrawVotesOf' | 'drive.prepareAccountDeletion' | 'reviews.deleteUserData';
+export type AccountDeletionStepName = 'scheduleCorrections.withdrawVotesOf' | 'drive.prepareAccountDeletion' | 'reviews.deleteUserData' | 'progress.deleteUserData';
 export type AccountDeletionStep = (tx: Tx, userId: string, deps: Deps) => Promise<void | (() => Promise<void>)>;
 
 export type AccountDeletionSteps = Record<AccountDeletionStepName, AccountDeletionStep>;
@@ -43,6 +46,7 @@ export function accountDeletionSteps(): AccountDeletionSteps {
     },
     'drive.prepareAccountDeletion': (tx, userId, deps) => driveServices(deps).moderation.prepareAccountDeletionIn(tx, userId),
     'reviews.deleteUserData': (tx, userId, deps) => new SubjectReviewService(deps).deleteUserDataIn(tx, userId),
+    'progress.deleteUserData': (tx, userId, deps) => new SubjectProgressService(deps).deleteUserDataIn(tx, userId),
   };
 }
 
@@ -77,7 +81,7 @@ export class AccountDeletionService {
       await del.deleteStaffMembership(tx, userId);
       await del.deleteSocialData(tx, userId);
       await del.deleteSchedulesAndShares(tx, userId);
-      await del.deleteSubjectProgress(tx, userId);
+      await this.step('progress.deleteUserData', tx, userId, afterCommit);
       await del.deleteStudyGroups(tx, userId);
       await del.deleteWikiPersonalData(tx, userId);
       await del.detachNewsletterAuthorship(tx, userId);

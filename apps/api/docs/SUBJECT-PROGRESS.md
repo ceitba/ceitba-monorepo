@@ -91,13 +91,16 @@ these rules:
 | 400 | `ValidationError` | empty list, more than 200 items, a blank `subjectId`, a `year` outside 2000–2100 or a `period` other than 1 or 2 |
 | 400 | `BadRequest` | an unknown, missing or empty `status` |
 | 401 | | no session |
+| 401 | `invalid_token` | the account was deleted or anonymized while a `PUT` waited on the per-user lock |
 | 403 | `INSUFFICIENT_SCOPE` | `PUT` with an API key without `write` |
 
 ### Account deletion
 
-`DELETE /v1/me` deletes the caller's `subject_progress` rows explicitly (`deleteSubjectProgress` in
-`src/features/user/deletionRepo.ts`). The FK cascade is not enough: the user row is anonymized, not deleted, when
-they keep shared wiki contributions.
+`DELETE /v1/me` (`AccountDeletionService`, `progress.deleteUserData`) calls `SubjectProgressService.deleteUserDataIn`,
+which acquires the same per-user advisory lock as `PUT /v1/me/subject-progress` and deletes all of the caller's
+`subject_progress` rows explicitly. The FK cascade is not enough: the user row is anonymized, not deleted, when they
+keep shared wiki contributions. A concurrent `PUT` waits for the lock, sees the account is no longer active, and fails
+with `401 invalid_token` without writing rows.
 
 ## Web
 
@@ -113,7 +116,7 @@ they keep shared wiki contributions.
   under `career.view`). The map keeps the old Apuntes map's hover/focus highlight of what a Subject needs and
   unlocks, search, zoom, fit and reset. A highlighted card also says "↑ Requisito" or "↓ La necesita", so the
   highlight does not rely on color alone, and the search scroll is instant under `prefers-reduced-motion`. The map is
-  a named, keyboard-scrollable region. Each card shows its state as a label and a colored left bar. Electives and
+  a named, keyboard-scrollable region. Each card shows its state as a label (and a colored left bar for marked or available states). Electives and
   other sections go below, in both views, each folded with its count (a map search match opens its section). They
   have their own search by code or name (case and accents ignored) that hides non-matching Subjects and empty
   sections and opens the ones left, since some Plans list over a hundred electives; marked Subjects outside the plan
@@ -126,15 +129,17 @@ they keep shared wiki contributions.
   cursada / Cursando / Final pendiente / Aprobada) and "Ver apuntes" when the student has the `apuntes` capability.
   Signed in, the state control shows only once the progress has loaded. Opening a linked Subject from inside the
   dialog moves focus to its content.
-- **Marking.** A change shows at once and is saved in the background, one save after the other
+- **Marking.** A change shows at once and is saved in the background, one save after the other in a module-level store
   (`hooks/useProgress.ts`). The page shows the last list the API confirmed with the saves still on their way applied
   on top, and each queued save builds its payload against the latest confirmed list right before sending, so an earlier
   save's response never undoes a later change and a failed save never leaks its optimistic state into the next one. A
   save that fails is dropped and an error toast says so; the page then shows what the API holds, even when two saves of
   the same Subject fail. "Marcar aprobado" on a term (map column or list group, hidden once every Subject in the term
-  is already passed) asks for confirmation, then marks every Subject of the term not already passed, with "Deshacer" in
-  the success toast (it restores the previous states in one `PUT`). One-click clears ("Quitar" in "Fuera de este plan"
-  and "La dejé" in the rollover banner) also offer "Deshacer" in their toast.
+  is already passed) marks every Subject of the term not already passed right away, with "Deshacer" in the success
+  toast (restores only rows still in the state that action left them in, in one `PUT`, even after switching plans or
+  leaving and returning to Carrera). "La dejé" in the rollover banner also offers "Deshacer" when the Subject is in
+  the plan on screen; "Quitar" in "Fuera de este plan" asks for confirmation instead of "Deshacer" because a Subject
+  that left every plan cannot be restored.
 - **New term.** When `pendingRollover` is not empty, "Empezó un cuatrimestre nuevo" lists those Subjects with
   Aprobada, Final pendiente, Sigo cursando and La dejé. Each answer saves at once and the banner goes away with the
   last one.

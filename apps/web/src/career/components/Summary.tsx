@@ -49,10 +49,10 @@ export default function Summary({ view, onOpen }: { view: CareerView; onOpen: (i
               {core.length > 0 && chips(core)}
               {electives.length > 0 && (
                 <div>
-                  <Button variant="ghost" size="sm" aria-expanded={showElectives} onClick={() => setShowElectives((v) => !v)}>
+                  <Button variant="ghost" size="sm" aria-expanded={showElectives} aria-controls="career-available-electives" onClick={() => setShowElectives((v) => !v)}>
                     {t(showElectives ? 'summary.hideElectives' : 'summary.showElectives', { count: electives.length })}
                   </Button>
-                  {showElectives && <div className="mt-2">{chips(electives)}</div>}
+                  {showElectives && <div id="career-available-electives" className="mt-2">{chips(electives)}</div>}
                 </div>
               )}
             </div>

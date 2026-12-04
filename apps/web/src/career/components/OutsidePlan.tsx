@@ -17,7 +17,7 @@ export default function OutsidePlan({ items, onClear }: { items: ProgressInput[]
               <span className="font-mono text-label text-ink-secondary dark:text-night-muted mr-2">{i.subjectId}</span>{i.name ?? ''}
             </span>
             <Badge tone={STATE_TONE[i.status]}>{t(`states.${i.status}`)}</Badge>
-            <Button size="sm" variant="ghost" onClick={() => onClear(i.subjectId)} aria-label={t('groups.clearAria', { subject: i.name ?? i.subjectId })}>
+            <Button size="sm" variant="dangerGhost" onClick={() => onClear(i.subjectId)} aria-label={t('groups.clearAria', { subject: i.name ?? i.subjectId })}>
               {t('groups.clear')}
             </Button>
           </li>
