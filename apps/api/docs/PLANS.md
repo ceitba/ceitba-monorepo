@@ -92,6 +92,7 @@ readers that need one per subject take its first entry in plan order.
 | `GET /v1/subjects?plan=` | public | the plan, organized by section/year/semester in ITBA's order, with commissions. A registered plan the sync hasn't stored from ITBA yet (none, or only `BACKFILL` rows) is fetched live and stored, so the edits apply and the next request reads the database (a plan staff just added works before its first sync); if ITBA fails or answers empty, the stored copy is served (502 / 404 when there is none). A plan that isn't registered is always fetched live and never stored (the sync doesn't refresh it and staff can't edit it) |
 
 The MCP tool `get_plan_subjects` adds the requirements as `requirements`
-(filtered by its year, semester and section arguments). The web app does not
-call these plan routes (Apuntes had a prerequisite map until 2026-12; it was
-removed).
+(filtered by its year, semester and section arguments). The web app reads the
+plan subjects and requirements in Carrera (`apps/web/src/career/api/plans.ts`,
+`apps/api/docs/SUBJECT-PROGRESS.md`), which keeps a repeated subject's first
+entry.

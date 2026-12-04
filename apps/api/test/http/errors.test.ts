@@ -10,6 +10,7 @@ import { DigestException } from '../../src/features/digest/logic/digestException
 import { ScheduleCorrectionError } from '../../src/features/correction/errors';
 import { EventRsvpError } from '../../src/features/news/events';
 import { ReviewError } from '../../src/features/review/errors';
+import { ProgressError } from '../../src/features/progress/errors';
 import { EngagementConflictError } from '../../src/features/engagement/errors';
 import { StudyGroupConflictError } from '../../src/features/studygroup/errors';
 import { createApp } from '../../src/http/app';
@@ -61,6 +62,8 @@ const cases: [E.ApiError, number, string, string?][] = [
   [new ScheduleCorrectionError('SAME_AS_SGA', 'm'), 400, 'SameAsSga', 'm'],
   [new ScheduleCorrectionError('COMMISSION_ENDED', 'm'), 409, 'CommissionEnded'],
   [new ScheduleCorrectionError('ALREADY_SUGGESTED', 'm'), 409, 'AlreadySuggested'],
+  [new ProgressError('UNKNOWN_SUBJECT', 'm'), 400, 'UnknownSubject', 'm'],
+  [new ProgressError('DUPLICATE_SUBJECT', 'm'), 400, 'DuplicateSubject'],
   [new ReviewError('ALREADY_REVIEWED', 'm'), 409, 'SubjectReviewExists', 'm'],
   [new ReviewError('FUTURE_TERM', 'm'), 400, 'SubjectReviewFutureTerm'],
   [new ReviewError('HIDDEN', 'm'), 409, 'SubjectReviewHidden'],

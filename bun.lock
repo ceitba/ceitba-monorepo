@@ -64,6 +64,7 @@
       "name": "@ceitba/web",
       "version": "0.1.0",
       "dependencies": {
+        "@ceitba/career-core": "workspace:*",
         "@ceitba/scheduler-core": "workspace:*",
         "@dnd-kit/core": "^6.3.1",
         "@dnd-kit/sortable": "^10.0.0",
@@ -114,6 +115,14 @@
         "typescript": "^6.0.3",
         "typescript-eslint": "^8.72.0",
         "vite": "^8.3.4",
+      },
+    },
+    "packages/career-core": {
+      "name": "@ceitba/career-core",
+      "version": "0.1.0",
+      "devDependencies": {
+        "@types/bun": "1.4.4",
+        "typescript": "^6.0.3",
       },
     },
     "packages/scheduler-core": {
@@ -215,6 +224,8 @@
     "@cacheable/utils": ["@cacheable/utils@2.5.0", "", { "dependencies": { "hashery": "^1.5.1", "keyv": "^5.6.0" } }, "sha512-buipgOVDkkPXNR5+xBpDw7Zk2n1EvU7qBJCNUcL7rhQ//kfpOXPAvQ511Os0vpLYJ1pZnvudNytkQt2hst3wqA=="],
 
     "@ceitba/api": ["@ceitba/api@workspace:apps/api"],
+
+    "@ceitba/career-core": ["@ceitba/career-core@workspace:packages/career-core"],
 
     "@ceitba/mcp": ["@ceitba/mcp@workspace:apps/mcp"],
 

@@ -10,6 +10,7 @@
     "apuntes": "Apuntes",
     "sectionsAria": "Secciones",
     "scheduler": "Horarios",
+    "career": "Carrera",
     "newsletter": "Newsletter",
     "benefits": "Beneficios",
     "ai": "IA"
@@ -610,6 +611,11 @@
     "scheduler": {
       "label": "Combinador de horarios",
       "description": "Generá todas las combinaciones posibles de horarios para tus materias y encontrá el arreglo perfecto para tu cuatrimestre.",
+      "cta": "Abrir"
+    },
+    "career": {
+      "label": "Carrera",
+      "description": "Tu plan con sus correlativas: marcá lo que aprobaste y mirá qué podés cursar el próximo cuatrimestre.",
       "cta": "Abrir"
     },
     "newsletter": {

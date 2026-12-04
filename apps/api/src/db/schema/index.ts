@@ -7,6 +7,7 @@ export * from './identity';
 export * from './kb';
 export * from './mail';
 export * from './news';
+export * from './progress';
 export * from './proposals';
 export * from './reviews';
 export * from './schedules';

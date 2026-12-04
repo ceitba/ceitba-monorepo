@@ -1,0 +1,53 @@
+// Subject progress (V70), one row per student and subject
+
+import { and, eq, inArray, sql } from 'drizzle-orm';
+import type { Db } from '../../db/client';
+import { planEntry, subject } from '../../db/schema/academic';
+import { subjectProgress } from '../../db/schema/progress';
+import { toPgTimestamp, type Micros } from '../../lib/time';
+
+export interface ProgressRow {
+  subjectId: string;
+  subjectName: string | null;
+  credits: number | null;
+  status: string;
+  year: number;
+  period: number;
+  updatedAt: string;
+}
+
+// A plan subject may be missing from public.subject, so I fall back to its first plan entry for the name and credits
+export async function listForUser(db: Db, userId: string): Promise<ProgressRow[]> {
+  const rows = await db.execute<{ subject_id: string; name: string | null; credits: number | null; status: string; year: number; period: number; updated_at: string }>(sql`
+    SELECT p.subject_id, COALESCE(s.name, pe.subject_name) AS name, COALESCE(s.credits, pe.subject_credits) AS credits,
+           p.status, p.year, p.period, p.updated_at::text AS updated_at
+    FROM public.subject_progress p
+    LEFT JOIN public.subject s ON s.id = p.subject_id
+    LEFT JOIN LATERAL (
+      SELECT e.subject_name, e.subject_credits FROM public.plan_entry e
+      WHERE e.subject_id = p.subject_id ORDER BY e.plan_id, e.position LIMIT 1
+    ) pe ON true
+    WHERE p.user_id = ${userId}
+    ORDER BY p.subject_id`);
+  return [...rows].map((r) => ({
+    subjectId: r.subject_id, subjectName: r.name, credits: r.credits, status: r.status, year: r.year, period: r.period, updatedAt: r.updated_at,
+  }));
+}
+
+/** The ids among these that are in the subject table or in any plan */
+export async function knownSubjectIds(db: Db, ids: string[]): Promise<Set<string>> {
+  const fromSubjects = await db.select({ id: subject.id }).from(subject).where(inArray(subject.id, ids));
+  const fromPlans = await db.selectDistinct({ id: planEntry.subjectId }).from(planEntry).where(inArray(planEntry.subjectId, ids));
+  return new Set([...fromSubjects, ...fromPlans].map((r) => r.id));
+}
+
+export async function upsert(db: Db, userId: string, subjectId: string, status: string, year: number, period: number, now: Micros): Promise<void> {
+  const updatedAt = toPgTimestamp(now);
+  await db.insert(subjectProgress)
+    .values({ userId, subjectId, status, year, period, updatedAt })
+    .onConflictDoUpdate({ target: [subjectProgress.userId, subjectProgress.subjectId], set: { status, year, period, updatedAt } });
+}
+
+export async function remove(db: Db, userId: string, subjectId: string): Promise<void> {
+  await db.delete(subjectProgress).where(and(eq(subjectProgress.userId, userId), eq(subjectProgress.subjectId, subjectId)));
+}

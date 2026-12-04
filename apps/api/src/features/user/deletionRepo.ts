@@ -22,6 +22,10 @@ export async function deleteStaffMembership(db: Db, u: string): Promise<void> {
   await exec(db, sql`DELETE FROM public.ceitba_moderators WHERE user_id = ${u}`);
 }
 
+export async function deleteSubjectProgress(db: Db, u: string): Promise<void> {
+  await exec(db, sql`DELETE FROM public.subject_progress WHERE user_id = ${u}`);
+}
+
 export async function deleteSocialData(db: Db, u: string): Promise<void> {
   await exec(db, sql`DELETE FROM public.user_follows WHERE user_id = ${u}`);
   await exec(db, sql`DELETE FROM public.user_organizations WHERE user_id = ${u}`);

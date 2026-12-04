@@ -57,6 +57,17 @@
       ]
     },
     {
+      "name": "carrera and subject progress",
+      "paths": [
+        "apps/api/src/features/progress/**",
+        "packages/career-core/src/**",
+        "apps/web/src/career/**"
+      ],
+      "docs": [
+        "apps/api/docs/SUBJECT-PROGRESS.md"
+      ]
+    },
+    {
       "name": "object storage",
       "paths": [
         "apps/api/src/features/media/**",

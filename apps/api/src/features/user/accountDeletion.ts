@@ -77,6 +77,7 @@ export class AccountDeletionService {
       await del.deleteStaffMembership(tx, userId);
       await del.deleteSocialData(tx, userId);
       await del.deleteSchedulesAndShares(tx, userId);
+      await del.deleteSubjectProgress(tx, userId);
       await del.deleteStudyGroups(tx, userId);
       await del.deleteWikiPersonalData(tx, userId);
       await del.detachNewsletterAuthorship(tx, userId);

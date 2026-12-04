@@ -6,8 +6,8 @@ name: CI
 #     suite, route coverage and an image build, on PRs and in the merge queue
 #     (the merged result, before it reaches main). Testcontainers starts
 #     Postgres (pgvector) and MinIO through the runner's Docker.
-#   - web (the site, scheduler and newsletter, one app): lint + production
-#     build (its only gate; there is no JS test runner).
+#   - web (the site, scheduler, Carrera and newsletter, one app): lint + production
+#     build, plus the typecheck and bun tests of packages/career-core (its pure logic).
 #   - mcp (apps/mcp + packages/scheduler-core): typecheck + bun test + image build.
 #   - ci-ok: the one required check of the main ruleset (merge queue). It passes
 #     when every job above passed or was skipped, so path-filtered jobs never
@@ -139,6 +139,8 @@ jobs:
           bun-version-file: package.json # packageManager: the bun that writes bun.lock
       - run: bun install --frozen-lockfile
       - run: bun run --filter '${{ matrix.package }}' lint
+      - name: Carrera logic (packages/career-core)
+        run: bun run --filter '@ceitba/career-core' lint && bun run --filter '@ceitba/career-core' test
       - name: Production env
         env:
           APP_ENV: ${{ toJSON(matrix.env) }}

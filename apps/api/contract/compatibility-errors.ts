@@ -16,6 +16,7 @@ import { RSVP_REASONS } from '../src/features/news/events';
 import { STUDY_GROUP_CONFLICT } from '../src/features/studygroup/errors';
 import { ENGAGEMENT_REASONS } from '../src/features/engagement/errors';
 import { SCHEDULE_CORRECTION_REASONS } from '../src/features/correction/errors';
+import { PROGRESS_ERRORS } from '../src/features/progress/errors';
 import { REVIEW_ERRORS } from '../src/features/review/errors';
 
 export const DOC = join(import.meta.dir, 'COMPATIBILITY.md');
@@ -78,6 +79,7 @@ export function rows(): Row[] {
   for (const [r, code] of Object.entries(STUDY_GROUP_CONFLICT)) out.push({ source: `StudyGroupConflictError ${r}`, status: 409, code, message: '<message>' });
   for (const [r, { code, status }] of Object.entries(SCHEDULE_CORRECTION_REASONS)) out.push({ source: `ScheduleCorrectionError ${r}`, status, code, message: '<message>' });
   for (const [r, [status, code]] of Object.entries(REVIEW_ERRORS)) out.push({ source: `ReviewError ${r}`, status, code, message: '<message>' });
+  for (const [r, [status, code]] of Object.entries(PROGRESS_ERRORS)) out.push({ source: `ProgressError ${r}`, status, code, message: '<message>' });
   return out.sort((a, b) => a.status - b.status || a.code.localeCompare(b.code) || a.source.localeCompare(b.source));
 }
 

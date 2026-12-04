@@ -58,6 +58,16 @@ const SchedulerIcon = () => (
   </svg>
 )
 
+const CareerIcon = () => (
+  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="2" y="3" width="6" height="4" rx="1" />
+    <rect x="2" y="15" width="6" height="4" rx="1" />
+    <rect x="16" y="9" width="6" height="4" rx="1" />
+    <path d="M8 5c4 0 4 6 8 6" />
+    <path d="M8 17c4 0 4-6 8-6" />
+  </svg>
+)
+
 const NewsletterIcon = () => (
   <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
     <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
@@ -86,7 +96,7 @@ export default function AppsSection() {
   // Apuntes is capability-gated; logged out, it shows once it's enabled for everyone.
   const { enabled: apuntesEnabled } = useCapability('apuntes')
   const { enabled: aiEnabled } = useCapability('asistentes_ia')
-  const cards = 2 + (apuntesEnabled ? 1 : 0) + (aiEnabled ? 1 : 0)
+  const cards = 3 + (apuntesEnabled ? 1 : 0) + (aiEnabled ? 1 : 0)
 
   return (
     <section className="py-section-mobile lg:py-section bg-white dark:bg-night-raised" aria-labelledby="apps-heading">
@@ -107,6 +117,14 @@ export default function AppsSection() {
             cta={t('apps.scheduler.cta')}
             icon={<SchedulerIcon />}
             colorVar="--dept-color-it"
+          />
+          <AppCard
+            href="/carrera"
+            label={t('apps.career.label')}
+            description={t('apps.career.description')}
+            cta={t('apps.career.cta')}
+            icon={<CareerIcon />}
+            colorVar="--dept-color-media"
           />
           <AppCard
             href="/newsletter"

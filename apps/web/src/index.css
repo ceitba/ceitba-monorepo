@@ -497,17 +497,18 @@ html.dark .corr-card:hover { border-color: #7FA1D4; }
 .corr-card.is-up { border-color: var(--corr-up); background: var(--corr-up-bg); }
 .corr-card.is-down { border-color: var(--corr-down); background: var(--corr-down-bg); }
 .corr-card.is-dim { opacity: 0.32; }
+/* Carrera: a thin left bar per state. The card also carries the state as a label, so it is never told by color alone */
+.corr-card.career-st-PASSED { border-left: 4px solid #047857; }
+.corr-card.career-st-FINAL_PENDING { border-left: 4px solid #D97706; }
+.corr-card.career-st-IN_PROGRESS { border-left: 4px solid #1A3C6E; }
+.corr-card.career-st-AVAILABLE { border-left: 4px solid #F5A623; }
+html.dark .corr-card.career-st-PASSED { border-left-color: #34D399; }
+html.dark .corr-card.career-st-FINAL_PENDING { border-left-color: #FBBF24; }
+html.dark .corr-card.career-st-IN_PROGRESS { border-left-color: #7FA1D4; }
 .corr-edge { fill: none; stroke: var(--corr-edge); stroke-width: 1.4; transition: opacity 120ms, stroke 120ms; }
 .corr-edge.is-up { stroke: var(--corr-up); stroke-width: 2.4; }
 .corr-edge.is-down { stroke: var(--corr-down); stroke-width: 2.4; }
 .corr-edge.is-dim { opacity: 0.15; }
-.corr-mini-card { fill: #ffffff; stroke: #D1D5DB; stroke-width: 1; }
-.corr-mini-text { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; fill: #6B7280; }
-.corr-mini-dot { fill: #F5A623; }
-.corr-mini-wiki { fill: #1A3C6E; }
-html.dark .corr-mini-wiki { fill: #7FA1D4; }
-html.dark .corr-mini-card { fill: #27272a; stroke: #52525b; }
-html.dark .corr-mini-text { fill: #a1a1aa; }
 
 /* Wiki IA admin charts: reference categorical palette (fixed order),
    validated per mode; text stays in ink tokens. */

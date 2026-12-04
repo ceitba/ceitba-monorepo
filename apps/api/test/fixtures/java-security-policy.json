@@ -327,7 +327,9 @@
     "PATCH /v1/articles/{id}/polls/{pollId}": "hasRole(STAFF) or @orgAccess.canWriteForArticle(id) or @orgAccess.canEditOwnIndependentArticle(id)",
     "DELETE /v1/articles/{id}/polls/{pollId}": "hasRole(STAFF) or @orgAccess.canWriteForArticle(id) or @orgAccess.canEditOwnIndependentArticle(id)",
     "PUT /v1/articles/{id}/polls/{pollId}/vote": null,
-    "DELETE /v1/articles/{id}/polls/{pollId}/vote": null
+    "DELETE /v1/articles/{id}/polls/{pollId}/vote": null,
+    "GET /v1/me/subject-progress": null,
+    "PUT /v1/me/subject-progress": null
   },
   "urlRules": [
     "{\"method\":\"POST\",\"patterns\":[\"/v1/auth/dev-login\"],\"access\":\"permitAll\",\"enabledWhen\":\"devLogin\"}",

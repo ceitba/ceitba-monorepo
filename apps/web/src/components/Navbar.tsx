@@ -9,6 +9,7 @@ import { iconButtonClass } from './ui'
 const SECTIONS = [
   { to: '/benefits', label: 'nav.benefits' },
   { to: '/scheduler', label: 'nav.scheduler' },
+  { to: '/carrera', label: 'nav.career' },
   { to: '/newsletter', label: 'nav.newsletter' },
   { to: '/apuntes', label: 'nav.apuntes', capability: 'apuntes' },
   { to: '/ia', label: 'nav.ai', capability: 'asistentes_ia' },

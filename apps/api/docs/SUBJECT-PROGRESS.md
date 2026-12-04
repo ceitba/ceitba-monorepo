@@ -1,0 +1,114 @@
+# Carrera and subject progress
+
+Carrera (`/carrera`) shows a student's Plan as a prerequisite map, or as a list by year and term, and answers three
+questions: what they have passed, what they are taking now, and what they can take next term. The student marks
+each Subject; Carrera computes the rest. Spec: issue #86. Decision record: `docs/adr/0005-carrera-prerequisite-rule-and-progress.md`.
+
+Code:
+- API: `src/features/progress/`. Schema: `V70__subject_progress.sql`.
+- Rules: `packages/career-core` (pure, DOM-free, shared with later MCP use).
+- Web: `apps/web/src/career/` (section mounted at `/carrera/*`).
+
+## Why it looks like this
+
+- **The SGA only shows available subjects while you enrol.** Before or after enrolment a student has to read the
+  plan and work out the prerequisites by hand. Carrera answers "what can I take" at any time of the year.
+- **ITBA gives us no student history.** The student marks their own progress. Marking a whole term at once keeps
+  entering several years quick.
+- **One prerequisite rule.** To take a Subject, each of its prerequisites needs the course passed (cursada
+  aprobada); the final exam may still be pending. ITBA sends prerequisites as a plain list of codes with no type, so
+  the rule applies to all of them.
+- **Progress is per Subject, not per Plan.** A student who switches plans keeps the state of every Subject with the
+  same code. Equivalences between different codes are out of scope.
+
+## States
+
+| State | Set by | Satisfies a prerequisite | Adds credits |
+|---|---|---|---|
+| Cursando (`IN_PROGRESS`) | the student | no | no |
+| Final pendiente (`FINAL_PENDING`) | the student | yes | no |
+| Aprobada (`PASSED`) | the student | yes | yes |
+| Habilitada (`AVAILABLE`) | computed | | |
+| Bloqueada (`BLOCKED`) | computed | | |
+
+`computeCareerView(planEntries, requirements, progress, today)` in `packages/career-core` is the single source of
+these rules:
+
+- A Subject repeated in a Plan keeps its first entry, in plan order. Prerequisites that are not in the Plan, and a
+  Subject listing itself, are ignored.
+- An unmarked Subject is `AVAILABLE` when every in-plan prerequisite is `FINAL_PENDING` or `PASSED` and the passed
+  credits reach its `creditsRequired`; otherwise `BLOCKED`, with the missing prerequisites and credits.
+- Passed credits add up every `PASSED` Subject, in the Plan or not. A Subject in the Plan uses the Plan's credits,
+  one outside it the credits of its progress row; unknown credits count 0.
+- An elective group (from `GET /v1/plans/{planId}/requirements`) still owes `required - passed credits of PASSED
+  Subjects listed in its section`, never below 0. A repeated Subject counts for every section the Plan lists it in.
+- Curricular Subjects (year > 0) go in year/term columns (a missing or 0 term goes to term 1), ordered with a few
+  barycenter sweeps so prerequisite lines cross less. The rest are grouped by section.
+- The current term follows subject reviews: January to July is period 1, August to December period 2, Argentina
+  time. `pendingRollover` lists every `IN_PROGRESS` row stamped with an earlier term.
+
+## API
+
+| Route | Access | Does |
+|---|---|---|
+| `GET /v1/me/subject-progress` | signed in (allowlisted), no capability | `{ "items": [ { "subjectId", "subjectName", "credits", "status", "year", "period", "updatedAt" } ] }` ordered by `subjectId` |
+| `PUT /v1/me/subject-progress` | same, API keys need `write` | sets or clears up to 200 Subjects in one transaction and returns the full list, same body as GET |
+
+- `PUT` takes `{ "items": [ { "subjectId", "status" } ] }`. `status` is one of the three stored states or `null`,
+  which deletes the row (deleting a Subject with no row is fine). 1 to 200 items, each `subjectId` at most once.
+- Every written row is stamped with the current term (`year`, `period`) from the business clock. That is how "Sigo
+  cursando" moves a Subject to the current term. Consequences we accept: a Subject marked Cursando in late July is
+  asked about on August 1, and an undo restamps the rows it restores.
+- A `subjectId` is known when it is in `public.subject` or in any `plan_entry` (staff-added entries reference
+  `public.subject`). `subject_progress.subject_id` has no foreign key for the same reason plan entries have none.
+- `subjectName` and `credits` come from `public.subject`, falling back to the Subject's first plan entry (by plan id,
+  then position); `null` when neither has them.
+- Last write wins per Subject. There is no version check across devices.
+
+### Errors
+
+| Status | `error` | When |
+|---|---|---|
+| 400 | `UnknownSubject` | a `subjectId` is in neither the subject table nor any plan; nothing is written |
+| 400 | `DuplicateSubject` | the same `subjectId` appears twice in one request |
+| 400 | `ValidationError` | empty list, more than 200 items, a blank `subjectId` or an unknown `status` |
+| 401 | | no session |
+| 403 | `INSUFFICIENT_SCOPE` | `PUT` with an API key without `write` |
+
+### Account deletion
+
+`DELETE /v1/me` deletes the caller's `subject_progress` rows explicitly (`deleteSubjectProgress` in
+`src/features/user/deletionRepo.ts`). The FK cascade is not enough: the user row is anonymized, not deleted, when
+they keep shared wiki contributions.
+
+## Web
+
+- **Plan.** `?plan=` in the URL, else the signed-in student's profile plan, else a career-then-plan picker that writes
+  `?plan=`. A plan id missing from `GET /v1/careers/plans` shows "No encontramos ese plan" (the subjects and
+  requirements routes answer empty for an unknown plan, so they can't tell it apart). A signed-in student without a
+  profile plan is offered "Guardar como mi plan" (`PATCH /v1/me/profile`).
+- **Signed out.** The plan shows without states, with a "Iniciá sesión" prompt that comes back to the same
+  `/carrera?plan=…` after Google sign-in.
+- **Views.** Map (desktop default) and List (phones always, desktop on demand; the choice is kept in `localStorage`
+  under `career.view`). The map keeps the old Apuntes map's hover/focus highlight of what a Subject needs and
+  unlocks, search, zoom, fit and reset. Each card shows its state as a label and a colored left bar. Electives and
+  other sections go below; marked Subjects outside the plan are listed under "Fuera de este plan" with "Quitar".
+- **Summary.** "Cómo venís": passed credits, how many Subjects in each state, "Podés cursar" (each opens its detail)
+  and the credits each elective group still owes.
+- **Detail.** A dialog (`Modal`) with credits, the credits it requires, its prerequisites and the Subjects it
+  unlocks (each with its state and a link to its own detail), what is missing when blocked, the state control (No
+  cursada / Cursando / Final pendiente / Aprobada) and "Ver apuntes" when the student has the `apuntes` capability.
+- **Marking.** A change shows at once and is saved in the background, one save after the other. When a save fails
+  the page reloads the list from the API and shows an error toast. "Marcar aprobado" on a term (map column or list
+  group) asks for confirmation, then marks every Subject of the term not already passed, with "Deshacer" in the
+  success toast (it restores the previous states in one `PUT`).
+- **New term.** When `pendingRollover` is not empty, "Empezó un cuatrimestre nuevo" lists those Subjects with
+  Aprobada, Final pendiente, Sigo cursando and La dejé. Each answer saves at once and the banner goes away with the
+  last one.
+- `/apuntes/correlativas`, where the map used to live, redirects to `/carrera`. Apuntes has nothing about
+  prerequisites.
+
+## Usage
+
+There is no site analytics for Carrera. The usage signal is a manual count one month after launch: distinct users
+with at least one `subject_progress` row.

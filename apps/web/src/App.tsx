@@ -31,6 +31,7 @@ const WikiGraphPage = lazy(() => import('./pages/apuntes/WikiGraphPage'))
 const ManagePage = lazy(() => import('./pages/ManagePage'))
 const AiConnectPage = lazy(() => import('./pages/AiConnectPage'))
 const SchedulerApp = lazy(() => import('./scheduler/SchedulerApp'))
+const CareerApp = lazy(() => import('./career/CareerApp'))
 const NewsletterApp = lazy(() => import('./newsletter/NewsletterApp'))
 
 // Local dev-only sign-in (CEITBA-API POST /v1/auth/dev-login). Both env
@@ -89,12 +90,15 @@ function Layout() {
           <Route path="/app/*" element={<OpenInAppPage />} />
           <Route path="/ia" element={<CapabilityGuard capability="asistentes_ia"><Suspense fallback={<PageFallback />}><AiConnectPage /></Suspense></CapabilityGuard>} />
           <Route path="/apuntes" element={<CapabilityGuard capability="apuntes"><Suspense fallback={<PageFallback />}><ApuntesHomePage /></Suspense></CapabilityGuard>} />
+          {/* The prerequisite map lived here until it moved to Carrera */}
+          <Route path="/apuntes/correlativas" element={<Navigate to="/carrera" replace />} />
           <Route path="/apuntes/mis-apuntes" element={<CapabilityGuard capability="apuntes"><Suspense fallback={<PageFallback />}><MyApuntesPage /></Suspense></CapabilityGuard>} />
           <Route path="/apuntes/archivo/:fileId" element={<CapabilityGuard capability="apuntes"><Suspense fallback={<PageFallback />}><FilePage /></Suspense></CapabilityGuard>} />
           <Route path="/apuntes/:subjectId" element={<CapabilityGuard capability="apuntes"><Suspense fallback={<PageFallback />}><SubjectFilesPage /></Suspense></CapabilityGuard>} />
           <Route path="/apuntes/:subjectId/wiki/:slug" element={<CapabilityGuard capability="apuntes"><Suspense fallback={<PageFallback />}><WikiPage /></Suspense></CapabilityGuard>} />
           <Route path="/apuntes/:subjectId/grafo" element={<CapabilityGuard capability="apuntes"><Suspense fallback={<PageFallback />}><WikiGraphPage /></Suspense></CapabilityGuard>} />
           <Route path="/scheduler/*" element={<Suspense fallback={<PageFallback />}><SchedulerApp /></Suspense>} />
+          <Route path="/carrera/*" element={<Suspense fallback={<PageFallback />}><CareerApp /></Suspense>} />
           <Route path="/newsletter/*" element={<Suspense fallback={<PageFallback />}><NewsletterApp /></Suspense>} />
           {DevLoginPage && (
             <Route path="/dev-login" element={<Suspense fallback={null}><DevLoginPage /></Suspense>} />
