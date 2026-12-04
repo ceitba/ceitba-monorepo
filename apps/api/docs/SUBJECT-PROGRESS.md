@@ -55,13 +55,17 @@ these rules:
 | `GET /v1/me/subject-progress` | signed in (allowlisted), no capability | `{ "items": [ { "subjectId", "subjectName", "credits", "status", "year", "period", "updatedAt" } ] }` ordered by `subjectId` |
 | `PUT /v1/me/subject-progress` | same, API keys need `write` | sets or clears up to 200 Subjects in one transaction and returns the full list, same body as GET |
 
-- `PUT` takes `{ "items": [ { "subjectId", "status" } ] }`. `status` is one of the three stored states or `null`,
+- `PUT` takes `{ "items": [ { "subjectId", "status", "year", "period" } ] }`. `status` is one of the three stored states or `null`,
   which deletes the row (deleting a Subject with no row is fine). A missing `status` or `""` also reads as `null`,
   like every optional enum of the API. 1 to 200 items, each `subjectId` at most once. All rows are written with one
   `DELETE` and one multi-row `INSERT … ON CONFLICT`.
-- Every written row is stamped with the current term (`year`, `period`) from the business clock. That is how "Sigo
-  cursando" moves a Subject to the current term. Consequences we accept: a Subject marked Cursando in late July is
-  asked about on August 1, and an undo restamps the rows it restores.
+- `year` and `period` are the term the student took the Subject in, both or neither (`period` 1 is January to July,
+  2 August to December). A row written without them keeps none (`null` in GET), so marking years of history at
+  once leaves those terms unknown instead of inventing them; the term is what a future timeline needs, and it can't
+  be recovered later. The one exception is `IN_PROGRESS`: without a term it gets the current one from the business
+  clock, and the database requires one (`subject_progress_in_progress_term_check`). That is how "Sigo cursando"
+  moves a Subject to the current term. A `PUT` replaces the term too, so the web sends the old term back when a
+  Subject moves on from Cursando or Final pendiente, and when "Deshacer" restores a row.
 - A `subjectId` is known when it is in `public.subject` or in any `plan_entry` (staff-added entries reference
   `public.subject`). `subject_progress.subject_id` has no foreign key for the same reason plan entries have none.
 - `subjectName` and `credits` come from `public.subject`, falling back to the Subject's first plan entry (by plan id,
@@ -74,7 +78,9 @@ these rules:
 |---|---|---|
 | 400 | `UnknownSubject` | a `subjectId` is in neither the subject table nor any plan; nothing is written |
 | 400 | `DuplicateSubject` | the same `subjectId` appears twice in one request |
-| 400 | `ValidationError` | empty list, more than 200 items, a blank `subjectId` or an unknown `status` |
+| 400 | `ProgressTermIncomplete` | `year` without `period`, or the other way around |
+| 400 | `ProgressFutureTerm` | a term after the current one |
+| 400 | `ValidationError` | empty list, more than 200 items, a blank `subjectId`, an unknown `status`, a `year` outside 2000–2100 or a `period` other than 1 or 2 |
 | 401 | | no session |
 | 403 | `INSUFFICIENT_SCOPE` | `PUT` with an API key without `write` |
 
@@ -95,14 +101,19 @@ they keep shared wiki contributions.
 - **Views.** Map (desktop default) and List (phones always, desktop on demand; the choice is kept in `localStorage`
   under `career.view`). The map keeps the old Apuntes map's hover/focus highlight of what a Subject needs and
   unlocks, search, zoom, fit and reset. Each card shows its state as a label and a colored left bar. Electives and
-  other sections go below; marked Subjects outside the plan are listed under "Fuera de este plan" with "Quitar".
+  other sections go below, each folded with its count (a search match opens its section); marked Subjects outside
+  the plan are listed under "Fuera de este plan" with "Quitar".
 - **Summary.** "Cómo venís": passed credits, how many Subjects in each state, "Podés cursar" (each opens its detail)
-  and the credits each elective group still owes.
+  and the credits each elective group still owes. "Podés cursar" lists the curricular Subjects; the available
+  electives, usually most of the list with a real plan, fold behind "Ver N electivas habilitadas".
 - **Detail.** A dialog (`Modal`) with credits, the credits it requires, its prerequisites and the Subjects it
   unlocks (each with its state and a link to its own detail), what is missing when blocked, the state control (No
   cursada / Cursando / Final pendiente / Aprobada) and "Ver apuntes" when the student has the `apuntes` capability.
-- **Marking.** A change shows at once and is saved in the background, one save after the other. When a save fails
-  the Subjects it touched go back to the states they had before it, and an error toast says so. "Marcar aprobado" on a term (map column or list
+  Signed in, the state control shows only once the progress has loaded.
+- **Marking.** A change shows at once and is saved in the background, one save after the other
+  (`hooks/useProgress.ts`). The page shows the last list the API confirmed with the saves still on their way applied
+  on top, so an earlier save's response never undoes a later change. A save that fails is dropped and an error toast
+  says so; the page then shows what the API holds, even when two saves of the same Subject fail. "Marcar aprobado" on a term (map column or list
   group) asks for confirmation, then marks every Subject of the term not already passed, with "Deshacer" in the
   success toast (it restores the previous states in one `PUT`).
 - **New term.** When `pendingRollover` is not empty, "Empezó un cuatrimestre nuevo" lists those Subjects with

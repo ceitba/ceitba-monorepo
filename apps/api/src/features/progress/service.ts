@@ -2,7 +2,7 @@
 
 import type { Deps } from '../../deps';
 import { withTx } from '../../db/client';
-import { currentTerm } from '../../lib/academicTerm';
+import { currentTerm, termAfter, type AcademicTerm } from '../../lib/academicTerm';
 import { formatOffsetDateTime, parsePgTimestamp, systemNowMicros } from '../../lib/time';
 import type { ProgressResponse, ProgressStatus, SaveProgressRequest } from './dto';
 import { ProgressError } from './errors';
@@ -15,22 +15,28 @@ export class SubjectProgressService {
     return withTx(this.deps.db, async (tx) => this.response(await repo.listForUser(tx, userId)), { readOnly: true });
   }
 
-  /** All or nothing. Every written row is stamped with the current term, a null status deletes */
-  save(userId: string, req: SaveProgressRequest): Promise<ProgressResponse> {
-    const items = req.items!.map((i) => ({ subjectId: i!.subjectId!, status: i!.status as ProgressStatus | null }));
+  /** All or nothing. A null status deletes. A row without a term keeps none, except IN_PROGRESS, which gets the current one */
+  async save(userId: string, req: SaveProgressRequest): Promise<ProgressResponse> {
+    const now = currentTerm(this.deps.clock.today());
     const seen = new Set<string>();
-    for (const i of items) {
-      if (seen.has(i.subjectId)) throw new ProgressError('DUPLICATE_SUBJECT', `Subject ${i.subjectId} appears more than once`);
-      seen.add(i.subjectId);
-    }
-    const term = currentTerm(this.deps.clock.today());
-    const now = systemNowMicros();
+    const items = req.items!.map((i) => {
+      const subjectId = i!.subjectId!;
+      if (seen.has(subjectId)) throw new ProgressError('DUPLICATE_SUBJECT', `Subject ${subjectId} appears more than once`);
+      seen.add(subjectId);
+      const status = i!.status as ProgressStatus | null;
+      if ((i!.year == null) !== (i!.period == null)) throw new ProgressError('TERM_INCOMPLETE', `Subject ${subjectId} needs both year and period, or neither`);
+      let term: AcademicTerm | null = i!.year == null ? null : { year: i!.year, period: i!.period! };
+      if (term && termAfter(term, now)) throw new ProgressError('FUTURE_TERM', `Subject ${subjectId} has a term that hasn't started`);
+      if (!term && status === 'IN_PROGRESS') term = now;
+      return { subjectId, status, term };
+    });
+    const stamped = systemNowMicros();
     return withTx(this.deps.db, async (tx) => {
       const known = await repo.knownSubjectIds(tx, [...seen]);
       const unknown = items.find((i) => !known.has(i.subjectId));
       if (unknown) throw new ProgressError('UNKNOWN_SUBJECT', `Unknown subject ${unknown.subjectId}`);
       await repo.removeMany(tx, userId, items.filter((i) => i.status === null).map((i) => i.subjectId));
-      await repo.upsertMany(tx, userId, items.flatMap((i) => (i.status === null ? [] : [{ subjectId: i.subjectId, status: i.status }])), term, now);
+      await repo.upsertMany(tx, userId, items.flatMap((i) => (i.status === null ? [] : [{ subjectId: i.subjectId, status: i.status, term: i.term }])), stamped);
       return this.response(await repo.listForUser(tx, userId));
     });
   }

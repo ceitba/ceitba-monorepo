@@ -7,14 +7,18 @@ export interface ProgressItem {
   subjectName: string | null
   credits: number | null
   status: ProgressStatus
-  year: number
-  period: number
+  /** The term the student took it in, null when they didn't say. Always set for IN_PROGRESS */
+  year: number | null
+  period: number | null
   updatedAt: string
 }
 
 export interface ProgressChange {
   subjectId: string
   status: ProgressStatus | null
+  /** Both or neither. Without them an in-progress row gets the current term and the rest keep none */
+  year?: number | null
+  period?: number | null
 }
 
 export async function fetchProgress(): Promise<ProgressItem[]> {

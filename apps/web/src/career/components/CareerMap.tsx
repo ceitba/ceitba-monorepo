@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { closure, type CareerColumn, type CareerView } from '@ceitba/career-core'
 import { Button, IconButton, buttonClass, inputClass } from '@/components/ui'
 import { edgePath, layoutColumns } from '../utils/layout'
+import ElectiveGroup from './ElectiveGroup'
 import { useColumnLabel } from './labels'
 import { cardDomId } from '../utils/dom'
 import SubjectCard from './SubjectCard'
@@ -158,12 +159,11 @@ export default function CareerMap({ view, showStates, onOpen, onMarkColumn }: {
         <section className={`career-map flex flex-col gap-6 ${focus || matches ? 'has-focus' : ''}`} aria-labelledby="career-electives-heading">
           <h2 id="career-electives-heading" className="font-display font-bold text-h5 text-ink-primary dark:text-night-text">{t('groups.electives')}</h2>
           {view.electiveSections.map((s) => (
-            <div key={s.section || '-'}>
-              <h3 className="font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted mb-2">{s.section || t('groups.other')}</h3>
+            <ElectiveGroup key={s.section || '-'} section={s.section} count={s.ids.length} open={!!matches && s.ids.some((id) => matches.has(id))}>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 {s.ids.map((id) => card(id, { minHeight: 96 }))}
               </div>
-            </div>
+            </ElectiveGroup>
           ))}
         </section>
       )}

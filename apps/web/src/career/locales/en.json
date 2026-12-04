@@ -46,7 +46,10 @@
     "electiveRemaining_one": "{{count}} credit to go",
     "electiveRemaining_other": "{{count}} credits to go",
     "electiveDone": "Done",
-    "electiveProgress": "{{passed}} of {{required}} credits · {{when}}"
+    "electiveProgress": "{{passed}} of {{required}} credits · {{when}}",
+    "showElectives_one": "Show {{count}} available elective",
+    "showElectives_other": "Show {{count}} available electives",
+    "hideElectives": "Hide the electives"
   },
   "view": {
     "label": "View",
@@ -83,7 +86,9 @@
     "markTermBody_one": "We'll mark {{count}} subject as passed.",
     "markTermBody_other": "We'll mark {{count}} subjects as passed.",
     "markTermConfirm": "Mark as passed",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "subjectCount_one": "{{count}} subject",
+    "subjectCount_other": "{{count}} subjects"
   },
   "detail": {
     "credits_one": "{{count}} credit",

@@ -64,6 +64,8 @@ const cases: [E.ApiError, number, string, string?][] = [
   [new ScheduleCorrectionError('ALREADY_SUGGESTED', 'm'), 409, 'AlreadySuggested'],
   [new ProgressError('UNKNOWN_SUBJECT', 'm'), 400, 'UnknownSubject', 'm'],
   [new ProgressError('DUPLICATE_SUBJECT', 'm'), 400, 'DuplicateSubject'],
+  [new ProgressError('TERM_INCOMPLETE', 'm'), 400, 'ProgressTermIncomplete'],
+  [new ProgressError('FUTURE_TERM', 'm'), 400, 'ProgressFutureTerm'],
   [new ReviewError('ALREADY_REVIEWED', 'm'), 409, 'SubjectReviewExists', 'm'],
   [new ReviewError('FUTURE_TERM', 'm'), 400, 'SubjectReviewFutureTerm'],
   [new ReviewError('HIDDEN', 'm'), 409, 'SubjectReviewHidden'],

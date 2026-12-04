@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { CareerView, SubjectState } from '@ceitba/career-core'
 import { Badge, Button } from '@/components/ui'
@@ -11,6 +12,21 @@ export default function Summary({ view, onOpen }: { view: CareerView; onOpen: (i
   const { t } = useTranslation()
   const columnLabel = useColumnLabel()
   const { summary } = view
+  // With a real plan most available subjects are electives, so I list the core ones and fold the electives behind a count
+  const core = summary.available.filter((id) => view.subjects.get(id)!.curricular)
+  const electives = summary.available.filter((id) => !view.subjects.get(id)!.curricular)
+  const [showElectives, setShowElectives] = useState(false)
+  const chips = (ids: string[]) => (
+    <ul className="flex flex-wrap gap-2">
+      {ids.map((id) => (
+        <li key={id}>
+          <Button variant="outline" size="sm" textCase="text" onClick={() => onOpen(id)}>
+            <span className="font-mono text-label text-ink-secondary dark:text-night-muted mr-1.5">{id}</span>{view.subjects.get(id)!.name}
+          </Button>
+        </li>
+      ))}
+    </ul>
+  )
   return (
     <section aria-labelledby="career-summary-heading" className="rounded-card border border-border dark:border-night-border bg-white dark:bg-night-surface p-5 flex flex-col gap-5">
       <h2 id="career-summary-heading" className="font-display font-bold text-h4 text-ink-primary dark:text-night-text">{t('summary.heading')}</h2>
@@ -29,18 +45,17 @@ export default function Summary({ view, onOpen }: { view: CareerView; onOpen: (i
           {summary.available.length === 0 ? (
             <p className="font-body text-body-sm text-ink-secondary dark:text-night-muted">{t('summary.availableNone')}</p>
           ) : (
-            <ul className="flex flex-wrap gap-2">
-              {summary.available.map((id) => {
-                const s = view.subjects.get(id)!
-                return (
-                  <li key={id}>
-                    <Button variant="outline" size="sm" textCase="text" onClick={() => onOpen(id)}>
-                      <span className="font-mono text-label text-ink-secondary dark:text-night-muted mr-1.5">{id}</span>{s.name}
-                    </Button>
-                  </li>
-                )
-              })}
-            </ul>
+            <div className="flex flex-col gap-3">
+              {core.length > 0 && chips(core)}
+              {electives.length > 0 && (
+                <div>
+                  <Button variant="ghost" size="sm" aria-expanded={showElectives} onClick={() => setShowElectives((v) => !v)}>
+                    {t(showElectives ? 'summary.hideElectives' : 'summary.showElectives', { count: electives.length })}
+                  </Button>
+                  {showElectives && <div className="mt-2">{chips(electives)}</div>}
+                </div>
+              )}
+            </div>
           )}
         </div>
         {summary.electiveGroups.length > 0 && (

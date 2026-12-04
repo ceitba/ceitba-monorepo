@@ -23,7 +23,7 @@ export default function RolloverBanner({ items, onAnswer }: {
               <p className="font-body text-body-sm font-semibold text-ink-primary dark:text-night-text">
                 <span className="font-mono text-label text-ink-secondary dark:text-night-muted mr-1.5">{i.subjectId}</span>{i.name ?? i.subjectId}
               </p>
-              <p className="font-mono text-label text-ink-secondary dark:text-night-muted">{t('rollover.since', { term: termLabel(i) })}</p>
+              <p className="font-mono text-label text-ink-secondary dark:text-night-muted">{t('rollover.since', { term: termLabel({ year: i.year!, period: i.period! }) })}</p>
             </div>
             <div className="flex flex-wrap gap-2">
               <Button size="sm" variant="outline" onClick={() => onAnswer(i.subjectId, 'PASSED')}>{t('rollover.passed')}</Button>
