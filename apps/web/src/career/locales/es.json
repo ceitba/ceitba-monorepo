@@ -10,6 +10,7 @@
     "intro": "Elegí tu carrera y tu plan para ver sus materias y correlativas.",
     "save": "Guardar como mi plan",
     "saved": "Guardamos {{plan}} como tu plan.",
+    "adopted": "Guardamos {{plan}} como tu plan, así Carrera abre directo acá con tu progreso.",
     "saveFailed": "No pudimos guardar tu plan. Probá de nuevo."
   },
   "unknownPlan": {

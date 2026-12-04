@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 import { fetchCareersWithPlans, patchMyProfile, type CareerWithPlans } from '@/api/profile'
@@ -20,6 +20,7 @@ export default function CareerPage() {
   const [careersFailed, setCareersFailed] = useState(false)
   const [careersTick, setCareersTick] = useState(0)
   const [savingPlan, setSavingPlan] = useState(false)
+  const adopting = useRef(false)
 
   useEffect(() => {
     let cancelled = false
@@ -34,20 +35,24 @@ export default function CareerPage() {
   // The subjects and requirements routes answer empty for an unknown plan, so I check the id against the careers list
   const owner = planId && careers ? careers.find((c) => c.plans.some((p) => p.id === planId)) : undefined
 
-  async function saveAsMine() {
-    if (!owner || !planId) return
+  async function saveAsMine(adopted = false) {
+    if (!owner || !planId || adopting.current) return
+    adopting.current = true
     setSavingPlan(true)
     try {
       const saved = await patchMyProfile({ careerId: owner.id, plan: planId })
       patchCachedSession({ careerId: saved.careerId, plan: saved.plan })
-      toast.success(t('picker.saved', { plan: planId }))
+      toast.success(t(adopted ? 'picker.adopted' : 'picker.saved', { plan: planId }))
     } catch (e) {
       console.error(e)
       toast.error(t('picker.saveFailed'))
     } finally {
+      adopting.current = false
       setSavingPlan(false)
     }
   }
+  // A student with no plan in their profile marked progress on this one, so I save it as theirs. Without it, Carrera in the navbar opened the picker and their progress looked lost. A profile plan that is already set is never replaced
+  const adoptOnMark = profile && !profile.plan ? () => { void saveAsMine(true) } : undefined
 
   return (
     <main id="main-content" tabIndex={-1} className="outline-hidden container-content py-section-mobile lg:py-12">
@@ -60,7 +65,7 @@ export default function CareerPage() {
           <div className="flex flex-col sm:flex-row sm:items-end gap-3">
             <PlanPicker key={planId ?? ''} careers={careers} planId={planId} onChoose={choose} />
             {profile && !profile.plan && owner && (
-              <Button variant="outline" loading={savingPlan} onClick={saveAsMine}>{t('picker.save')}</Button>
+              <Button variant="outline" loading={savingPlan} onClick={() => { void saveAsMine() }}>{t('picker.save')}</Button>
             )}
           </div>
         )}
@@ -79,7 +84,7 @@ export default function CareerPage() {
         <ErrorState title={t('unknownPlan.title')} message={t('unknownPlan.body', { plan: planId })} backTo={CAREER_BASE} backLabel={t('unknownPlan.back')} />
       )}
       {careers && !authLoading && planId && owner && (
-        <PlanView key={planId} planId={planId} signedIn={!!profile} />
+        <PlanView key={planId} planId={planId} signedIn={!!profile} onMarked={adoptOnMark} />
       )}
     </main>
   )

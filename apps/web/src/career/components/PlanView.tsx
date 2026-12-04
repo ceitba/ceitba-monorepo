@@ -19,7 +19,7 @@ import { useColumnLabel } from './labels'
 interface PlanData { entries: PlanEntryInput[]; requirements: RequirementInput[] }
 
 // This shows one plan as a map or list, with the student's progress on it and the actions that change it
-export default function PlanView({ planId, signedIn }: { planId: string; signedIn: boolean }) {
+export default function PlanView({ planId, signedIn, onMarked }: { planId: string; signedIn: boolean; onMarked?: () => void }) {
   const { t } = useTranslation()
   const columnLabel = useColumnLabel()
   const [data, setData] = useState<PlanData | null>(null)
@@ -64,8 +64,14 @@ export default function PlanView({ planId, signedIn }: { planId: string; signedI
     const o = view.outsidePlan.find((p) => p.subjectId === id)
     return { name: s?.name ?? o?.name ?? null, credits: s?.credits ?? o?.credits ?? null }
   }
+  // Once a save that marks a subject lands, the page can adopt this plan as the student's (see CareerPage)
+  const save = async (changes: ChangeWithInfo[]): Promise<boolean> => {
+    const ok = await progress.save(changes)
+    if (ok && changes.some((c) => c.status !== null)) onMarked?.()
+    return ok
+  }
   const setStatus = (subjectId: string, status: ProgressStatus | null) => {
-    void progress.save([{ subjectId, status, ...infoOf(subjectId) }])
+    void save([{ subjectId, status, ...infoOf(subjectId) }])
   }
 
   async function markColumn(column: CareerColumn) {
@@ -73,7 +79,7 @@ export default function PlanView({ planId, signedIn }: { planId: string; signedI
     const ids = column.ids.filter((id) => before.get(id) !== 'PASSED')
     setBulk(null)
     if (ids.length === 0) return
-    const ok = await progress.save(ids.map((id) => ({ subjectId: id, status: 'PASSED', ...infoOf(id) })))
+    const ok = await save(ids.map((id) => ({ subjectId: id, status: 'PASSED', ...infoOf(id) })))
     if (!ok) return
     toast.success(t('save.bulkDone', { count: ids.length }), {
       label: t('save.undo'),
