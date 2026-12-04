@@ -109,7 +109,8 @@ they keep shared wiki contributions.
   other sections go below, in both views, with their own search by code or name (case and accents ignored) that
   hides non-matching Subjects and empty sections, since some Plans list over a hundred electives; marked Subjects outside the plan are listed under "Fuera de este plan" with "Quitar".
 - **Summary.** "Cómo venís": passed credits, how many Subjects in each state, "Podés cursar" (each opens its detail)
-  and the credits each elective group still owes.
+  and the credits each elective group still owes. "Podés cursar" lists the Plan's curricular Subjects first and
+  shows 8 until "Ver todas (N)", since with little progress almost every elective is available.
 - **Detail.** A dialog (`Modal`) with credits, the credits it requires, its prerequisites and the Subjects it
   unlocks (each with its state and a link to its own detail), what is missing when blocked, the state control (No
   cursada / Cursando / Final pendiente / Aprobada) and "Ver apuntes" when the student has the `apuntes` capability.

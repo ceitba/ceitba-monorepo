@@ -42,6 +42,8 @@
     "passedCredits": "Credits passed",
     "available": "You can take",
     "availableNone": "No subjects are available to you yet.",
+    "availableMore": "Show all ({{total}})",
+    "availableLess": "Show less",
     "electives": "Electives",
     "electiveRemaining_one": "{{count}} credit to go",
     "electiveRemaining_other": "{{count}} credits to go",

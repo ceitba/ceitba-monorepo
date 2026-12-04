@@ -42,6 +42,8 @@
     "passedCredits": "Créditos aprobados",
     "available": "Podés cursar",
     "availableNone": "Por ahora no tenés materias habilitadas.",
+    "availableMore": "Ver todas ({{total}})",
+    "availableLess": "Ver menos",
     "electives": "Electivas",
     "electiveRemaining_one": "Te falta {{count}} crédito",
     "electiveRemaining_other": "Te faltan {{count}} créditos",
