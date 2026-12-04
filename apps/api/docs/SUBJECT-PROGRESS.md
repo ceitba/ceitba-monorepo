@@ -96,13 +96,16 @@ they keep shared wiki contributions.
   `/carrera?plan=…` after Google sign-in.
 - **Views.** Map (desktop default) and List (phones always, desktop on demand; the choice is kept in `localStorage`
   under `career.view`). The map keeps the old Apuntes map's hover/focus highlight of what a Subject needs and
-  unlocks, search, zoom, fit and reset. Each card shows its state as a label and a colored left bar. Electives and
+  unlocks, search, zoom, fit and reset. A highlighted card also says "↑ Requisito" or "↓ Se desbloquea", so the
+  highlight does not rely on color alone, and the search scroll is instant under `prefers-reduced-motion`. The map is
+  a named, keyboard-scrollable region. Each card shows its state as a label and a colored left bar. Electives and
   other sections go below; marked Subjects outside the plan are listed under "Fuera de este plan" with "Quitar".
 - **Summary.** "Cómo venís": passed credits, how many Subjects in each state, "Podés cursar" (each opens its detail)
   and the credits each elective group still owes.
 - **Detail.** A dialog (`Modal`) with credits, the credits it requires, its prerequisites and the Subjects it
   unlocks (each with its state and a link to its own detail), what is missing when blocked, the state control (No
   cursada / Cursando / Final pendiente / Aprobada) and "Ver apuntes" when the student has the `apuntes` capability.
+  Opening a linked Subject from inside the dialog moves focus to its content.
 - **Marking.** A change shows at once and is saved in the background, one save after the other. When a save fails
   the Subjects it touched go back to the states they had before it, and an error toast says so. "Marcar aprobado" on a term (map column or list
   group) asks for confirmation, then marks every Subject of the term not already passed, with "Deshacer" in the

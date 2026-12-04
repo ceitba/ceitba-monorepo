@@ -46,11 +46,12 @@ export default function CareerMap({ view, showStates, onOpen, onMarkColumn }: {
     return new Set([...view.subjects.values()].filter((s) => normalize(s.id).includes(q) || normalize(s.name).includes(q)).map((s) => s.id))
   }, [query, view])
 
-  // I scroll the first match into view, a moment after typing stops
+  // I scroll the first match into view, a moment after typing stops. I skip the smooth scroll when the student asked for reduced motion
   useEffect(() => {
     if (!matches || matches.size === 0) return
     const timer = window.setTimeout(() => {
-      document.getElementById(cardDomId([...matches][0]!))?.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' })
+      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      document.getElementById(cardDomId([...matches][0]!))?.scrollIntoView({ block: 'center', inline: 'center', behavior: reduce ? 'auto' : 'smooth' })
     }, 250)
     return () => window.clearTimeout(timer)
   }, [matches])
@@ -108,8 +109,8 @@ export default function CareerMap({ view, showStates, onOpen, onMarkColumn }: {
           <span className="font-mono text-label text-ink-secondary dark:text-night-muted" aria-live="polite">{t('map.matches', { count: matches.size })}</span>
         )}
         <ul aria-label={t('map.legend')} className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted sm:ml-auto">
-          <li className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-xs career-swatch-up" aria-hidden="true" />{t('map.legendUp')}</li>
-          <li className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-xs career-swatch-down" aria-hidden="true" />{t('map.legendDown')}</li>
+          <li className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-xs career-swatch-up" aria-hidden="true" /><span aria-hidden="true">↑</span>{t('map.legendUp')}</li>
+          <li className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-xs career-swatch-down" aria-hidden="true" /><span aria-hidden="true">↓</span>{t('map.legendDown')}</li>
         </ul>
         <div role="group" aria-label={t('map.zoomAria')} className="flex items-center gap-1 p-1 rounded-xs border border-border dark:border-night-border bg-white dark:bg-night-surface">
           <IconButton size="sm" onClick={() => setZoom((z) => Math.max(MIN_Z, +(z - 0.1).toFixed(2)))} aria-label={t('map.zoomOut')}><span aria-hidden="true">−</span></IconButton>
@@ -122,7 +123,7 @@ export default function CareerMap({ view, showStates, onOpen, onMarkColumn }: {
 
       {view.columns.length > 0 && (
         <div className="rounded-card border border-border dark:border-night-border bg-page-bg dark:bg-night-bg">
-          <div ref={scrollRef} className="overflow-auto max-h-[75vh]">
+          <div ref={scrollRef} role="region" aria-label={t('map.label')} tabIndex={0} className="overflow-auto max-h-[75vh] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent">
             <div style={{ width: layout.width * zoom, height: layout.height * zoom }}>
               <div
                 className={`career-map relative ${focus || matches ? 'has-focus' : ''}`}

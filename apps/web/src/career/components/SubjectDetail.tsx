@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import type { CareerSubject, CareerView, ProgressStatus } from '@ceitba/career-core'
@@ -24,6 +25,13 @@ export default function SubjectDetail({ subject: s, view, showStates, signedIn, 
   const { enabled: apuntes } = useCapability('apuntes')
   const own: Choice = s.state === 'AVAILABLE' || s.state === 'BLOCKED' ? 'NONE' : s.state
 
+  // A prerequisite or unlock link swaps the subject inside the open dialog and its button unmounts, so focus fell to the page body. I move focus to the new subject's content. The Modal already handles focus on open, so I skip the first render
+  const contentRef = useRef<HTMLDivElement>(null)
+  const firstId = useRef(s.id)
+  useEffect(() => {
+    if (s.id !== firstId.current) contentRef.current?.focus()
+  }, [s.id])
+
   const links = (ids: string[], empty: string) => (ids.length === 0 ? (
     <p className="font-body text-body-sm text-ink-secondary dark:text-night-muted">{empty}</p>
   ) : (
@@ -49,7 +57,7 @@ export default function SubjectDetail({ subject: s, view, showStates, signedIn, 
       size="lg"
       footer={<Button variant="ghost" onClick={onClose}>{t('detail.close')}</Button>}
     >
-      <div className="flex flex-col gap-5">
+      <div ref={contentRef} tabIndex={-1} role="group" aria-label={`${s.id} ${s.name}`} className="flex flex-col gap-5 focus:outline-hidden">
         <p className="flex flex-wrap items-center gap-2 font-body text-body-sm text-ink-secondary dark:text-night-muted">
           {showStates && <Badge tone={STATE_TONE[s.state]}>{t(`states.${s.state}`)}</Badge>}
           {s.credits != null && <span>{t('detail.credits', { count: s.credits })}</span>}
@@ -96,7 +104,7 @@ export default function SubjectDetail({ subject: s, view, showStates, signedIn, 
 
         {apuntes && (
           <Link to={`/apuntes/${encodeURIComponent(s.id)}`} className="self-start font-mono text-label uppercase tracking-widest text-primary dark:text-primary-300 hover:underline">
-            {t('detail.apuntes')} →
+            {t('detail.apuntes')} <span aria-hidden="true">→</span>
           </Link>
         )}
       </div>

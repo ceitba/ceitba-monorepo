@@ -60,12 +60,15 @@
     "legend": "Referencias",
     "legendUp": "Lo que necesita",
     "legendDown": "Lo que habilita",
+    "cueUp": "Requisito",
+    "cueDown": "Se desbloquea",
     "zoomAria": "Zoom del mapa",
     "zoom": "Zoom",
     "zoomIn": "Acercar",
     "zoomOut": "Alejar",
     "fit": "Ajustar",
-    "reset": "100%"
+    "reset": "100%",
+    "label": "Mapa del plan"
   },
   "groups": {
     "yearN": "{{year}}º año",

@@ -60,12 +60,15 @@
     "legend": "Legend",
     "legendUp": "What it needs",
     "legendDown": "What it unlocks",
+    "cueUp": "Prerequisite",
+    "cueDown": "Unlocked next",
     "zoomAria": "Map zoom",
     "zoom": "Zoom",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
     "fit": "Fit",
-    "reset": "100%"
+    "reset": "100%",
+    "label": "Plan map"
   },
   "groups": {
     "yearN": "Year {{year}}",
