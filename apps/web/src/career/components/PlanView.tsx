@@ -64,6 +64,12 @@ export default function PlanView({ planId, signedIn, onMarked }: { planId: strin
     const o = view.outsidePlan.find((p) => p.subjectId === id)
     return { name: s?.name ?? o?.name ?? null, credits: s?.credits ?? o?.credits ?? null }
   }
+  // A subject keeps the term the student took it in when it moves on from Cursando or Final pendiente. Taking it again (back to Cursando) starts a new term
+  const change = (subjectId: string, status: ProgressStatus | null): ChangeWithInfo => {
+    const old = progress.items?.find((i) => i.subjectId === subjectId)
+    const keepTerm = old && status !== null && (status !== 'IN_PROGRESS' || old.status === 'IN_PROGRESS')
+    return { subjectId, status, year: keepTerm ? old.year : null, period: keepTerm ? old.period : null, ...infoOf(subjectId) }
+  }
   // Once a save that marks a subject lands, the page can adopt this plan as the student's (see CareerPage)
   const save = async (changes: ChangeWithInfo[]): Promise<boolean> => {
     const ok = await progress.save(changes)
@@ -71,19 +77,28 @@ export default function PlanView({ planId, signedIn, onMarked }: { planId: strin
     return ok
   }
   const setStatus = (subjectId: string, status: ProgressStatus | null) => {
-    void save([{ subjectId, status, ...infoOf(subjectId) }])
+    void save([change(subjectId, status)])
+  }
+  // "Sigo cursando" moves the subject to the current term, which the API gives an in-progress row without one
+  const stillTaking = (subjectId: string) => {
+    void save([{ subjectId, status: 'IN_PROGRESS', year: null, period: null, ...infoOf(subjectId) }])
   }
 
   async function markColumn(column: CareerColumn) {
-    const before = new Map((progress.items ?? []).map((i) => [i.subjectId, i.status]))
-    const ids = column.ids.filter((id) => before.get(id) !== 'PASSED')
+    const before = new Map((progress.items ?? []).map((i) => [i.subjectId, i]))
+    const ids = column.ids.filter((id) => before.get(id)?.status !== 'PASSED')
     setBulk(null)
     if (ids.length === 0) return
-    const ok = await save(ids.map((id) => ({ subjectId: id, status: 'PASSED', ...infoOf(id) })))
+    const ok = await save(ids.map((id) => change(id, 'PASSED')))
     if (!ok) return
     toast.success(t('save.bulkDone', { count: ids.length }), {
       label: t('save.undo'),
-      onClick: () => { void progress.save(ids.map((id) => ({ subjectId: id, status: before.get(id) ?? null, ...infoOf(id) }))) },
+      onClick: () => {
+        void progress.save(ids.map((id) => {
+          const old = before.get(id)
+          return { subjectId: id, status: old?.status ?? null, year: old?.year ?? null, period: old?.period ?? null, ...infoOf(id) }
+        }))
+      },
     })
   }
 
@@ -103,7 +118,7 @@ export default function PlanView({ planId, signedIn, onMarked }: { planId: strin
         </Alert>
       )}
       {showStates && view.pendingRollover.length > 0 && (
-        <RolloverBanner items={view.pendingRollover} onAnswer={setStatus} />
+        <RolloverBanner items={view.pendingRollover} onAnswer={(id, status) => (status === 'IN_PROGRESS' ? stillTaking(id) : setStatus(id, status))} />
       )}
       {showStates && <Summary view={view} onOpen={setOpenId} />}
 

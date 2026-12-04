@@ -71,6 +71,8 @@ asserts the code over HTTP (the mapping test when none does).
 | 400 | `INVALID_WEEK_START` | <message> | DigestException INVALID_WEEK_START | `digest-endpoints.contract.test.ts` |
 | 400 | `InvalidSlug` | <message> | InvalidBenefitSlugError | `staff-benefits.contract.test.ts` |
 | 400 | `ProfessorEmailDomain` | <message> | ReviewError PROFESSOR_EMAIL_DOMAIN | `subject-reviews.contract.test.ts` |
+| 400 | `ProgressFutureTerm` | <message> | ProgressError FUTURE_TERM | `subject-progress.contract.test.ts` |
+| 400 | `ProgressTermIncomplete` | <message> | ProgressError TERM_INCOMPLETE | `subject-progress.contract.test.ts` |
 | 400 | `SameAsSga` | <message> | ScheduleCorrectionError SAME_AS_SGA | `correction-schedule.contract.test.ts` |
 | 400 | `SubjectReviewFutureTerm` | <message> | ReviewError FUTURE_TERM | `subject-reviews.contract.test.ts` |
 | 400 | `SubjectReviewOwn` | <message> | ReviewError OWN_REVIEW | `subject-reviews.contract.test.ts` |

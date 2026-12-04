@@ -157,6 +157,7 @@ export default function CareerMap({ view, showStates, onOpen, onMarkColumn }: {
         view={view}
         headingId="career-electives-heading"
         className={`career-map ${focus || matches ? 'has-focus' : ''}`}
+        isOpen={(ids) => !!matches && ids.some((id) => matches.has(id))}
         renderIds={(ids) => <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">{ids.map((id) => card(id, { minHeight: 96 }))}</div>}
       />
     </div>

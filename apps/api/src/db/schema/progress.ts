@@ -8,8 +8,8 @@ export const subjectProgress = pgTable("subject_progress", {
 	userId: uuid("user_id").notNull(),
 	subjectId: varchar("subject_id", { length: 32 }).notNull(),
 	status: varchar({ length: 16 }).notNull(),
-	year: smallint().notNull(),
-	period: smallint().notNull(),
+	year: smallint(),
+	period: smallint(),
 	updatedAt: timestamp("updated_at", { withTimezone: true, mode: 'string' }).default(sql`CURRENT_TIMESTAMP`).notNull(),
 }, (table) => [
 	foreignKey({
@@ -20,4 +20,6 @@ export const subjectProgress = pgTable("subject_progress", {
 	primaryKey({ columns: [table.userId, table.subjectId], name: "subject_progress_pkey"}),
 	check("subject_progress_status_check", sql`(status)::text = ANY ((ARRAY['IN_PROGRESS'::character varying, 'FINAL_PENDING'::character varying, 'PASSED'::character varying])::text[])`),
 	check("subject_progress_period_check", sql`period = ANY (ARRAY[1, 2])`),
+	check("subject_progress_term_check", sql`(year IS NULL) = (period IS NULL)`),
+	check("subject_progress_in_progress_term_check", sql`((status)::text <> 'IN_PROGRESS'::text) OR (year IS NOT NULL)`),
 ]);

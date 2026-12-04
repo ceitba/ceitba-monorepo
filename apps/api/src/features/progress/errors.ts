@@ -5,6 +5,8 @@ import { CodedError } from '../../http/errors';
 export const PROGRESS_ERRORS = {
   UNKNOWN_SUBJECT: [400, 'UnknownSubject'],
   DUPLICATE_SUBJECT: [400, 'DuplicateSubject'],
+  TERM_INCOMPLETE: [400, 'ProgressTermIncomplete'],
+  FUTURE_TERM: [400, 'ProgressFutureTerm'],
 } as const;
 export type ProgressErrorReason = keyof typeof PROGRESS_ERRORS;
 

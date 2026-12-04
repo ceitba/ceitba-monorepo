@@ -25,14 +25,14 @@ export interface RequirementInput {
   semester: number;
 }
 
-/** One row of the student's progress (GET /v1/me/subject-progress). year/period is the term it was last set in */
+/** One row of the student's progress (GET /v1/me/subject-progress). year and period are the term the student took it in, null when unknown, always set for IN_PROGRESS */
 export interface ProgressInput {
   subjectId: string;
   name: string | null;
   credits: number | null;
   status: ProgressStatus;
-  year: number;
-  period: number;
+  year: number | null;
+  period: number | null;
 }
 
 export interface Term {

@@ -29,34 +29,50 @@ describe('SubjectProgress', () => {
     expect(r.text).toBe('{"items":[]}');
   });
 
-  // The exact term follows the server clock, which the in-process test/progress/service.test.ts moves. Here I only check both rows share it
+  // The current term follows the server clock, which the in-process test/progress/service.test.ts moves
   test('putStoresAndReturnsTheFullListOrderedBySubject', async () => {
     const r = await put([{ subjectId: '93.58', status: 'PASSED' }, { subjectId: '93.26', status: 'IN_PROGRESS' }]);
     expect(r.status).toBe(200);
     const [a, b] = r.json.items;
     expect([a.subjectId, a.subjectName, a.credits, a.status]).toEqual(['93.26', 'Análisis Matemático I', 6, 'IN_PROGRESS']);
     expect([b.subjectId, b.subjectName, b.credits, b.status]).toEqual(['93.58', 'Álgebra', 9, 'PASSED']);
-    expect([a.year, a.period]).toEqual([b.year, b.period]);
-    expect([1, 2]).toContain(a.period);
     expect((await get()).json).toEqual(r.json);
   });
 
-  test('getMatchesTheResponseBytes', async () => {
-    await put([{ subjectId: '93.26', status: 'FINAL_PENDING' }]);
-    const userId = await userIdByEmail(api.db, ME);
-    await api.db`UPDATE public.subject_progress SET year = 2026, period = 1, updated_at = '2026-05-04 13:14:15.5+00' WHERE user_id = ${userId}`;
-    expect((await get()).text).toBe(
-      '{"items":[{"subjectId":"93.26","subjectName":"Análisis Matemático I","credits":6,"status":"FINAL_PENDING","year":2026,"period":1,"updatedAt":"2026-05-04T13:14:15.5Z"}]}',
-    );
+  test('inProgressWithoutATermGetsTheCurrentOneTheOthersStayUnknown', async () => {
+    const r = await put([{ subjectId: '93.26', status: 'IN_PROGRESS' }, { subjectId: '93.58', status: 'PASSED' }]);
+    const [a, b] = r.json.items;
+    expect(typeof a.year).toBe('number');
+    expect([1, 2]).toContain(a.period);
+    expect([b.year, b.period]).toEqual([null, null]);
   });
 
-  test('putChangesAStatusAndRestampsTheTerm', async () => {
-    await put([{ subjectId: '93.26', status: 'IN_PROGRESS' }]);
+  test('aGivenTermIsStoredAndAWriteWithoutOneClearsIt', async () => {
+    const given = await put([{ subjectId: '93.26', status: 'PASSED', year: 2024, period: 2 }]);
+    expect(given.json.items).toMatchObject([{ subjectId: '93.26', status: 'PASSED', year: 2024, period: 2 }]);
+    const cleared = await put([{ subjectId: '93.26', status: 'PASSED' }]);
+    expect(cleared.json.items).toMatchObject([{ subjectId: '93.26', year: null, period: null }]);
+  });
+
+  test('aTermWithoutItsOtherHalfOrInTheFutureIs400', async () => {
+    const half = await put([{ subjectId: '93.26', status: 'PASSED', year: 2024 }]);
+    expect(half.status).toBe(400);
+    expect(half.json.error).toBe('ProgressTermIncomplete');
+    const future = await put([{ subjectId: '93.26', status: 'IN_PROGRESS', year: 2099, period: 1 }]);
+    expect(future.status).toBe(400);
+    expect(future.json.error).toBe('ProgressFutureTerm');
+    expect((await put([{ subjectId: '93.26', status: 'PASSED', year: 1999, period: 1 }])).status).toBe(400);
+    expect((await get()).json.items).toEqual([]);
+  });
+
+  test('getMatchesTheResponseBytes', async () => {
+    await put([{ subjectId: '93.26', status: 'FINAL_PENDING', year: 2026, period: 1 }, { subjectId: '93.58', status: 'PASSED' }]);
     const userId = await userIdByEmail(api.db, ME);
-    await api.db`UPDATE public.subject_progress SET year = 2020, period = 1 WHERE user_id = ${userId}`;
-    const r = await put([{ subjectId: '93.26', status: 'FINAL_PENDING' }]);
-    expect(r.json.items).toMatchObject([{ subjectId: '93.26', status: 'FINAL_PENDING' }]);
-    expect(r.json.items[0].year).toBeGreaterThan(2020);
+    await api.db`UPDATE public.subject_progress SET updated_at = '2026-05-04 13:14:15.5+00' WHERE user_id = ${userId}`;
+    expect((await get()).text).toBe(
+      '{"items":[{"subjectId":"93.26","subjectName":"Análisis Matemático I","credits":6,"status":"FINAL_PENDING","year":2026,"period":1,"updatedAt":"2026-05-04T13:14:15.5Z"},'
+      + '{"subjectId":"93.58","subjectName":"Álgebra","credits":9,"status":"PASSED","year":null,"period":null,"updatedAt":"2026-05-04T13:14:15.5Z"}]}',
+    );
   });
 
   test('nullStatusDeletesTheRow', async () => {

@@ -86,22 +86,25 @@ export default function SubjectDetail({ subject: s, view, showStates, signedIn, 
           {links(s.unlocks, t('detail.noUnlocks'))}
         </div>
 
-        <div>
-          <h3 id="career-detail-state" className="font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted mb-2">{t('detail.state')}</h3>
-          {signedIn ? (
-            <ToggleGroup<Choice>
-              labelledBy="career-detail-state"
-              value={own}
-              onChange={(v) => onSetStatus(v === 'NONE' ? null : v)}
-              options={(['NONE', 'IN_PROGRESS', 'FINAL_PENDING', 'PASSED'] as Choice[]).map((v) => ({ value: v, label: t(`states.${v}`) }))}
-            />
-          ) : (
-            <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-              <p className="font-body text-body-sm text-ink-secondary dark:text-night-muted">{t('signIn.prompt')}</p>
-              <Button variant="outline" size="sm" onClick={() => startGoogleSignIn(careerPlanPath(planId))}>{t('signIn.action')}</Button>
-            </div>
-          )}
-        </div>
+        {/* Signed in, the control waits for the progress to load, so it never starts from a state the student doesn't have */}
+        {(!signedIn || showStates) && (
+          <div>
+            <h3 id="career-detail-state" className="font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted mb-2">{t('detail.state')}</h3>
+            {signedIn ? (
+              <ToggleGroup<Choice>
+                labelledBy="career-detail-state"
+                value={own}
+                onChange={(v) => onSetStatus(v === 'NONE' ? null : v)}
+                options={(['NONE', 'IN_PROGRESS', 'FINAL_PENDING', 'PASSED'] as Choice[]).map((v) => ({ value: v, label: t(`states.${v}`) }))}
+              />
+            ) : (
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                <p className="font-body text-body-sm text-ink-secondary dark:text-night-muted">{t('signIn.prompt')}</p>
+                <Button variant="outline" size="sm" onClick={() => startGoogleSignIn(careerPlanPath(planId))}>{t('signIn.action')}</Button>
+              </div>
+            )}
+          </div>
+        )}
 
         {apuntes && (
           <Link to={`/apuntes/${encodeURIComponent(s.id)}`} className="self-start font-mono text-label uppercase tracking-widest text-primary dark:text-primary-300 hover:underline">

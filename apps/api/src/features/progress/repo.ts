@@ -13,14 +13,20 @@ export interface ProgressRow {
   subjectName: string | null;
   credits: number | null;
   status: ProgressStatus;
-  year: number;
-  period: number;
+  year: number | null;
+  period: number | null;
   updatedAt: string;
+}
+
+export interface ProgressWrite {
+  subjectId: string;
+  status: ProgressStatus;
+  term: AcademicTerm | null;
 }
 
 // A plan subject may be missing from public.subject, so I fall back to its first plan entry for the name and credits. I wrote it as raw SQL because drizzle has no LATERAL join
 export async function listForUser(db: Db, userId: string): Promise<ProgressRow[]> {
-  const rows = await db.execute<{ subject_id: string; name: string | null; credits: number | null; status: ProgressStatus; year: number; period: number; updated_at: string }>(sql`
+  const rows = await db.execute<{ subject_id: string; name: string | null; credits: number | null; status: ProgressStatus; year: number | null; period: number | null; updated_at: string }>(sql`
     SELECT p.subject_id, COALESCE(s.name, pe.subject_name) AS name, COALESCE(s.credits, pe.subject_credits) AS credits,
            p.status, p.year, p.period, p.updated_at::text AS updated_at
     FROM public.subject_progress p
@@ -45,11 +51,11 @@ export async function knownSubjectIds(db: Db, ids: string[]): Promise<Set<string
 }
 
 /** One INSERT for every row, so a 200-item request is one round trip */
-export async function upsertMany(db: Db, userId: string, rows: { subjectId: string; status: ProgressStatus }[], term: AcademicTerm, now: Micros): Promise<void> {
+export async function upsertMany(db: Db, userId: string, rows: ProgressWrite[], now: Micros): Promise<void> {
   if (!rows.length) return;
   const updatedAt = toPgTimestamp(now);
   await db.insert(subjectProgress)
-    .values(rows.map((r) => ({ userId, subjectId: r.subjectId, status: r.status, year: term.year, period: term.period, updatedAt })))
+    .values(rows.map((r) => ({ userId, subjectId: r.subjectId, status: r.status, year: r.term?.year ?? null, period: r.term?.period ?? null, updatedAt })))
     .onConflictDoUpdate({
       target: [subjectProgress.userId, subjectProgress.subjectId],
       set: { status: sql`excluded.status`, year: sql`excluded.year`, period: sql`excluded.period`, updatedAt: sql`excluded.updated_at` },

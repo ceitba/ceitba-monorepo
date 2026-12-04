@@ -154,3 +154,12 @@ describe("end of term", () => {
     expect(computeCareerView([], [], progress, "2026-07-31").pendingRollover.map((p) => p.subjectId)).toEqual(["LASTYEAR"]);
   });
 });
+
+describe("unknown terms", () => {
+  test("a subject with no term still counts, and is never pending at the end of a term", () => {
+    const v = computeCareerView([entry("A", 1, 1), entry("B", 1, 2, ["A"])], [], [mark("A", "PASSED", { year: null, period: null })], "2027-03-01");
+    expect(v.subjects.get("B")!.state).toBe("AVAILABLE");
+    expect(v.summary.passedCredits).toBe(6);
+    expect(v.pendingRollover).toEqual([]);
+  });
+});

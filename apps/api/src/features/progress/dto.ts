@@ -14,11 +14,13 @@ const explicitStatus = (raw: unknown) =>
     ? { ...raw, status: {} }
     : raw;
 
-/** A null status clears the subject */
+/** A null status clears the subject. year and period, both or neither, say when the student took it */
 export const SaveProgressRequest = jv.object({
   items: jv.list(z.preprocess(explicitStatus, jv.object({
     subjectId: jv.string({ notBlank: true, size: { max: 32 } }),
     status: jv.enum(PROGRESS_STATUSES),
+    year: jv.int({ min: 2000, max: 2100 }),
+    period: jv.int({ min: 1, max: 2 }),
   }, { notNull: true })), { notNull: true, notEmpty: true, size: { max: MAX_PROGRESS_ITEMS } }),
 });
 export type SaveProgressRequest = NonNullable<z.output<typeof SaveProgressRequest>>;
@@ -29,9 +31,9 @@ export interface ProgressItemResponse {
   subjectName: string | null;
   credits: number | null;
   status: ProgressStatus;
-  /** The term the row was last written in */
-  year: number;
-  period: number;
+  /** The term the student took it in, null when they didn't say. Always set for IN_PROGRESS */
+  year: number | null;
+  period: number | null;
   updatedAt: string;
 }
 

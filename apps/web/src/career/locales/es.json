@@ -45,13 +45,14 @@
     "passedCredits": "Créditos aprobados",
     "available": "Podés cursar",
     "availableNone": "Por ahora no tenés materias habilitadas.",
-    "availableMore": "Ver todas ({{total}})",
-    "availableLess": "Ver menos",
     "electives": "Electivas",
     "electiveRemaining_one": "Te falta {{count}} crédito",
     "electiveRemaining_other": "Te faltan {{count}} créditos",
     "electiveDone": "Completo",
-    "electiveProgress": "{{passed}} de {{required}} créditos · {{when}}"
+    "electiveProgress": "{{passed}} de {{required}} créditos · {{when}}",
+    "showElectives_one": "Ver {{count}} electiva habilitada",
+    "showElectives_other": "Ver {{count}} electivas habilitadas",
+    "hideElectives": "Ocultar las electivas"
   },
   "view": {
     "label": "Vista",
@@ -97,7 +98,9 @@
     "markTermBody_one": "Vamos a marcar {{count}} materia como aprobada.",
     "markTermBody_other": "Vamos a marcar {{count}} materias como aprobadas.",
     "markTermConfirm": "Marcar como aprobadas",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "subjectCount_one": "{{count}} materia",
+    "subjectCount_other": "{{count}} materias"
   },
   "detail": {
     "credits_one": "{{count}} crédito",

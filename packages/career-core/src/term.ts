@@ -8,6 +8,7 @@ export function currentTerm(today: string): Term {
 }
 
 /** True when term a is before term b */
-export function termBefore(a: { year: number; period: number }, b: { year: number; period: number }): boolean {
+export function termBefore(a: { year: number | null; period: number | null }, b: { year: number; period: number }): boolean {
+  if (a.year == null || a.period == null) return false;
   return a.year < b.year || (a.year === b.year && a.period < b.period);
 }

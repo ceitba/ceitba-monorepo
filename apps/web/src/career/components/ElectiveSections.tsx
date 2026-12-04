@@ -3,12 +3,15 @@ import { useTranslation } from 'react-i18next'
 import type { CareerView } from '@ceitba/career-core'
 import { EmptyState, inputClass } from '@/components/ui'
 import { filterElectiveSections } from '../utils/search'
+import ElectiveGroup from './ElectiveGroup'
 
-// Some plans list over a hundred electives and they all look alike, so the section has its own search. The map and the list share it and only differ in how they draw each section's subjects
-export default function ElectiveSections({ view, headingId, className, renderIds }: {
+// Some plans list over a hundred electives and they all look alike, so the sections start folded and have their own search. The map and the list share it and only differ in how they draw each section's subjects
+export default function ElectiveSections({ view, headingId, className, isOpen, renderIds }: {
   view: CareerView
   headingId: string
   className?: string
+  /** Opens a section from outside, like the map's search finding a subject in it */
+  isOpen?: (ids: string[]) => boolean
   renderIds: (ids: string[]) => ReactNode
 }) {
   const { t } = useTranslation()
@@ -35,10 +38,10 @@ export default function ElectiveSections({ view, headingId, className, renderIds
       {sections.length === 0 ? (
         <EmptyState compact title={t('groups.electivesNone', { query: query.trim() })} />
       ) : sections.map((s) => (
-        <div key={s.section || '-'}>
-          <h3 className="font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted mb-2">{s.section || t('groups.other')}</h3>
+        // Sections start folded. While the student searches here, every section left has a match, so I open them all
+        <ElectiveGroup key={s.section || '-'} section={s.section} count={s.ids.length} open={!!query.trim() || !!isOpen?.(s.ids)}>
           {renderIds(s.ids)}
-        </div>
+        </ElectiveGroup>
       ))}
     </section>
   )
