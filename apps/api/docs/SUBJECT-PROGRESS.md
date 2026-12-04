@@ -72,7 +72,7 @@ these rules:
 
 | Status | `error` | When |
 |---|---|---|
-| 400 | `UnknownSubject` | a `subjectId` is in neither the subject table nor any plan; nothing is written |
+| 400 | `UnknownSubject` | a `subjectId` set to a state is in neither the subject table nor any plan; nothing is written. Clearing (`null`) never checks this, so a row whose Subject left every plan can still be deleted |
 | 400 | `DuplicateSubject` | the same `subjectId` appears twice in one request |
 | 400 | `ValidationError` | empty list, more than 200 items, a blank `subjectId` or an unknown `status` |
 | 401 | | no session |

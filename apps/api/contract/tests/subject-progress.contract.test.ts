@@ -67,6 +67,17 @@ describe('SubjectProgress', () => {
     expect((await put([{ subjectId: '93.26', status: null }])).status).toBe(200);
   });
 
+  // A subject can leave every plan after the student marked it. I check the student can still clear that row
+  test('aRowWhoseSubjectIsNoLongerKnownCanStillBeCleared', async () => {
+    await put([{ subjectId: '93.26', status: 'PASSED' }]);
+    const userId = await userIdByEmail(api.db, ME);
+    await api.db`INSERT INTO public.subject_progress (user_id, subject_id, status, year, period, updated_at) VALUES (${userId}, '99.99', 'PASSED', 2025, 2, now())`;
+    const r = await put([{ subjectId: '99.99', status: null }]);
+    expect(r.status).toBe(200);
+    expect(r.json.items.map((i: { subjectId: string }) => i.subjectId)).toEqual(['93.26']);
+    expect((await put([{ subjectId: '99.99', status: 'PASSED' }])).status).toBe(400);
+  });
+
   test('aPlanSubjectMissingFromTheSubjectTableIsKnownAndNamedFromThePlan', async () => {
     await api.db`INSERT INTO public.careers (id, name, updated_at) VALUES ('S', 'Informática', now()) ON CONFLICT DO NOTHING`;
     await api.db`INSERT INTO public.plan (id, career_id, name, updated_at) VALUES ('S10', 'S', NULL, now()) ON CONFLICT DO NOTHING`;

@@ -38,6 +38,7 @@ export async function listForUser(db: Db, userId: string): Promise<ProgressRow[]
 
 /** The ids among these that are in the subject table or in any plan */
 export async function knownSubjectIds(db: Db, ids: string[]): Promise<Set<string>> {
+  if (!ids.length) return new Set();
   const fromSubjects = await db.select({ id: subject.id }).from(subject).where(inArray(subject.id, ids));
   const fromPlans = await db.selectDistinct({ id: planEntry.subjectId }).from(planEntry).where(inArray(planEntry.subjectId, ids));
   return new Set([...fromSubjects, ...fromPlans].map((r) => r.id));

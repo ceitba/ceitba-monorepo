@@ -26,8 +26,10 @@ export class SubjectProgressService {
     const term = currentTerm(this.deps.clock.today());
     const now = systemNowMicros();
     return withTx(this.deps.db, async (tx) => {
-      const known = await repo.knownSubjectIds(tx, [...seen]);
-      const unknown = items.find((i) => !known.has(i.subjectId));
+      // I only check the subjects being set. A clear must work even when the subject left every plan after the student marked it
+      const setting = items.filter((i) => i.status !== null);
+      const known = await repo.knownSubjectIds(tx, setting.map((i) => i.subjectId));
+      const unknown = setting.find((i) => !known.has(i.subjectId));
       if (unknown) throw new ProgressError('UNKNOWN_SUBJECT', `Unknown subject ${unknown.subjectId}`);
       await repo.removeMany(tx, userId, items.filter((i) => i.status === null).map((i) => i.subjectId));
       await repo.upsertMany(tx, userId, items.flatMap((i) => (i.status === null ? [] : [{ subjectId: i.subjectId, status: i.status }])), term, now);
