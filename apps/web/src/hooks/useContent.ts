@@ -22,7 +22,7 @@ export interface FetchResult<T> extends AsyncState<T> {
 
 // `key` identifies the fetcher's inputs: when it changes, the data is
 // refetched (the latest `fetcher` is always the one called).
-function useFetch<T>(fetcher: () => Promise<T>, key: string | number | null = null): FetchResult<T> {
+export function useFetch<T>(fetcher: () => Promise<T>, key: string | number | null = null): FetchResult<T> {
   const [state, setState] = useState<AsyncState<T>>({ data: null, loading: true, error: null })
   const fetcherRef = useRef(fetcher)
   fetcherRef.current = fetcher
