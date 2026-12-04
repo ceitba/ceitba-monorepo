@@ -25,11 +25,12 @@ export default function SubjectDetail({ subject: s, view, showStates, signedIn, 
   const { enabled: apuntes } = useCapability('apuntes')
   const own: Choice = s.state === 'AVAILABLE' || s.state === 'BLOCKED' ? 'NONE' : s.state
 
-  // A prerequisite or unlock link swaps the subject inside the open dialog and its button unmounts, so focus fell to the page body. I move focus to the new subject's content. The Modal already handles focus on open, so I skip the first render
+  // A prerequisite or unlock link swaps the subject inside the open dialog and its button unmounts, so focus fell to the page body. I move focus to the new subject's content. The Modal already handles focus on open, so I only move it when the shown subject changes. I compare against the last shown id and not a first-render flag, because StrictMode runs the effect twice on mount
   const contentRef = useRef<HTMLDivElement>(null)
-  const firstId = useRef(s.id)
+  const shownId = useRef(s.id)
   useEffect(() => {
-    if (s.id !== firstId.current) contentRef.current?.focus()
+    if (shownId.current !== s.id) contentRef.current?.focus()
+    shownId.current = s.id
   }, [s.id])
 
   const links = (ids: string[], empty: string) => (ids.length === 0 ? (
