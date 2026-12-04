@@ -408,7 +408,7 @@ Not background-based, not bold-weight — just a precise accent line.
 ### Navigation depth: one bar, then the page
 
 The site has exactly one navigation bar: the Navbar (sections: Beneficios,
-Horarios, Newsletter, Apuntes; brand → home). Nothing stacks under it — no
+Horarios, Carrera, Newsletter, Apuntes; brand → home). Nothing stacks under it — no
 section bars, no sticky sub-tab bars. A page carries its own context in its
 header:
 

@@ -30,6 +30,7 @@ async function seedPersonalData(u: string) {
   await db`INSERT INTO public.ceitba_staff (user_id, branch, start, "end") VALUES (${u}, 'IT', now() - interval '1 day', now() + interval '1 day')`;
   await seedRefreshToken(db, u, { deviceName: 'device' });
   await db`INSERT INTO public.user_devices (token, user_id, platform) VALUES (${`tok-${u}`}, ${u}, 'ios')`;
+  await db`INSERT INTO public.subject_progress (user_id, subject_id, status, year, period) VALUES (${u}, '93.41', 'PASSED', 2026, 1)`;
 }
 
 const count = async (table: string, column: string, u: string): Promise<number> =>
@@ -42,7 +43,7 @@ async function assertPersonalDataGone(u: string) {
     ['public.user_follows', 'user_id'], ['public.user_organizations', 'user_id'], ['public.saved_schedules', 'user_id'],
     ['public.share_sessions', 'creator_user_id'], ['public.ceitba_staff', 'user_id'], ['public.study_groups', 'owner_id'],
     ['public.study_group_participants', 'user_id'], ['wiki.subject_difficulty', 'user_id'], ['wiki.subject_bookmarks', 'user_id'],
-    ['wiki."Subject_Bookmarks"', 'user_id'],
+    ['wiki."Subject_Bookmarks"', 'user_id'], ['public.subject_progress', 'user_id'],
   ] as const) expect({ t, n: await count(t, c, u) }).toEqual({ t, n: 0 });
 }
 
@@ -51,6 +52,7 @@ async function assertPersonalDataIntact(u: string) {
     ['public.api_keys', 'user_id'], ['public.refresh_tokens', 'user_id'], ['public.user_devices', 'user_id'],
     ['public.user_follows', 'user_id'], ['public.saved_schedules', 'user_id'], ['public.ceitba_staff', 'user_id'],
     ['public.study_groups', 'owner_id'], ['public.study_group_participants', 'user_id'], ['wiki.subject_bookmarks', 'user_id'],
+    ['public.subject_progress', 'user_id'],
   ] as const) expect({ t, n: await count(t, c, u) }).toEqual({ t, n: 1 });
 }
 

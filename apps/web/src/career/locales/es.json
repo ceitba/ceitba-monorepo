@@ -1,0 +1,136 @@
+{
+  "title": "Carrera",
+  "subtitle": "Tu plan, lo que ya aprobaste y lo que podés cursar el próximo cuatrimestre.",
+  "documentTitle": "CEITBA | Carrera",
+  "picker": {
+    "career": "Carrera",
+    "plan": "Plan",
+    "chooseCareer": "Elegí una carrera",
+    "choosePlan": "Elegí un plan",
+    "intro": "Elegí tu carrera y tu plan para ver sus materias y correlativas.",
+    "pickToSee_one": "Ya tenés {{count}} materia marcada. Elegí tu carrera y tu plan para verla.",
+    "pickToSee_other": "Ya tenés {{count}} materias marcadas. Elegí tu carrera y tu plan para verlas.",
+    "save": "Guardar como mi plan",
+    "saved": "Guardamos {{plan}} como tu plan.",
+    "saveFailed": "No pudimos guardar tu plan. Probá de nuevo."
+  },
+  "unknownPlan": {
+    "title": "No encontramos ese plan",
+    "body": "El plan {{plan}} no está entre los planes cargados. Elegí otro arriba.",
+    "back": "Elegir otro plan"
+  },
+  "empty": {
+    "title": "Este plan no tiene materias cargadas",
+    "body": "Cuando el plan tenga materias, las vas a ver acá con sus correlativas."
+  },
+  "loadFailed": "No pudimos cargar el plan. Revisá tu conexión y probá de nuevo.",
+  "careersFailed": "No pudimos cargar las carreras. Revisá tu conexión y probá de nuevo.",
+  "progressFailed": "No pudimos cargar tu progreso, así que no mostramos qué podés cursar.",
+  "retry": "Reintentar",
+  "signIn": {
+    "prompt": "Iniciá sesión para marcar lo que cursaste y ver qué podés cursar.",
+    "action": "Iniciar sesión"
+  },
+  "states": {
+    "IN_PROGRESS": "Cursando",
+    "FINAL_PENDING": "Final pendiente",
+    "PASSED": "Aprobada",
+    "AVAILABLE": "Habilitada",
+    "BLOCKED": "Bloqueada",
+    "NONE": "No cursada"
+  },
+  "summary": {
+    "heading": "Cómo venís",
+    "passedCredits": "Créditos aprobados",
+    "available": "Podés cursar",
+    "availableNone": "Por ahora no tenés materias habilitadas.",
+    "electives": "Electivas",
+    "electiveRemaining_one": "Te falta {{count}} crédito",
+    "electiveRemaining_other": "Te faltan {{count}} créditos",
+    "electiveDone": "Completo",
+    "electiveProgress": "{{passed}} de {{required}} créditos · {{when}}",
+    "showElectives_one": "Ver {{count}} electiva habilitada",
+    "showElectives_other": "Ver {{count}} electivas habilitadas",
+    "hideElectives": "Ocultar las electivas"
+  },
+  "view": {
+    "label": "Vista",
+    "map": "Mapa",
+    "list": "Lista"
+  },
+  "map": {
+    "search": "Buscar una materia…",
+    "matches_one": "{{count}} coincidencia",
+    "matches_other": "{{count}} coincidencias",
+    "legend": "Referencias",
+    "legendUp": "Lo que necesita",
+    "legendDown": "Lo que habilita",
+    "cueUp": "Requisito",
+    "cueDown": "La necesita",
+    "zoomAria": "Zoom del mapa",
+    "zoom": "Zoom",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar",
+    "fit": "Ajustar",
+    "reset": "100%",
+    "label": "Mapa del plan"
+  },
+  "groups": {
+    "yearN": "{{year}}º año",
+    "semester": "{{semester}}º cuatr.",
+    "column": "{{year}} · {{semester}}",
+    "electives": "Electivas y otras materias",
+    "other": "Otras materias",
+    "electivesSearch": "Buscar en electivas…",
+    "electivesShown_one": "{{count}} de {{total}} materias",
+    "electivesShown_other": "{{count}} de {{total}} materias",
+    "electivesTotal_one": "{{count}} materia",
+    "electivesTotal_other": "{{count}} materias",
+    "electivesNone": "Ninguna materia coincide con «{{query}}»",
+    "outside": "Fuera de este plan",
+    "outsideHint": "Materias que marcaste y no están en este plan.",
+    "clear": "Quitar",
+    "clearAria": "Quitar {{subject}} de tu progreso",
+    "clearTitle": "¿Quitar {{subject}}?",
+    "clearBody": "Vamos a borrar esta marca de tu progreso. Si la materia ya no está en ningún plan ni en el catálogo, puede que no la puedas volver a marcar.",
+    "markTerm": "Marcar aprobado",
+    "markTermAria": "Marcar aprobado: {{term}}",
+    "cancel": "Cancelar",
+    "subjectCount_one": "{{count}} materia",
+    "subjectCount_other": "{{count}} materias"
+  },
+  "detail": {
+    "credits_one": "{{count}} crédito",
+    "credits_other": "{{count}} créditos",
+    "creditsRequired_one": "Requiere {{count}} crédito aprobado",
+    "creditsRequired_other": "Requiere {{count}} créditos aprobados",
+    "prerequisites": "Correlativas",
+    "noPrerequisites": "Sin correlativas",
+    "unlocks": "Habilita",
+    "noUnlocks": "No habilita otras materias",
+    "missing": "Para cursarla te falta",
+    "missingCredits_one": "{{count}} crédito aprobado",
+    "missingCredits_other": "{{count}} créditos aprobados",
+    "missingCourse": "la cursada de {{subject}}",
+    "state": "Estado",
+    "apuntes": "Ver apuntes",
+    "close": "Cerrar"
+  },
+  "save": {
+    "failed": "No pudimos guardar el cambio. Probá de nuevo.",
+    "bulkDone_one": "Marcamos {{count}} materia como aprobada.",
+    "bulkDone_other": "Marcamos {{count}} materias como aprobadas.",
+    "cleared": "Quitamos {{subject}} de tu progreso.",
+    "undo": "Deshacer"
+  },
+  "rollover": {
+    "title": "Empezó un cuatrimestre nuevo",
+    "body": "¿Cómo te fue en estas materias?",
+    "passed": "Aprobada",
+    "finalPending": "Final pendiente",
+    "still": "Sigo cursando",
+    "dropped": "La dejé",
+    "since": "Cursando desde el {{term}}"
+  },
+  "term": "{{period}}º cuatrimestre de {{year}}"
+}

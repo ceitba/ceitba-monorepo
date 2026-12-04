@@ -8,6 +8,7 @@ import { FakeProfessorDirectory, GooglePeopleDirectory, type ProfessorDirectory 
 import { ResourceNotFoundError } from '../../http/errors';
 import { javaIsBlank, javaTrim } from '../../lib/javaCompat';
 import { formatOffsetDateTime, parsePgTimestamp, systemNowMicros } from '../../lib/time';
+import { currentTerm } from '../../lib/academicTerm';
 import { mailBeans } from '../mail/service';
 import type {
   ProfessorResponse, ReportReviewRequest, ReviewReportReason, ReviewResponse, SaveReviewRequest, StaffReviewResponse,
@@ -21,12 +22,6 @@ export const HIDE_AT_REPORTS = 3;
 
 const ts = (pg: string) => formatOffsetDateTime(parsePgTimestamp(pg));
 const blankToNull = (s: string | null | undefined): string | null => (s == null || javaIsBlank(s) ? null : javaTrim(s));
-
-/** The term "today" falls in: first semester through July, second from August. */
-export function currentTerm(today: string): { year: number; period: number } {
-  const [y, m] = today.split('-').map(Number) as [number, number];
-  return { year: y, period: m <= 7 ? 1 : 2 };
-}
 
 export class SubjectReviewService {
   private readonly directory: ProfessorDirectory;

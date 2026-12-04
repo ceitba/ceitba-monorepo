@@ -77,6 +77,25 @@ A teacher named in Subject reviews, identified by their ITBA email and named fro
 has no professors: they exist only through reviews.
 _Avoid_: Docente, teacher (in code)
 
+**Carrera**:
+The section of the web app (`/carrera`) that shows a student's Plan as a prerequisite map or list and tells them
+what they can take next term from their Subject progress. See `apps/api/docs/SUBJECT-PROGRESS.md`.
+_Avoid_: Career (that is the degree program; code uses `career` only for the section folder and package)
+
+**Subject progress**:
+What a student marked about a Subject: Cursando (in progress), Final pendiente (course passed, final pending) or
+Aprobada (passed). One per student and Subject, not per Plan (`subject_progress`).
+_Avoid_: Historial, grades (Carrera keeps no grades or attempts)
+
+**Cursada aprobada / Final pendiente**:
+A Subject whose course the student passed while the final exam is still pending. It satisfies the Subject's role as
+a prerequisite (ITBA asks only for the course passed) but adds no credits.
+
+**Habilitada / Bloqueada**:
+Computed, never stored: an unmarked Subject is Habilitada (available) when each in-plan prerequisite has at least
+the course passed and the student has the credits it requires, otherwise Bloqueada (blocked).
+_Avoid_: Disponible
+
 **Proposal**:
 A student proposal ("Propuesta") to CEITBA that others vote and comment on, moderated by Moderators.
 

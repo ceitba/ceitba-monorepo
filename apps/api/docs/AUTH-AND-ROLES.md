@@ -386,6 +386,7 @@ Self-service, required by App Store rule 5.1.1(v). Runs in one transaction (`src
 | `wiki.subject_comment` by the user, and all votes on those comments | Deleted (personal free text) |
 | `wiki.subject_wiki_edit_proposal` with status `PENDING` | Deleted |
 | `subject_review` by the user (with its professor links, votes and reports), the user's `subject_review_helpful` and `subject_review_report` rows | Deleted, after decrementing the report counts of the reviews they reported ([SUBJECT-REVIEWS.md](SUBJECT-REVIEWS.md)) |
+| `subject_progress` of the user | Deleted, under the per-user progress lock ([SUBJECT-PROGRESS.md](SUBJECT-PROGRESS.md)) |
 | `articles.created_by`, `news_events.created_by` | Set to `NULL` (content belongs to the organization) |
 | `article_comment_likes`, `article_comment_reports`, `article_poll_votes` of the user | Deleted |
 | `article_comments` by the user | Replies and comments without replies deleted; the rest become tombstones (author `NULL`, body emptied) so others' replies keep their thread (`docs/NEWSLETTER-ENGAGEMENT.md`) |

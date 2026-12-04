@@ -73,6 +73,11 @@ on 2026-10-21 a burst of dependency merges redeployed it four times in 24 minute
 says `false` for #45, #46, #47 and #51–#53 (web-only bumps) and `true` for #41 (the bun workspace group, which bumped
 `zod` and `parse5` in the API). The script's tests are `scripts/checks/api-deps-changed.test.mjs` (`bun run check`, `pr-checks.yml`).
 
+The API and MCP images run `bun install --frozen-lockfile` against the whole workspace, so their Dockerfiles copy
+the `package.json` of every workspace package (`apps/*`, `packages/*`) before installing. A new workspace package
+must be added to both Dockerfiles, or the install fails with "listed in bun.lock but not on disk" (it happened with
+`packages/career-core`, #87).
+
 ### Local development
 
 `apps/api/docker-compose.override.yml` (loaded automatically, never copied to the VPS) publishes blue on

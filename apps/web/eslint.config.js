@@ -29,7 +29,7 @@ export default defineConfig([
     // are only clean in the scheduler section so far. Fix the rest of the
     // app and drop this block.
     files: ['src/**/*.{ts,tsx}'],
-    ignores: ['src/scheduler/**'],
+    ignores: ['src/scheduler/**', 'src/career/**'],
     rules: {
       'react-hooks/set-state-in-effect': 'off',
       'react-hooks/refs': 'off',

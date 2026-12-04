@@ -5,7 +5,7 @@ The platform of CEITBA, the student center of ITBA, served at [ceitba.org.ar](ht
 | App | Dir | Served at | Stack |
 |---|---|---|---|
 | API | `apps/api` | `/api` | Bun, TypeScript, Hono, Drizzle, Postgres |
-| Web: main site + staff admin, Combinador de Horarios, Newsletter | `apps/web` | `/`, `/scheduler`, `/newsletter` | React 18, Vite, TypeScript |
+| Web: main site + staff admin, Combinador de Horarios, Carrera, Newsletter | `apps/web` | `/`, `/scheduler`, `/carrera`, `/newsletter` | React 18, Vite, TypeScript |
 | MCP server for AI assistants ([connect guide](apps/mcp/CONECTAR.md)) | `apps/mcp` | `/mcp` | Bun, TypeScript, MCP SDK |
 
 The mobile app lives in its own repo, [ceitba/CEITBApp](https://github.com/ceitba/CEITBApp).
@@ -43,7 +43,7 @@ To click through everything without real ITBA data or a Google login:
 
 ```
 apps/        api, web and the MCP server (bun workspaces)
-packages/    shared TS packages (scheduler-core: the schedule generator)
+packages/    shared TS packages (scheduler-core: the schedule generator; career-core: the Carrera rules)
 infra/       Caddy reverse proxy config for production
 docs/        cross-app docs (EDITORIAL_UI_SYSTEM.md: the shared UI design system)
 .github/     CI (ci.yml) and deploys (deploy.yml); spa-apps.json holds the web app's build settings

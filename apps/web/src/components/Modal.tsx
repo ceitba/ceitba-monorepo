@@ -77,7 +77,7 @@ export default function Modal({ title, children, footer, onClose, busy = false, 
       if (!dialog.contains(active)) {
         e.preventDefault()
         first.focus()
-      } else if (e.shiftKey && (active === first || active === dialog)) {
+      } else if (e.shiftKey && (active === first || active === dialog || !(active instanceof HTMLElement) || !items.includes(active))) {
         e.preventDefault()
         last.focus()
       } else if (!e.shiftKey && active === last) {

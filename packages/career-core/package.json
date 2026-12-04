@@ -1,0 +1,19 @@
+{
+  "name": "@ceitba/career-core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Pure, DOM-free model of a student's progress through a career plan (Carrera), shared by apps/web and later apps/mcp",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "lint": "tsc -p tsconfig.json",
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.4",
+    "typescript": "^6.0.3"
+  }
+}

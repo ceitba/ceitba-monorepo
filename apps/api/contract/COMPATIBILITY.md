@@ -65,15 +65,19 @@ asserts the code over HTTP (the mapping test when none does).
 | 400 | `BadRequest` | Malformed or invalid request body | MalformedBodyError | `classroom-endpoints.contract.test.ts` |
 | 400 | `BadRequest` | Required request parameter '<name>' for method parameter type String is not present | MissingParameterError | `classroom-endpoints.contract.test.ts` |
 | 400 | `DRIVE_INVALID_FOLDER_URL` | <message> | DriveError INVALID_FOLDER_URL | `drive-sync.contract.test.ts` |
+| 400 | `DuplicateSubject` | <message> | ProgressError DUPLICATE_SUBJECT | `subject-progress.contract.test.ts` |
 | 400 | `INVALID_TOKEN` | <message> | DigestException INVALID_TOKEN | `digest-correction-vote.contract.test.ts` |
 | 400 | `INVALID_VOTE` | <message> | DigestException INVALID_VOTE | `digest-correction-vote.contract.test.ts` |
 | 400 | `INVALID_WEEK_START` | <message> | DigestException INVALID_WEEK_START | `digest-endpoints.contract.test.ts` |
 | 400 | `InvalidSlug` | <message> | InvalidBenefitSlugError | `staff-benefits.contract.test.ts` |
 | 400 | `ProfessorEmailDomain` | <message> | ReviewError PROFESSOR_EMAIL_DOMAIN | `subject-reviews.contract.test.ts` |
+| 400 | `ProgressFutureTerm` | <message> | ProgressError FUTURE_TERM | `subject-progress.contract.test.ts` |
+| 400 | `ProgressTermIncomplete` | <message> | ProgressError TERM_INCOMPLETE | `subject-progress.contract.test.ts` |
 | 400 | `SameAsSga` | <message> | ScheduleCorrectionError SAME_AS_SGA | `correction-schedule.contract.test.ts` |
 | 400 | `SubjectReviewFutureTerm` | <message> | ReviewError FUTURE_TERM | `subject-reviews.contract.test.ts` |
 | 400 | `SubjectReviewOwn` | <message> | ReviewError OWN_REVIEW | `subject-reviews.contract.test.ts` |
 | 400 | `UnknownProfessor` | <message> | ReviewError UNKNOWN_PROFESSOR | `subject-reviews.contract.test.ts` |
+| 400 | `UnknownSubject` | <message> | ProgressError UNKNOWN_SUBJECT | `subject-progress.contract.test.ts` |
 | 400 | `ValidationError` | <field>: <message>; ... (request locale) | BeanValidationError (@Valid body) | `validation-locale.contract.test.ts` |
 | 400 | `ValidationError` | <message> | ConstraintViolationError | `auth-mobile.contract.test.ts` |
 | 400 | `ValidationError` | Validation failed for field '<field>' with value '<value>': <reason> | ValidationError | `api-key-scopes.contract.test.ts` |

@@ -1,7 +1,7 @@
 # apps/web: agent rules
 
 The whole frontend, one SPA: the main site + `/manage` staff admin + Apuntes at `/`, the "Combinador de Horarios"
-at `/scheduler`, the student newsletter at `/newsletter`. React 18 + Vite + TypeScript. UI follows
+at `/scheduler`, Carrera at `/carrera`, the student newsletter at `/newsletter`. React 18 + Vite + TypeScript. UI follows
 `docs/EDITORIAL_UI_SYSTEM.md` (binding; read it before UI work). Build UI from the shared kit in
 `src/components/ui` (buttons, fields, tabs, toggles, badges, alerts, toasts, skeletons, empty/error states;
 `Modal`/`ConfirmDialog`) instead of hand-rolling markup, and keep one navigation bar per page (§6 "Navigation
@@ -28,6 +28,7 @@ One router (a data router, so pages can use `useBlocker`), one shell (`Navbar`, 
   `context/ThemeContext`, `components/`, `pages/sections/` (public home tabs), `pages/manage/` (STAFF-only admin),
   `pages/apuntes/`. Guards: `AuthGuard`, `StaffGuard`, `CapabilityGuard` (`apps/api/docs/CAPABILITIES.md`).
 - `src/scheduler/`: the scheduler section, lazily mounted at `/scheduler/*` (`SchedulerApp.tsx`).
+- `src/career/`: Carrera, lazily mounted at `/carrera/*` (`CareerApp.tsx`); `/apuntes/correlativas` redirects there.
 - `src/newsletter/`: the newsletter section, lazily mounted at `/newsletter/*` (`NewsletterApp.tsx`); its admin
   dashboard (`/newsletter/admin/*`) keeps its own full-screen chrome instead of the app shell.
 
@@ -39,8 +40,8 @@ One router (a data router, so pages can use `useBlocker`), one shell (`Navbar`, 
   feature API modules sit next to their section (`src/scheduler/api/*.ts`) on top of `@/api/client`.
 - The newsletter's dark-mode remaps of plain `bg-white`/`border-border` are scoped to `.newsletter-scope`; elsewhere
   use `dark:` variants with the `night-*` tokens.
-- Lint: the React Compiler rules of `eslint-plugin-react-hooks` 7 are enforced in `src/scheduler/` only so far
-  (`eslint.config.js`). New sections should opt in.
+- Lint: the React Compiler rules of `eslint-plugin-react-hooks` 7 are enforced in `src/scheduler/` and `src/career/`
+  only so far (`eslint.config.js`). New sections should opt in.
 
 ## i18n
 
@@ -52,6 +53,7 @@ One router (a data router, so pages can use `useBlocker`), one shell (`Navbar`, 
 | `translation` (default; shared components) | `src/locales/{es,en}.json` |
 | Apuntes | `src/locales/apuntes.{es,en}.json` (loaded by `src/i18nApuntes.ts`) |
 | `scheduler` | `src/scheduler/locales/{es,en}.json` |
+| `career` | `src/career/locales/{es,en}.json` |
 | `newsletter` | `src/newsletter/locales/{es,en}.json` |
 
 Section namespaces are added lazily and made the default for the subtree with `I18nextProvider defaultNS`; shared
@@ -74,6 +76,11 @@ cached in `localStorage` (`prefs.theme`, `prefs.lang`).
   stores and DOM, and change it in the package, never in a copy. `utils/ics.ts` builds calendar exports in `America/Argentina/Buenos_Aires`;
   `api/schedules.ts`/`share.ts` back saved schedules and share sessions, `api/corrections.ts` schedule corrections.
   English has ordinal plural keys (`_ordinal_one`, ...) that Spanish does not need.
+- **career** (Carrera, `apps/api/docs/SUBJECT-PROGRESS.md`): the rules (available/blocked, credits, elective groups,
+  end of term) are the pure `computeCareerView` in `packages/career-core`; change them there, never in a copy. The
+  section only adds the pixel layout of the map (`utils/layout.ts`), the API calls and the UI. Progress saves go one
+  after the other (`hooks/useProgress.ts`), building each payload against the latest confirmed list right before
+  sending; a failed save is dropped so the page returns to what the API holds.
 - **newsletter**: API shapes are in `newsletter/types.ts`. The contributor/suggestion flow is a `localStorage` mock
   hidden behind `CONTRIBUTIONS_ENABLED = false` (`config/features.ts`; `apps/api/docs/SPA-MIGRATION.md` is the plan to
   move it onto the API). Dates are `YYYY-MM-DD` strings: parse them with `utils/dates.ts`, never `new Date(str)`

@@ -1,0 +1,136 @@
+{
+  "title": "Career",
+  "subtitle": "Your plan, what you have passed and what you can take next term.",
+  "documentTitle": "CEITBA | Career",
+  "picker": {
+    "career": "Career",
+    "plan": "Plan",
+    "chooseCareer": "Choose a career",
+    "choosePlan": "Choose a plan",
+    "intro": "Choose your career and plan to see its subjects and prerequisites.",
+    "pickToSee_one": "You already marked {{count}} subject. Pick your career and plan to see it.",
+    "pickToSee_other": "You already marked {{count}} subjects. Pick your career and plan to see them.",
+    "save": "Save as my plan",
+    "saved": "We saved {{plan}} as your plan.",
+    "saveFailed": "We couldn't save your plan. Try again."
+  },
+  "unknownPlan": {
+    "title": "We couldn't find that plan",
+    "body": "Plan {{plan}} is not one of the loaded plans. Choose another one above.",
+    "back": "Choose another plan"
+  },
+  "empty": {
+    "title": "This plan has no subjects yet",
+    "body": "Once the plan has subjects, you'll see them here with their prerequisites."
+  },
+  "loadFailed": "We couldn't load the plan. Check your connection and try again.",
+  "careersFailed": "We couldn't load the careers. Check your connection and try again.",
+  "progressFailed": "We couldn't load your progress, so we can't show what you can take.",
+  "retry": "Retry",
+  "signIn": {
+    "prompt": "Sign in to mark what you've taken and see what you can take next.",
+    "action": "Sign in"
+  },
+  "states": {
+    "IN_PROGRESS": "Taking it",
+    "FINAL_PENDING": "Final pending",
+    "PASSED": "Passed",
+    "AVAILABLE": "Available",
+    "BLOCKED": "Blocked",
+    "NONE": "Not taken"
+  },
+  "summary": {
+    "heading": "How you're doing",
+    "passedCredits": "Credits passed",
+    "available": "You can take",
+    "availableNone": "No subjects are available to you yet.",
+    "electives": "Electives",
+    "electiveRemaining_one": "{{count}} credit to go",
+    "electiveRemaining_other": "{{count}} credits to go",
+    "electiveDone": "Done",
+    "electiveProgress": "{{passed}} of {{required}} credits · {{when}}",
+    "showElectives_one": "Show {{count}} available elective",
+    "showElectives_other": "Show {{count}} available electives",
+    "hideElectives": "Hide the electives"
+  },
+  "view": {
+    "label": "View",
+    "map": "Map",
+    "list": "List"
+  },
+  "map": {
+    "search": "Search a subject…",
+    "matches_one": "{{count}} match",
+    "matches_other": "{{count}} matches",
+    "legend": "Legend",
+    "legendUp": "What it needs",
+    "legendDown": "What it unlocks",
+    "cueUp": "Prerequisite",
+    "cueDown": "Needs it",
+    "zoomAria": "Map zoom",
+    "zoom": "Zoom",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Fit",
+    "reset": "100%",
+    "label": "Plan map"
+  },
+  "groups": {
+    "yearN": "Year {{year}}",
+    "semester": "Term {{semester}}",
+    "column": "{{year}} · {{semester}}",
+    "electives": "Electives and other subjects",
+    "other": "Other subjects",
+    "electivesSearch": "Search electives…",
+    "electivesShown_one": "{{count}} of {{total}} subjects",
+    "electivesShown_other": "{{count}} of {{total}} subjects",
+    "electivesTotal_one": "{{count}} subject",
+    "electivesTotal_other": "{{count}} subjects",
+    "electivesNone": "No subject matches “{{query}}”",
+    "outside": "Not in this plan",
+    "outsideHint": "Subjects you marked that are not in this plan.",
+    "clear": "Remove",
+    "clearAria": "Remove {{subject}} from your progress",
+    "clearTitle": "Remove {{subject}}?",
+    "clearBody": "This deletes the mark from your progress. If the subject is no longer in any plan or the catalog, you may not be able to mark it again.",
+    "markTerm": "Mark passed",
+    "markTermAria": "Mark passed: {{term}}",
+    "cancel": "Cancel",
+    "subjectCount_one": "{{count}} subject",
+    "subjectCount_other": "{{count}} subjects"
+  },
+  "detail": {
+    "credits_one": "{{count}} credit",
+    "credits_other": "{{count}} credits",
+    "creditsRequired_one": "Requires {{count}} credit passed",
+    "creditsRequired_other": "Requires {{count}} credits passed",
+    "prerequisites": "Prerequisites",
+    "noPrerequisites": "No prerequisites",
+    "unlocks": "Unlocks",
+    "noUnlocks": "Doesn't unlock other subjects",
+    "missing": "To take it you still need",
+    "missingCredits_one": "{{count}} credit passed",
+    "missingCredits_other": "{{count}} credits passed",
+    "missingCourse": "to pass the course of {{subject}}",
+    "state": "Status",
+    "apuntes": "See notes",
+    "close": "Close"
+  },
+  "save": {
+    "failed": "We couldn't save the change. Try again.",
+    "bulkDone_one": "We marked {{count}} subject as passed.",
+    "bulkDone_other": "We marked {{count}} subjects as passed.",
+    "cleared": "We removed {{subject}} from your progress.",
+    "undo": "Undo"
+  },
+  "rollover": {
+    "title": "A new term started",
+    "body": "How did these subjects go?",
+    "passed": "Passed",
+    "finalPending": "Final pending",
+    "still": "Still taking it",
+    "dropped": "I dropped it",
+    "since": "Taking it since {{term}}"
+  },
+  "term": "term {{period}} of {{year}}"
+}

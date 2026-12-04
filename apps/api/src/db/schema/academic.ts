@@ -194,6 +194,7 @@ export const planEntry = pgTable("plan_entry", {
 	fetchedAt: timestamp("fetched_at", { withTimezone: true, mode: 'string' }).notNull(),
 	source: varchar({ length: 16 }).notNull(),
 }, (table) => [
+	index("plan_entry_subject_id_idx").using("btree", table.subjectId.asc().nullsLast().op("text_ops")),
 	primaryKey({ columns: [table.planId, table.position], name: "plan_entry_pkey"}),
 	check("plan_entry_source_check", sql`(source)::text = ANY ((ARRAY['ITBA'::character varying, 'BACKFILL'::character varying])::text[])`),
 ]);

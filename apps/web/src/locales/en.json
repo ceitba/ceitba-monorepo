@@ -10,6 +10,7 @@
     "apuntes": "Notes",
     "sectionsAria": "Sections",
     "scheduler": "Schedules",
+    "career": "Career",
     "newsletter": "Newsletter",
     "benefits": "Benefits",
     "ai": "AI"
@@ -610,6 +611,11 @@
     "scheduler": {
       "label": "Schedule Builder",
       "description": "Generate all possible schedule combinations for your courses and find the perfect arrangement for your semester.",
+      "cta": "Open"
+    },
+    "career": {
+      "label": "Career",
+      "description": "Your plan with its prerequisites: mark what you passed and see what you can take next term.",
       "cta": "Open"
     },
     "newsletter": {

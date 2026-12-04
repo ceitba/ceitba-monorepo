@@ -183,6 +183,15 @@ export async function anonymizeUser(db: Db, u: string): Promise<void> {
     WHERE id = ${u}`);
 }
 
+/** True while the user row exists and has not been anonymized by anonymizeUser above. */
+export async function isActiveUser(db: Db, u: string): Promise<boolean> {
+  const rows = await db.execute<{ ok: number }>(sql`
+    SELECT 1 AS ok FROM public."user"
+    WHERE id = ${u} AND email NOT LIKE 'deleted-%@deleted.invalid'
+    LIMIT 1`);
+  return [...rows].length > 0;
+}
+
 async function tableExists(db: Db, qualifiedName: string): Promise<boolean> {
   const [r] = await db.execute<{ e: boolean }>(sql`SELECT to_regclass(${qualifiedName}) IS NOT NULL AS e`);
   return r?.e === true;

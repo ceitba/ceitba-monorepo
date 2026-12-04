@@ -9,6 +9,7 @@ import { iconButtonClass } from './ui'
 const SECTIONS = [
   { to: '/benefits', label: 'nav.benefits' },
   { to: '/scheduler', label: 'nav.scheduler' },
+  { to: '/carrera', label: 'nav.career' },
   { to: '/newsletter', label: 'nav.newsletter' },
   { to: '/apuntes', label: 'nav.apuntes', capability: 'apuntes' },
   { to: '/ia', label: 'nav.ai', capability: 'asistentes_ia' },
@@ -26,7 +27,7 @@ function SectionLinks({ className, linkClassName }: { className: string; linkCla
           key={to}
           to={to}
           className={({ isActive }) =>
-            `${linkClassName} min-h-[44px] inline-flex items-center shrink-0 font-mono text-label uppercase tracking-wide md:tracking-widest transition-colors duration-150 border-b-2 ${
+            `${linkClassName} min-h-[44px] inline-flex items-center shrink-0 font-mono text-label uppercase tracking-wide xl:tracking-widest transition-colors duration-150 border-b-2 ${
               isActive
                 ? 'text-primary border-accent'
                 : 'text-ink-secondary dark:text-night-muted hover:text-primary border-transparent'
@@ -68,15 +69,15 @@ export default function Navbar() {
           <Link
             to="/"
             aria-label={t('nav.homeAria')}
-            className="flex flex-col justify-center hover:opacity-80 transition-opacity duration-150"
+            className="shrink-0 flex flex-col justify-center hover:opacity-80 transition-opacity duration-150"
           >
             <span className="font-display text-h5 font-bold text-primary tracking-tight leading-tight">CEITBA</span>
-            <span className="hidden sm:block font-mono text-label text-ink-secondary dark:text-night-muted uppercase tracking-widest leading-tight">
+            <span className="hidden sm:block whitespace-nowrap font-mono text-label text-ink-secondary dark:text-night-muted uppercase tracking-widest leading-tight">
               {t('nav.tagline')}
             </span>
           </Link>
 
-          <SectionLinks className="hidden md:flex items-center gap-6 mr-auto ml-10" linkClassName="px-0.5" />
+          <SectionLinks className="hidden lg:flex items-center gap-3.5 xl:gap-6 mr-auto ml-4 xl:ml-10" linkClassName="px-0.5" />
 
           <div className="flex items-center gap-2 sm:gap-3">
             <button
@@ -118,7 +119,7 @@ export default function Navbar() {
         </div>
       </header>
       <SectionLinks
-        className="md:hidden flex flex-wrap items-center gap-x-4 px-4 border-b border-border dark:border-night-border bg-surface dark:bg-night-bg"
+        className="lg:hidden flex flex-wrap items-center gap-x-4 px-4 border-b border-border dark:border-night-border bg-surface dark:bg-night-bg"
         linkClassName=""
       />
     </>
