@@ -8,67 +8,70 @@ export default {
   theme: {
     extend: {
       colors: {
+        // ITBA blue. 300 is the readable blue on the dark (night) palette.
         primary: {
-          DEFAULT: '#1A3C6E',
-          50:  '#EEF3FA',
-          100: '#D5E2F3',
-          200: '#ADC5E7',
-          300: '#7FA1D4',
-          400: '#4D79BC',
-          500: '#1A3C6E',
-          600: '#163462',
-          700: '#122B52',
-          800: '#0E2243',
-          900: '#091633',
+          DEFAULT: '#00558A',
+          50:  '#E8F1F8',
+          100: '#D6E6F2',
+          200: '#A9CBE4',
+          300: '#7DB8E3',
+          400: '#2F7FB8',
+          500: '#00558A',
+          600: '#004A79',
+          700: '#003D64',
+          800: '#0E2A44',
+          900: '#0A1F33',
         },
+        // A lighter sky blue: the site is monochrome ITBA blue (no amber).
         accent: {
-          DEFAULT: '#F5A623',
-          50:  '#FEF8EC',
-          100: '#FDEECE',
-          200: '#FBD98E',
-          300: '#F8C150',
-          400: '#F5A623',
-          500: '#E08B05',
-          600: '#B87005',
-          700: '#8C5504',
-          800: '#5F3903',
-          900: '#341F01',
+          DEFAULT: '#3E97D1',
+          50:  '#EAF4FB',
+          100: '#D2E8F7',
+          200: '#A6D0EE',
+          300: '#7DB8E3',
+          400: '#3E97D1',
+          500: '#1F7DB8',
+          600: '#17679A',
+          700: '#12527B',
+          800: '#0D3D5C',
+          900: '#0A2C43',
         },
-        surface: '#FAFAF8',
+        surface: '#F3F5F8',
         ink: {
-          primary:   '#1C1C1E',
-          secondary: '#6B7280',
+          primary:   '#14202E',
+          secondary: '#4A5868',
         },
-        border: '#E5E7EB',
+        border: '#D3DCE6',
         // Dark-mode palette (used via dark: variants). Values match the
         // html.dark base styles in src/index.css.
         night: {
-          bg:      '#18181b', // page background
-          raised:  '#1c1c1f', // alternate section background
-          surface: '#27272a', // cards, inputs, menus, modals
-          border:  '#3f3f46',
-          muted:   '#a1a1aa', // secondary text
-          text:    '#f4f4f5', // primary text
-          navy:    '#0f1f38', // deep brand navy (hero bg, text on primary-300)
+          bg:      '#0A1522', // page background
+          raised:  '#0E1B2A', // alternate section background
+          surface: '#12202F', // cards, inputs, menus, modals
+          border:  '#24364A',
+          muted:   '#9DAEC0', // secondary text
+          text:    '#E8EEF5', // primary text
+          navy:    '#0E2A44', // deep brand navy (hero bg, text on primary-300)
         },
-        // Scheduler calendar grid: one color per subject.
-        subject_color_1:  'rgba(179, 229, 252, 0.75)',
-        subject_color_2:  'rgba(225, 190, 231, 0.75)',
-        subject_color_3:  'rgba(200, 230, 201, 0.75)',
-        subject_color_4:  'rgba(255, 224, 178, 0.75)',
-        subject_color_5:  'rgba(248, 187, 208, 0.75)',
-        subject_color_6:  'rgba(178, 235, 242, 0.75)',
-        subject_color_7:  'rgba(209, 196, 233, 0.75)',
-        subject_color_8:  'rgba(220, 237, 200, 0.75)',
-        subject_color_9:  'rgba(178, 223, 219, 0.75)',
-        subject_color_10: 'rgba(255, 204, 188, 0.75)',
+        // Scheduler calendar grid: one solid color per subject (white text on all).
+        subject_color_1:  '#00558A',
+        subject_color_2:  '#6D28D9',
+        subject_color_3:  '#047857',
+        subject_color_4:  '#A16207',
+        subject_color_5:  '#BE185D',
+        subject_color_6:  '#0E7490',
+        subject_color_7:  '#4338CA',
+        subject_color_8:  '#4D7C0F',
+        subject_color_9:  '#A21CAF',
+        subject_color_10: '#C2410C',
         'card-bg': 'var(--card-bg)',
         'page-bg': 'var(--page-bg)',
       },
       fontFamily: {
-        display: ['"Fraunces"', '"Playfair Display"', 'Georgia', 'serif'],
-        body:    ['"Source Sans 3"', 'Lato', 'system-ui', 'sans-serif'],
-        mono:    ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+        display: ['"DM Sans"', 'system-ui', 'sans-serif'],
+        logo:    ['"Archivo Black"', '"DM Sans"', 'system-ui', 'sans-serif'],
+        body:    ['"DM Sans"', 'system-ui', 'sans-serif'],
+        mono:    ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
       },
       fontSize: {
         'body-sm': ['0.875rem', { lineHeight: '1.7' }],
@@ -76,11 +79,11 @@ export default {
         'body-lg': ['1.125rem', { lineHeight: '1.7' }],
         'label':   ['0.75rem',  { lineHeight: '1.4', letterSpacing: '0.06em' }],
         'h5': ['1.25rem',  { lineHeight: '1.3', fontWeight: '700' }],
-        'h4': ['1.5rem',   { lineHeight: '1.25', fontWeight: '700' }],
-        'h3': ['1.875rem', { lineHeight: '1.2',  fontWeight: '700' }],
-        'h2': ['2.5rem',   { lineHeight: '1.15', fontWeight: '800' }],
-        'h1': ['3rem',     { lineHeight: '1.1',  fontWeight: '800' }],
-        'display': ['3.5rem', { lineHeight: '1.05', fontWeight: '800' }],
+        'h4': ['1.5rem',   { lineHeight: '1.25', fontWeight: '700', letterSpacing: '-0.015em' }],
+        'h3': ['1.875rem', { lineHeight: '1.2',  fontWeight: '700', letterSpacing: '-0.02em' }],
+        'h2': ['2.5rem',   { lineHeight: '1.15', fontWeight: '800', letterSpacing: '-0.03em' }],
+        'h1': ['3rem',     { lineHeight: '1.12',  fontWeight: '800', letterSpacing: '-0.035em' }],
+        'display': ['3.5rem', { lineHeight: '1.1', fontWeight: '800', letterSpacing: '-0.04em' }],
       },
       maxWidth: {
         content: '1120px',
@@ -90,11 +93,12 @@ export default {
         'section-mobile': '3rem',
       },
       boxShadow: {
-        card:         '0 1px 3px rgba(26,60,110,0.08), 0 4px 16px rgba(26,60,110,0.06)',
-        'card-hover': '0 4px 12px rgba(26,60,110,0.12), 0 12px 32px rgba(26,60,110,0.10)',
+        card:         '0 1px 3px rgba(0,85,138,0.06), 0 4px 16px rgba(0,85,138,0.06)',
+        'card-hover': '0 4px 12px rgba(0,85,138,0.10), 0 12px 32px rgba(0,85,138,0.12)',
       },
       borderRadius: {
-        card: '0.375rem',
+        xs: '0.5rem',
+        card: '1rem',
       },
       keyframes: {
         shimmer: {

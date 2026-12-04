@@ -24,7 +24,7 @@ export default function AdminSectionHeader({
       {back && (
         <Link
           to={back.to}
-          className="self-start inline-flex items-center min-h-[44px] font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted hover:text-primary dark:hover:text-primary-300 transition-colors duration-150"
+          className="self-start inline-flex items-center min-h-[44px] font-body text-body-sm font-mediumst text-ink-secondary dark:text-night-muted hover:text-primary dark:hover:text-primary-300 transition-colors duration-150"
         >
           {back.label}
         </Link>

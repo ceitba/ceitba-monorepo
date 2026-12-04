@@ -5,20 +5,17 @@ import { formatDate } from '../utils/dates'
 import { newsletterPath } from '@/newsletter/paths'
 import type { IsoDate } from '../types'
 
-const GEO_FILLS: Record<string, string> = {
-  blue:   'bg-primary-500',
-  amber:  'bg-accent-400',
-  green:  'bg-emerald-600',
-  violet: 'bg-violet-600',
-}
+import { categoryColor } from '../utils/categoryColor'
 
 interface CoverMediaProps {
   coverImage?: string | null
-  colorScheme?: string | null
+  category: string
   className: string
 }
 
-function CoverMedia({ coverImage, colorScheme, className }: CoverMediaProps) {
+// Without a cover image, a placeholder in the article's category color (so
+// it matches the CategoryBadge below it).
+function CoverMedia({ coverImage, category, className }: CoverMediaProps) {
   if (coverImage) {
     return (
       <div className={['overflow-hidden shrink-0', className].join(' ')}>
@@ -33,9 +30,8 @@ function CoverMedia({ coverImage, colorScheme, className }: CoverMediaProps) {
     )
   }
 
-  const bg = GEO_FILLS[colorScheme ?? ''] ?? GEO_FILLS.blue
   return (
-    <div className={['relative overflow-hidden shrink-0', bg, className].join(' ')}>
+    <div className={['relative overflow-hidden shrink-0', className].join(' ')} style={{ backgroundColor: categoryColor(category) }}>
       <div className="absolute inset-0 opacity-20">
         <div className="absolute top-[-20%] right-[-10%] w-2/3 h-2/3 rounded-full bg-white/30" />
         <div className="absolute bottom-[-15%] left-[-5%] w-1/2 h-1/2 rotate-45 bg-white/20" />
@@ -67,7 +63,7 @@ interface ArticleCardProps {
 
 export default function ArticleCard({ article, featured = false }: ArticleCardProps) {
   const { t, i18n } = useTranslation()
-  const { id, title, excerpt, category, authors, date, readingTime, colorScheme, coverImage } = article
+  const { id, title, excerpt, category, authors, date, readingTime, coverImage } = article
   const authorLine = (authors ?? []).join(', ')
 
   if (featured) {
@@ -78,7 +74,7 @@ export default function ArticleCard({ article, featured = false }: ArticleCardPr
       >
         <CoverMedia
           coverImage={coverImage}
-          colorScheme={colorScheme}
+          category={category}
           className="h-56 lg:h-auto lg:w-1/2"
         />
         <div className="p-6 lg:p-10 flex flex-col justify-between gap-4">
@@ -115,7 +111,7 @@ export default function ArticleCard({ article, featured = false }: ArticleCardPr
       to={newsletterPath(`/articles/${id}`)}
       className="group rounded-card border border-border dark:border-night-border bg-white dark:bg-night-surface overflow-hidden shadow-card hover:shadow-card-hover transition-shadow duration-200 flex flex-col focus-visible:rounded-card"
     >
-      <CoverMedia coverImage={coverImage} colorScheme={colorScheme} className="h-44" />
+      <CoverMedia coverImage={coverImage} category={category} className="h-44" />
       <div className="p-5 flex flex-col gap-3 flex-1">
         <CategoryBadge category={category} />
         <h3 className="font-display text-h5 text-ink-primary font-bold leading-snug group-hover:text-primary transition-colors duration-150 line-clamp-2">

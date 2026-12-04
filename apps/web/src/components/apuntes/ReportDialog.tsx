@@ -63,7 +63,7 @@ export default function ReportDialog<R extends string = string>({
         </p>
         {error && <Alert tone="error" onDismiss={() => setError(null)}>{error}</Alert>}
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted">
+          <legend className="mb-2 font-mono text-label uppercase tracking-widest text-primary dark:text-primary-300">
             {t('apuntes.report.reason')}
           </legend>
           {reasonList.map((r) => (

@@ -71,6 +71,7 @@
     "someFailed_other": "We couldn't load {{count}} of the schedules."
   },
   "home": {
+    "eyebrow": "Schedule builder",
     "title": "Plan your schedule",
     "subtitle": "Select your degree program to start combining schedules and find the perfect combination.",
     "viewSchedules": "View schedules",

@@ -45,7 +45,7 @@ export default function SubjectCorrelativas({ subjectId }: { subjectId: string }
           {links(node.dependents)}
         </p>
       )}
-      <Link to="/apuntes/correlativas" className="self-start font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted hover:text-primary">
+      <Link to="/apuntes/correlativas" className="self-start font-body text-body-sm font-mediumst text-ink-secondary dark:text-night-muted hover:text-primary">
         {t('apuntes.corr.seeMap')} →
       </Link>
     </div>

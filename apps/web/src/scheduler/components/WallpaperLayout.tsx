@@ -80,9 +80,9 @@ const WallpaperLayout = forwardRef<HTMLDivElement, WallpaperLayoutProps>(
           width: '1080px',
           height: '1920px',
           padding: '64px 56px',
-          backgroundColor: '#FAFAF8',
-          color: '#1C1C1E',
-          fontFamily: '"Source Sans 3", system-ui, sans-serif',
+          backgroundColor: '#F3F5F8',
+          color: '#14202E',
+          fontFamily: '"DM Sans", system-ui, sans-serif',
           display: 'flex',
           flexDirection: 'column',
           boxSizing: 'border-box',
@@ -91,32 +91,32 @@ const WallpaperLayout = forwardRef<HTMLDivElement, WallpaperLayoutProps>(
       >
         <header style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '32px' }}>
           <span style={{
-            fontFamily: '"JetBrains Mono", monospace',
+            fontFamily: '"IBM Plex Mono", monospace',
             fontSize: '20px',
             letterSpacing: '0.2em',
             textTransform: 'uppercase',
-            color: '#6B7280',
+            color: '#4A5868',
           }}>
             CEITBA · {t('nav.scheduler')}
           </span>
           <h1 style={{
-            fontFamily: '"Fraunces", serif',
+            fontFamily: '"DM Sans", system-ui, sans-serif',
             fontSize: '84px',
             fontWeight: 800,
             lineHeight: 1.05,
             margin: 0,
-            color: '#1A3C6E',
+            color: '#00558A',
             letterSpacing: '-0.02em',
           }}>
             {title ?? t('wallpaper.defaultTitle')}
           </h1>
           {subtitle && (
             <span style={{
-              fontFamily: '"JetBrains Mono", monospace',
+              fontFamily: '"IBM Plex Mono", monospace',
               fontSize: '21px',
               letterSpacing: '0.18em',
               textTransform: 'uppercase',
-              color: '#6B7280',
+              color: '#4A5868',
               marginTop: '6px',
             }}>
               {subtitle}
@@ -140,25 +140,25 @@ const WallpaperLayout = forwardRef<HTMLDivElement, WallpaperLayoutProps>(
                   gap: '28px',
                   alignItems: 'start',
                   paddingTop: `${sectionPadTop}px`,
-                  borderTop: '1px solid #E5E7EB',
+                  borderTop: '1px solid #D3DCE6',
                 }}
               >
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                   <span style={{
-                    fontFamily: '"Fraunces", serif',
+                    fontFamily: '"DM Sans", system-ui, sans-serif',
                     fontSize: `${dayLabelFont}px`,
                     fontWeight: 700,
-                    color: '#1A3C6E',
+                    color: '#00558A',
                     lineHeight: 1.05,
                   }}>
                     {t(`days.${day}`).toUpperCase()}
                   </span>
                   <span style={{
-                    fontFamily: '"JetBrains Mono", monospace',
+                    fontFamily: '"IBM Plex Mono", monospace',
                     fontSize: '14px',
                     letterSpacing: '0.18em',
                     textTransform: 'uppercase',
-                    color: '#6B7280',
+                    color: '#4A5868',
                   }}>
                     {dayBlocks.length === 0
                       ? t('wallpaper.freeDay')
@@ -182,23 +182,23 @@ const WallpaperLayout = forwardRef<HTMLDivElement, WallpaperLayoutProps>(
                       }}
                     >
                       <span style={{
-                        fontFamily: '"JetBrains Mono", monospace',
+                        fontFamily: '"IBM Plex Mono", monospace',
                         fontSize: `${timeFont}px`,
                         fontWeight: 600,
-                        color: '#1A3C6E',
+                        color: '#00558A',
                         whiteSpace: 'nowrap',
                         // Optical alignment: nudge the mono baseline down so
-                        // it sits on the Fraunces cap line rather than above it.
+                        // it sits on the title's cap line rather than above it.
                         paddingTop: '4px',
                       }}>
                         {b.timeFrom}–{b.timeTo}
                       </span>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', minWidth: 0 }}>
                         <span style={{
-                          fontFamily: '"Fraunces", serif',
+                          fontFamily: '"DM Sans", system-ui, sans-serif',
                           fontSize: `${subjectFont}px`,
                           fontWeight: 700,
-                          color: '#1C1C1E',
+                          color: '#14202E',
                           // Generous line-height keeps descenders from being
                           // clipped under html2canvas's font-fallback metrics.
                           // No overflow:hidden — without whiteSpace:nowrap it
@@ -209,11 +209,11 @@ const WallpaperLayout = forwardRef<HTMLDivElement, WallpaperLayoutProps>(
                           {b.subject}
                         </span>
                         <span style={{
-                          fontFamily: '"JetBrains Mono", monospace',
+                          fontFamily: '"IBM Plex Mono", monospace',
                           fontSize: `${metaFont}px`,
                           letterSpacing: '0.12em',
                           textTransform: 'uppercase',
-                          color: '#6B7280',
+                          color: '#4A5868',
                           lineHeight: 1.4,
                         }}>
                           {b.subject_id} · {t('commission.commission')} {b.commission}
@@ -229,14 +229,14 @@ const WallpaperLayout = forwardRef<HTMLDivElement, WallpaperLayoutProps>(
         </div>
 
         <footer style={{
-          fontFamily: '"JetBrains Mono", monospace',
+          fontFamily: '"IBM Plex Mono", monospace',
           fontSize: '13px',
           letterSpacing: '0.18em',
           textTransform: 'uppercase',
-          color: '#9CA3AF',
+          color: '#8C9BAB',
           textAlign: 'center',
           paddingTop: '12px',
-          borderTop: '1px solid #E5E7EB',
+          borderTop: '1px solid #D3DCE6',
           marginTop: 'auto',
         }}>
           ceitba.org.ar · {new Date().toLocaleDateString(i18n.language)}

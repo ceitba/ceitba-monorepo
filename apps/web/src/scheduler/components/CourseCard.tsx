@@ -43,7 +43,7 @@ const CourseCard: React.FC<CourseCardProps> = ({ course, isSelected, onClick }) 
       </span>
 
       {/* State is conveyed by aria-pressed; the verb is for sighted users. */}
-      <span aria-hidden="true" className="shrink-0 ml-2 inline-flex items-center gap-1.5 font-mono text-label uppercase tracking-widest">
+      <span aria-hidden="true" className="shrink-0 ml-2 inline-flex items-center gap-1.5 font-body text-body-sm font-medium">
         {isSelected ? (
           <span className="text-primary dark:text-primary-300 inline-flex items-center gap-1.5">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">

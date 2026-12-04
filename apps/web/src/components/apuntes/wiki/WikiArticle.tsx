@@ -130,7 +130,7 @@ export default function WikiArticle({
 export function PanelSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
-      <h2 className="font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted mb-2 pb-1 border-b border-border dark:border-night-border">
+      <h2 className="font-mono text-label uppercase tracking-widest text-primary dark:text-primary-300 mb-2 pb-1 border-b border-border dark:border-night-border">
         {title}
       </h2>
       {children}

@@ -42,7 +42,7 @@ export default function DigestStatsPanel({ id, refreshKey = 0 }: DigestStatsPane
   return (
     <section className="bg-white dark:bg-night-surface rounded-card border border-border dark:border-night-border shadow-card min-w-0">
       <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-2 border-b border-border dark:border-night-border flex-wrap">
-        <h3 className="font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted">{t('admin.digests.stats.title')}</h3>
+        <h3 className="font-mono text-label uppercase tracking-widest text-primary dark:text-primary-300">{t('admin.digests.stats.title')}</h3>
         <Button
           variant="ghost"
           size="sm"

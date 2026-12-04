@@ -30,10 +30,10 @@ export default function NewsletterPageHeader({
   return (
     <header className="mb-8 lg:mb-12 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
       <div>
-        <p className="font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted">
+        <p className="font-mono text-label uppercase tracking-widest text-primary dark:text-primary-300 mb-1">
           {t('nav.home')}
         </p>
-        <h1 className="font-display text-h2 sm:text-h1 lg:text-display sm:font-extrabold sm:leading-[1.1] lg:leading-[1.05] font-bold text-ink-primary dark:text-night-text wrap-anywhere hyphens-auto leading-tight">
+        <h1 className="mt-2 font-display text-h2 sm:text-h1 lg:text-display sm:font-extrabold sm:leading-[1.1] lg:leading-[1.1] font-bold text-ink-primary dark:text-night-text wrap-anywhere hyphens-auto leading-tight">
           {title}
         </h1>
         {subtitle && (
@@ -44,13 +44,13 @@ export default function NewsletterPageHeader({
             {PAGES.map((p) => (
               <li key={p.id}>
                 {p.id === current ? (
-                  <span aria-current="page" className="inline-flex items-center min-h-[44px] font-mono text-label uppercase tracking-widest font-bold text-ink-primary dark:text-night-text">
+                  <span aria-current="page" className="inline-flex items-center min-h-[44px] font-body text-body-sm font-mediumst font-semibold text-ink-primary dark:text-night-text">
                     {t(`nav.${p.id}`)}
                   </span>
                 ) : (
                   <Link
                     to={newsletterPath(p.to)}
-                    className="inline-flex items-center gap-1 min-h-[44px] font-mono text-label uppercase tracking-widest text-primary dark:text-primary-300 hover:underline underline-offset-4"
+                    className="inline-flex items-center gap-1 min-h-[44px] font-body text-body-sm font-mediumst text-primary dark:text-primary-300 hover:underline underline-offset-4"
                   >
                     {t(`nav.${p.id}`)}
                     <span aria-hidden="true">→</span>

@@ -71,6 +71,7 @@
     "someFailed_other": "No pudimos cargar {{count}} de los horarios."
   },
   "home": {
+    "eyebrow": "Combinador de horarios",
     "title": "Planificá tu horario",
     "subtitle": "Seleccioná tu carrera para comenzar a combinar horarios y encontrar la combinación perfecta.",
     "viewSchedules": "Ver horarios",

@@ -206,7 +206,7 @@ export default function CorrelativasMap({ model }: { model: CorrModel }) {
           <div className={`corr-map flex flex-col gap-6 px-4 pb-5 ${focus || matches ? 'has-focus' : ''}`}>
             {model.electives.map((s) => (
               <section key={s.section || '-'}>
-                <h3 className="font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted mb-2">
+                <h3 className="font-mono text-label uppercase tracking-widest text-primary dark:text-primary-300 mb-2">
                   {s.section || t('apuntes.plan.otherSubjects')}
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -281,7 +281,7 @@ function PhoneList({ model, state, pinnedWiki }: {
     <div className="flex flex-col gap-6">
       {model.columns.map((c) => (
         <section key={c.key}>
-          <h3 className="font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted mb-2">
+          <h3 className="font-mono text-label uppercase tracking-widest text-primary dark:text-primary-300 mb-2">
             {yearLabel(c.year, t)} · {t('apuntes.plan.semester', { semester: c.semester })}
           </h3>
           <ul className="flex flex-col divide-y divide-border dark:divide-night-border rounded-card border border-border dark:border-night-border bg-white dark:bg-night-surface">

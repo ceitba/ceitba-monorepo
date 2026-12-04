@@ -225,7 +225,7 @@ function PollFormModal({ onClose, onSubmit }: PollFormModalProps) {
         </Field>
 
         <fieldset>
-          <legend className="mb-1.5 font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted">{t('engagement.editor.form.options')}</legend>
+          <legend className="mb-1.5 font-mono text-label uppercase tracking-widest text-primary dark:text-primary-300">{t('engagement.editor.form.options')}</legend>
           <div className="flex flex-col gap-2">
             {options.map((o, i) => (
               <div key={i} className="flex gap-2">

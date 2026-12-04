@@ -22,7 +22,7 @@ export default function CategoryBadge({ category, className = '' }: CategoryBadg
   const label = useCategoryLabel()
   const style = CATEGORY_STYLES[category] ?? CATEGORY_STYLES.General
   return (
-    <Badge tone={null} className={`${style} ${className}`}>
+    <Badge tone={null} className={`self-start ${style} ${className}`}>
       {label(category)}
     </Badge>
   )

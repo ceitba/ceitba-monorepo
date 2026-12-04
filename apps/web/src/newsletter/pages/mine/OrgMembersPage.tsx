@@ -229,7 +229,7 @@ export default function OrgMembersPage() {
 
           {data.invites.length > 0 && (
             <section aria-labelledby="org-invites-title" className="flex flex-col gap-3">
-              <h3 id="org-invites-title" className="font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted">
+              <h3 id="org-invites-title" className="font-mono text-label uppercase tracking-widest text-primary dark:text-primary-300">
                 {t('admin.members.pendingTitle', { count: data.invites.length })}
               </h3>
               <p className="font-body text-body-sm text-ink-secondary dark:text-night-muted">{t('admin.members.pendingHint')}</p>

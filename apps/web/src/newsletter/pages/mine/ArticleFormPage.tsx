@@ -657,7 +657,7 @@ export default function ArticleFormPage() {
             <ImageUploader value={form.coverImage} onChange={(v) => set('coverImage', v)} signPath={signPath} />
             {!form.coverImage && (
               <fieldset className="mt-4">
-                <legend className="mb-1.5 font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted">
+                <legend className="mb-1.5 font-mono text-label uppercase tracking-widest text-primary dark:text-primary-300">
                   {t('admin.articleForm.coverColor')}
                 </legend>
                 <div className="grid grid-cols-4 gap-2">

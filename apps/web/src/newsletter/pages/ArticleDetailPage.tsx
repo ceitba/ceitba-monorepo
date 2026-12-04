@@ -16,13 +16,8 @@ import { articleDescription } from '../utils/seo'
 import { useCanonical, useDocumentTitle, useMetaDescription, useNoIndex } from '@/hooks/useDocumentTitle'
 import { articlePath, newsletterPath } from '@/newsletter/paths'
 import type { Article } from '../types'
+import { categoryColor } from '../utils/categoryColor'
 
-const GEO_BG: Record<string, string> = {
-  blue:   'bg-primary-500',
-  amber:  'bg-accent-400',
-  green:  'bg-emerald-600',
-  violet: 'bg-violet-600',
-}
 
 function formatDate(iso: string | null | undefined, lang: string) {
   return formatLocalDate(iso, lang, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
@@ -88,14 +83,12 @@ export default function ArticleDetailPage() {
     )
   }
 
-  const heroBg = GEO_BG[article.colorScheme ?? ''] ?? GEO_BG.blue
-
   return (
     <article className="py-section-mobile lg:py-section">
       <div className="container-content">
         <Link
           to={newsletterPath('/')}
-          className="inline-flex items-center min-h-[44px] font-mono text-label text-ink-secondary hover:text-primary transition-colors duration-150 mb-6 focus-visible:rounded-sm"
+          className="inline-flex items-center min-h-[44px] font-body text-body-sm font-medium text-ink-secondary hover:text-primary transition-colors duration-150 mb-6 focus-visible:rounded-sm"
         >
           {t('articles.backToArticles')}
         </Link>
@@ -111,7 +104,7 @@ export default function ArticleDetailPage() {
             />
           </div>
         ) : (
-          <div className={['relative rounded-card overflow-hidden h-48 lg:h-64 mb-10', heroBg].join(' ')}>
+          <div className="relative rounded-card overflow-hidden h-48 lg:h-64 mb-10" style={{ backgroundColor: categoryColor(article.category) }}>
             <div className="absolute inset-0 opacity-20">
               <div className="absolute top-[-20%] right-[-5%] w-1/2 h-full rounded-full bg-white/30" />
               <div className="absolute bottom-[-30%] left-[-5%] w-2/3 h-2/3 rotate-12 bg-white/20" />
@@ -131,7 +124,7 @@ export default function ArticleDetailPage() {
             </div>
           )}
 
-          <h1 className="font-display text-h2 lg:text-display lg:font-extrabold lg:leading-[1.05] font-bold text-ink-primary leading-tight">
+          <h1 className="font-display text-h2 lg:text-display lg:font-extrabold lg:leading-[1.1] font-bold text-ink-primary leading-tight">
             {article.title}
           </h1>
 

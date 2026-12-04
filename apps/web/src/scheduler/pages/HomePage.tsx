@@ -74,7 +74,10 @@ export default function HomePage() {
             </Alert>
           )}
           <div className="mb-10">
-            <h1 className="font-display text-h2 sm:text-h1 lg:text-display sm:font-extrabold sm:leading-[1.1] lg:leading-[1.05] font-bold text-ink-primary dark:text-night-text wrap-anywhere hyphens-auto leading-tight mb-3">
+            <p className="font-mono text-label uppercase tracking-widest text-primary dark:text-primary-300 mb-3">
+              {t('home.eyebrow')}
+            </p>
+            <h1 className="font-display text-h2 sm:text-h1 lg:text-display sm:font-extrabold sm:leading-[1.1] lg:leading-[1.1] font-bold text-ink-primary dark:text-night-text wrap-anywhere hyphens-auto leading-tight mb-3">
               {t('home.title')}
             </h1>
             <p className="font-body text-body-lg text-ink-secondary dark:text-night-muted max-w-xl">

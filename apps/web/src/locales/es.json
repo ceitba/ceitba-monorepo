@@ -587,6 +587,12 @@
     "eyebrow": "Centro de Estudiantes",
     "title": "CEITBA",
     "subtitle": "La voz y el brazo ejecutor de los estudiantes del Instituto Tecnológico de Buenos Aires.",
+    "tagline": "Tu paso por el ITBA, más fácil.",
+    "taglineStart": "Tu paso por el",
+    "taglineBrand": "ITBA",
+    "taglineMid": ", más",
+    "taglineWords": "fácil|organizado|acompañado|simple",
+    "lede": "Representamos a los estudiantes, organizamos actividades y hacemos las herramientas que usás todos los días.",
     "description": "Trabajamos para mejorar la experiencia universitaria de cada estudiante ITBA, representando sus intereses, organizando actividades y gestionando herramientas que hacen la vida académica más fácil.",
     "ctaScheduler": "Armar mi horario",
     "ctaJoin": "Sumate"
@@ -596,6 +602,30 @@
       "eyebrow": "Lo que ofrecemos a los socios",
       "title": "Beneficios pensados para tu paso por el ITBA",
       "seeAll": "Ver todos los beneficios"
+    },
+    "agenda": {
+      "title": "Agenda",
+      "seeAll": "Ver todo",
+      "empty": "No hay eventos en las próximas semanas."
+    },
+    "latest": {
+      "eyebrow": "Newsletter",
+      "empty": "Todavía no hay notas publicadas.",
+      "seeAll": "Ir al newsletter",
+      "pause": "Pausar las notas",
+      "play": "Reanudar las notas",
+      "goTo": "Ver nota {{n}} de {{total}}",
+      "carousel": "Últimas notas del newsletter",
+      "prev": "Nota anterior",
+      "next": "Nota siguiente",
+      "upNext": "A continuación",
+      "read": "Leer nota"
+    },
+    "ai": {
+      "prompts": "¿Qué aulas están libres a las 14?|Armame el horario de segundo año|¿Qué eventos hay esta semana?|Pasame apuntes de Física I",
+      "answers": "Encontré 6 aulas libres de 14 a 16 h.|Listo: armé 3 opciones sin superposiciones.|Hay 4 eventos esta semana, el primero el jueves.|Hay 12 archivos de Física I, parciales incluidos.",
+      "typing": "Escribiendo…",
+      "works": "Funciona con Claude y ChatGPT"
     },
     "cta": {
       "eyebrow": "Sumate al CEITBA",
@@ -632,27 +662,33 @@
     "sectionSubtitle": "Los equipos que hacen funcionar al CEITBA.",
     "it": {
       "name": "IT",
-      "description": "Desarrolla y mantiene las plataformas digitales de CEITBA: combinador de horarios, newsletter, sitio institucional y más."
+      "description": "Desarrolla y mantiene las plataformas digitales de CEITBA: combinador de horarios, newsletter, sitio institucional y más.",
+      "short": "Combinador, newsletter y el sitio"
     },
     "media": {
       "name": "Media",
-      "description": "Gestiona la comunicación institucional, las redes sociales y la producción de contenido audiovisual del CEITBA."
+      "description": "Gestiona la comunicación institucional, las redes sociales y la producción de contenido audiovisual del CEITBA.",
+      "short": "Redes, comunicación y audiovisual"
     },
     "infraestructura": {
       "name": "Infraestructura y Proyectos",
-      "description": "Administra y mejora los espacios físicos, equipamientos e iniciativas de infraestructura del centro de estudiantes."
+      "description": "Administra y mejora los espacios físicos, equipamientos e iniciativas de infraestructura del centro de estudiantes.",
+      "short": "Espacios y equipamiento"
     },
     "nautica": {
       "name": "Náutica",
-      "description": "Organiza actividades náuticas, regatas y programas relacionados con los deportes acuáticos para la comunidad ITBA."
+      "description": "Organiza actividades náuticas, regatas y programas relacionados con los deportes acuáticos para la comunidad ITBA.",
+      "short": "Regatas y deportes acuáticos"
     },
     "deportes": {
       "name": "Deportes",
-      "description": "Coordina ligas intercarreras, torneos, actividades deportivas y el acceso a instalaciones para todos los estudiantes."
+      "description": "Coordina ligas intercarreras, torneos, actividades deportivas y el acceso a instalaciones para todos los estudiantes.",
+      "short": "Ligas intercarreras y torneos"
     },
     "directivos": {
       "name": "Directivos",
-      "description": "Conducción del CEITBA, representación estudiantil ante las autoridades de la universidad y gestión estratégica."
+      "description": "Conducción del CEITBA, representación estudiantil ante las autoridades de la universidad y gestión estratégica.",
+      "short": "Conducción y representación"
     }
   },
   "benefits": {

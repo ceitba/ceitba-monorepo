@@ -587,6 +587,12 @@
     "eyebrow": "Student Center",
     "title": "CEITBA",
     "subtitle": "The voice and executive arm of students at the Instituto Tecnológico de Buenos Aires.",
+    "tagline": "Your time at ITBA, made easier.",
+    "taglineStart": "Your time at",
+    "taglineBrand": "ITBA",
+    "taglineMid": ", made",
+    "taglineWords": "easier|organized|connected|simpler",
+    "lede": "We represent students, organize activities and build the tools you use every day.",
     "description": "We work to improve the university experience for every ITBA student, representing their interests, organizing activities, and building tools that make academic life easier.",
     "ctaScheduler": "Build my schedule",
     "ctaJoin": "Get involved"
@@ -596,6 +602,30 @@
       "eyebrow": "What we offer members",
       "title": "Benefits designed for your time at ITBA",
       "seeAll": "See every benefit"
+    },
+    "agenda": {
+      "title": "Upcoming",
+      "seeAll": "See all",
+      "empty": "No events in the coming weeks."
+    },
+    "latest": {
+      "eyebrow": "Newsletter",
+      "empty": "No articles published yet.",
+      "seeAll": "Go to the newsletter",
+      "pause": "Pause the articles",
+      "play": "Resume the articles",
+      "goTo": "Show article {{n}} of {{total}}",
+      "carousel": "Latest newsletter articles",
+      "prev": "Previous article",
+      "next": "Next article",
+      "upNext": "Up next",
+      "read": "Read article"
+    },
+    "ai": {
+      "prompts": "Which classrooms are free at 2pm?|Build my second-year schedule|What events are on this week?|Find me Physics I notes",
+      "answers": "I found 6 free classrooms from 2 to 4pm.|Done: 3 options with no overlaps.|There are 4 events this week, the first on Thursday.|There are 12 Physics I files, past exams included.",
+      "typing": "Typing…",
+      "works": "Works with Claude and ChatGPT"
     },
     "cta": {
       "eyebrow": "Get involved with CEITBA",
@@ -632,27 +662,33 @@
     "sectionSubtitle": "The teams that keep CEITBA running.",
     "it": {
       "name": "IT",
-      "description": "Develops and maintains CEITBA's digital platforms: schedule builder, newsletter, institutional website, and more."
+      "description": "Develops and maintains CEITBA's digital platforms: schedule builder, newsletter, institutional website, and more.",
+      "short": "Scheduler, newsletter and the site"
     },
     "media": {
       "name": "Media",
-      "description": "Manages institutional communication, social media, and audiovisual content production for CEITBA."
+      "description": "Manages institutional communication, social media, and audiovisual content production for CEITBA.",
+      "short": "Social media, comms and video"
     },
     "infraestructura": {
       "name": "Infrastructure & Projects",
-      "description": "Manages and improves physical spaces, equipment, and infrastructure initiatives of the student center."
+      "description": "Manages and improves physical spaces, equipment, and infrastructure initiatives of the student center.",
+      "short": "Spaces and equipment"
     },
     "nautica": {
       "name": "Nautics",
-      "description": "Organizes nautical activities, regattas, and water sports programs for the ITBA community."
+      "description": "Organizes nautical activities, regattas, and water sports programs for the ITBA community.",
+      "short": "Regattas and water sports"
     },
     "deportes": {
       "name": "Sports",
-      "description": "Coordinates inter-major leagues, tournaments, sports activities, and access to facilities for all students."
+      "description": "Coordinates inter-major leagues, tournaments, sports activities, and access to facilities for all students.",
+      "short": "Leagues and tournaments"
     },
     "directivos": {
       "name": "Board",
-      "description": "CEITBA leadership, student representation before university authorities, and strategic management."
+      "description": "CEITBA leadership, student representation before university authorities, and strategic management.",
+      "short": "Leadership and representation"
     }
   },
   "benefits": {

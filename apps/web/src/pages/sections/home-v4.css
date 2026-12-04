@@ -1,0 +1,669 @@
+/* The bento look (docs/EDITORIAL_UI_SYSTEM.md §4 "Home bento grid", §6):
+   the home tiles, plus the navbar and footer of every page. Scoped to
+   .home-v4 with its own --hv-* variables (a dark set under html.dark).
+   Fonts load once, in index.html. */
+
+@layer components {
+
+.home-v4 {
+  /* Corner radius of buttons, pills and chips (tiles keep 24px). */
+  --hv-r: 8px;
+  --hv-bg: #F3F5F8;
+  --hv-surface: #FFFFFF;
+  --hv-ink: #14202E;
+  --hv-muted: #4A5868;
+  --hv-accent: #00558A;
+  --hv-accent-ink: #FFFFFF;
+  --hv-soft: #D6E6F2;
+  --hv-soft-ink: #0E2A44;
+  --hv-dark: #0E2A44;
+  --hv-dark-line: #24405C;
+  --hv-line: #C8D3DF;
+  --hv-chip: #EAF0F6;
+  --hv-solid: #00558A;
+  --hv-solid-ink: #FFFFFF;
+  --hv-badge-bg: #FFFFFF;
+  --hv-badge-ink: #00558A;
+  --hv-eyebrow: #00558A;
+  --hv-focus: #00558A;
+
+  font-family: 'DM Sans', system-ui, sans-serif;
+  color: var(--hv-ink);
+  background: var(--hv-bg);
+}
+
+html.dark .home-v4 {
+  --hv-bg: #0A1522;
+  --hv-surface: #12202F;
+  --hv-ink: #E8EEF5;
+  --hv-muted: #9DAEC0;
+  --hv-accent: #0B5F98;
+  --hv-soft: #183450;
+  --hv-soft-ink: #E8EEF5;
+  --hv-dark: #0E2A44;
+  --hv-dark-line: #24405C;
+  --hv-line: #24364A;
+  --hv-chip: #1A2B3D;
+  --hv-solid: #0B5F98;
+  --hv-solid-ink: #FFFFFF;
+  --hv-badge-bg: #12202F;
+  --hv-badge-ink: #7DB8E3;
+  --hv-eyebrow: #7DB8E3;
+  --hv-focus: #7DB8E3;
+}
+
+.home-v4 .hv-wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 24px 24px 72px;
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-auto-rows: minmax(200px, auto);
+  gap: 16px;
+}
+@media (min-width: 640px) { .home-v4 .hv-wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .home-v4 .hv-wrap { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* Tiles */
+.home-v4 .hv-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 26px;
+  border-radius: 24px;
+  background: var(--hv-surface);
+  color: var(--hv-ink);
+  overflow: hidden;
+}
+.home-v4 .hv-tile--accent { background: var(--hv-accent); color: var(--hv-accent-ink); }
+.home-v4 .hv-tile--soft { background: var(--hv-soft); color: var(--hv-soft-ink); }
+.home-v4 .hv-tile--dark { background: var(--hv-dark); color: #FFFFFF; }
+.home-v4 .hv-tile:not(.hv-tile--accent):not(.hv-tile--soft):not(.hv-tile--dark) {
+  box-shadow: 0 0 0 1px rgba(14, 42, 68, .06), 0 1px 2px rgba(14, 42, 68, .05);
+}
+html.dark .home-v4 .hv-tile:not(.hv-tile--accent):not(.hv-tile--soft):not(.hv-tile--dark) {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .05);
+}
+.home-v4 a.hv-tile { transition: transform .18s ease, box-shadow .18s ease; }
+.home-v4 a.hv-tile:hover { transform: translateY(-3px); box-shadow: 0 12px 28px -12px rgba(14, 42, 68, .35); }
+.home-v4 a.hv-tile .hv-badge { transition: transform .18s ease; }
+.home-v4 a.hv-tile:hover .hv-badge { transform: translate(2px, -2px); }
+@media (prefers-reduced-motion: reduce) {
+  .home-v4 a.hv-tile,
+  .home-v4 a.hv-tile .hv-badge { transition: none; }
+  .home-v4 a.hv-tile:hover,
+  .home-v4 a.hv-tile:hover .hv-badge { transform: none; }
+}
+.home-v4 a:focus-visible,
+.home-v4 button:focus-visible { outline: 2px solid var(--hv-focus); outline-offset: 3px; }
+
+/* Type */
+.home-v4 .hv-eyebrow {
+  margin: 0;
+  font: 500 12px/1.4 'IBM Plex Mono', ui-monospace, monospace;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--hv-eyebrow);
+}
+.home-v4 .hv-tile--accent .hv-eyebrow,
+.home-v4 .hv-tile--soft .hv-eyebrow,
+.home-v4 .hv-tile--dark .hv-eyebrow { color: inherit; }
+.home-v4 .hv-tile--dark .hv-eyebrow { color: #7DB8E3; }
+.home-v4 .hv-h1 {
+  margin: 0;
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  line-height: .98;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+}
+.home-v4 .hv-h2 { margin: 0; font-size: 24px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; }
+.home-v4 .hv-h2--lg { font-size: clamp(1.5rem, 2.6vw, 1.875rem); letter-spacing: -0.03em; }
+.home-v4 .hv-text { margin: 0; font-size: 15px; line-height: 1.55; color: var(--hv-muted); }
+.home-v4 .hv-text--lg { font-size: 18px; max-width: 480px; }
+.home-v4 .hv-tile--accent .hv-text,
+.home-v4 .hv-tile--dark .hv-text { color: rgba(255, 255, 255, .82); }
+.home-v4 .hv-tile--soft .hv-text { color: inherit; opacity: .8; }
+
+/* Buttons */
+.home-v4 .hv-btn {
+  height: 48px;
+  padding: 0 22px;
+  border-radius: var(--hv-r);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 15px;
+  border: 1px solid transparent;
+  transition: opacity .15s ease;
+}
+.home-v4 .hv-btn:hover { opacity: .88; }
+.home-v4 .hv-btn--solid { background: var(--hv-solid); color: var(--hv-solid-ink); }
+.home-v4 .hv-btn--outline { border-color: var(--hv-line); color: inherit; }
+.home-v4 .hv-btn--white { background: #FFFFFF; color: #0E2A44; }
+.home-v4 .hv-btn--ghost-white { border-color: rgba(255, 255, 255, .45); color: #FFFFFF; }
+
+/* Bits */
+.home-v4 .hv-badge {
+  width: 40px; height: 40px; flex-shrink: 0;
+  border-radius: var(--hv-r);
+  display: flex; align-items: center; justify-content: center;
+  background: var(--hv-badge-bg); color: var(--hv-badge-ink);
+}
+.home-v4 .hv-chip {
+  padding: 6px 12px;
+  border-radius: calc(var(--hv-r) - 2px);
+  background: var(--hv-chip);
+  font-size: 14px;
+  font-weight: 500;
+}
+.home-v4 .hv-row {
+  display: flex; align-items: center; gap: 12px;
+  min-height: 44px;
+  border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+  font-weight: 500;
+}
+.home-v4 .hv-row:hover { text-decoration: underline; text-underline-offset: 3px; }
+.home-v4 .hv-link {
+  font-size: 14px; font-weight: 700;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.home-v4 .hv-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Navbar (every page): a full-width bar; the current section is underlined. */
+.home-v4.hv-nav {
+  position: sticky; top: 0; z-index: 40;
+  background: var(--hv-surface);
+  border-bottom: 1px solid var(--hv-line);
+}
+/* The bar is ITBA night blue in both themes. */
+.home-v4.hv-nav,
+html.dark .home-v4.hv-nav {
+  --hv-surface: #0E2A44;
+  --hv-ink: #FFFFFF;
+  --hv-muted: #B4C6D8;
+  --hv-line: #24405C;
+  --hv-chip: rgba(255, 255, 255, .1);
+  --hv-eyebrow: #7DB8E3;
+  --hv-solid: #00558A;
+  --hv-focus: #7DB8E3;
+  border-bottom-color: transparent;
+}
+.home-v4 .hv-nav__bar {
+  max-width: 1240px; margin: 0 auto;
+  padding: 0 24px;
+  min-height: 64px;
+  display: flex; align-items: stretch; column-gap: 32px;
+}
+.home-v4 .hv-nav__brand {
+  display: inline-flex; align-items: center;
+  font-family: 'Archivo Black', 'DM Sans', system-ui, sans-serif;
+  font-size: 22px; font-weight: 400; letter-spacing: -0.01em;
+  color: var(--hv-ink);
+}
+.home-v4 .hv-nav__brand span {
+  margin-left: 2px; padding: 1px 6px 2px;
+  border-radius: 2px;
+  background: #00558A; color: #FFFFFF; /* ITBA blue tag, in both themes */
+}
+.home-v4 .hv-nav__pills {
+  order: 3; flex: 1 0 100%;
+  margin: 0 -24px; padding: 0 24px;
+  display: flex; gap: 24px;
+  overflow-x: auto; scrollbar-width: none;
+  border-top: 1px solid var(--hv-line);
+}
+.home-v4 .hv-nav__pills::-webkit-scrollbar { display: none; }
+/* Wide screens: the links sit in the sticky bar. Narrower: in their own
+   row under it (.hv-nav--sub), which isn't sticky. */
+.home-v4 .hv-nav__pills--wide { display: none; }
+.home-v4.hv-nav--sub { position: static; z-index: auto; }
+.home-v4.hv-nav--sub .hv-nav__pills { max-width: 1240px; margin: 0 auto; }
+@media (min-width: 900px) {
+  .home-v4 .hv-nav__pills--wide { display: flex; order: 0; flex: 0 1 auto; min-width: 0; margin: 0; padding: 0; border-top: 0; gap: 28px; }
+  .home-v4.hv-nav--sub { display: none; }
+}
+.home-v4 .hv-nav__pill {
+  flex-shrink: 0;
+  min-height: 48px;
+  display: inline-flex; align-items: center;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  font-size: 15px; font-weight: 500;
+  color: var(--hv-muted);
+  transition: color .15s ease, border-color .15s ease;
+}
+@media (min-width: 900px) { .home-v4 .hv-nav__pill { min-height: 64px; } }
+.home-v4 .hv-nav__pill:hover { color: var(--hv-ink); }
+.home-v4 .hv-nav__pill.active { color: var(--hv-ink); font-weight: 700; border-bottom-color: var(--hv-eyebrow); }
+.home-v4 .hv-nav__actions {
+  margin-left: auto; min-height: 64px;
+  display: flex; align-items: center; gap: 8px;
+}
+.home-v4 .hv-nav__lang {
+  min-width: 44px; min-height: 44px;
+  font: 500 13px 'IBM Plex Mono', ui-monospace, monospace;
+  letter-spacing: .06em;
+  color: var(--hv-muted);
+  border-radius: var(--hv-r);
+}
+.home-v4 .hv-nav__lang:hover { color: var(--hv-ink); }
+.home-v4 .hv-nav__icon {
+  width: 44px; height: 44px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: var(--hv-r);
+  background: var(--hv-chip);
+  color: var(--hv-ink);
+}
+.home-v4 .hv-btn.hv-nav__signin { height: 44px; padding: 0 20px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18); }
+/* Wide enough for the longest label ("Iniciar sesión"), so switching the
+   language doesn't shove the language and theme buttons sideways. */
+@media (min-width: 521px) { .home-v4 .hv-btn.hv-nav__signin { min-width: 156px; justify-content: center; } }
+/* Phones: logo and actions on one row (the section links scroll below). */
+@media (max-width: 520px) {
+  .home-v4 .hv-nav__bar { padding: 0 16px; column-gap: 12px; }
+  .home-v4.hv-nav--sub .hv-nav__pills { padding: 0 16px; gap: 20px; }
+  .home-v4 .hv-nav__brand { font-size: 19px; white-space: nowrap; }
+  .home-v4 .hv-nav__actions { gap: 4px; }
+  .home-v4 .hv-nav__lang { min-width: 36px; }
+  .home-v4 .hv-nav__icon { width: 40px; height: 40px; }
+  .home-v4 .hv-btn.hv-nav__signin { height: 40px; padding: 0 14px; font-size: 14px; white-space: nowrap; }
+}
+
+/* Hero: a soft ITBA-blue glow top right. */
+.home-v4 .hv-hero { position: relative; isolation: isolate; }
+.home-v4 .hv-hero::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(circle at 92% 8%, color-mix(in srgb, #00558A 22%, transparent), transparent 45%),
+    radial-gradient(circle at 70% 40%, color-mix(in srgb, #7DB8E3 14%, transparent), transparent 40%);
+}
+html.dark .home-v4 .hv-hero::before {
+  background:
+    radial-gradient(circle at 92% 8%, rgba(0, 85, 138, .55), transparent 48%),
+    radial-gradient(circle at 70% 40%, rgba(125, 184, 227, .1), transparent 40%);
+}
+.home-v4 .hv-hero__title { font-size: clamp(2.75rem, 5.6vw, 4.75rem); line-height: 1.08; }
+.home-v4 .hv-hero__brand {
+  display: inline-block;
+  padding: 0 .12em .02em;
+  margin-right: .02em;
+  border-radius: 2px;
+  background: #00558A; color: #FFFFFF;
+}
+.home-v4 .hv-hero__word-slot { display: block; padding-bottom: .08em; }
+.home-v4 .hv-hero__word {
+  display: inline-block;
+  color: var(--hv-eyebrow);
+  text-transform: uppercase;
+  /* Caps run wider: a touch smaller so ACOMPAÑADO fits the tile. */
+  font-size: .88em; letter-spacing: -0.03em;
+  animation: hv-word-in .45s cubic-bezier(.2, .8, .2, 1);
+}
+@keyframes hv-word-in {
+  from { opacity: 0; transform: translateY(.35em); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .home-v4 .hv-hero__word { animation: none; } }
+.home-v4 .hv-hero__eyebrow { position: relative; display: inline-flex; align-items: center; gap: 8px; }
+.home-v4 .hv-hero__dot { width: 8px; height: 8px; border-radius: 2px; background: var(--hv-eyebrow); }
+
+/* Scheduler week */
+.home-v4 .hv-week {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: auto repeat(4, 16px);
+  gap: 5px;
+}
+.home-v4 .hv-week__day {
+  grid-row: 1;
+  text-align: center;
+  font: 500 11px 'IBM Plex Mono', ui-monospace, monospace;
+  text-transform: uppercase;
+  opacity: .75;
+}
+.home-v4 .hv-week__block { border-radius: 5px; }
+.home-v4 .hv-week__block--1 { background: rgba(255, 255, 255, .22); }
+.home-v4 .hv-week__block--2 { background: rgba(255, 255, 255, .5); }
+.home-v4 .hv-week__block--3 { background: rgba(255, 255, 255, .92); }
+
+/* Icon squares */
+.home-v4 .hv-icon {
+  width: 44px; height: 44px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: var(--hv-r);
+  background: var(--hv-chip);
+  color: var(--hv-eyebrow);
+}
+.home-v4 .hv-icon--sm { width: 32px; height: 32px; }
+.home-v4 .hv-tile--soft .hv-icon { background: rgba(255, 255, 255, .65); color: #00558A; }
+html.dark .home-v4 .hv-tile--soft .hv-icon { background: rgba(255, 255, 255, .08); color: #7DB8E3; }
+
+/* Benefit rows */
+.home-v4 .hv-row--benefit { gap: 12px; padding: 8px 0; }
+.home-v4 .hv-row--benefit:hover { text-decoration: none; }
+.home-v4 .hv-row--benefit:hover .hv-row__chev { transform: translateX(2px); opacity: 1; }
+.home-v4 .hv-row__sub {
+  display: block; margin-top: 2px;
+  font-size: 13px; font-weight: 400; opacity: .75;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.home-v4 .hv-row__chev { font-size: 22px; line-height: 1; opacity: .45; transition: transform .15s ease, opacity .15s ease; }
+
+/* Agenda events */
+.home-v4 .hv-event {
+  display: flex; align-items: center; gap: 14px;
+  padding: 10px;
+  border-radius: calc(var(--hv-r) + 2px);
+  background: rgba(255, 255, 255, .06);
+  transition: background-color .15s ease;
+}
+.home-v4 .hv-event:hover { background: rgba(255, 255, 255, .12); }
+.home-v4 .hv-event__date {
+  width: 48px; height: 52px; flex-shrink: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border-radius: var(--hv-r);
+  background: rgba(255, 255, 255, .1);
+}
+.home-v4 .hv-event__date--today { background: #FFFFFF; color: #0E2A44; }
+.home-v4 .hv-event__day { font-size: 20px; font-weight: 700; line-height: 1; }
+.home-v4 .hv-event__month {
+  margin-top: 3px;
+  font: 500 11px 'IBM Plex Mono', ui-monospace, monospace;
+  text-transform: uppercase; opacity: .8;
+}
+.home-v4 .hv-event__meta {
+  display: block; margin-top: 2px;
+  font-size: 13px; color: rgba(255, 255, 255, .7);
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.home-v4 .hv-link--soft { color: #BFE0F7; }
+html.dark .home-v4 .hv-link--soft { color: #7DB8E3; }
+
+/* Department chips */
+.home-v4 .hv-chip { display: inline-flex; align-items: center; gap: 7px; }
+.home-v4 .hv-chip__dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+
+/* Join */
+/* Buttons sit right under the copy (mid-tile); the bottom stays for the big
+   translucent CEITBA mark. */
+.home-v4 .hv-join { position: relative; justify-content: flex-start; gap: 22px; }
+.home-v4 .hv-join__mark {
+  position: absolute; right: -12px; bottom: -28px;
+  font-family: 'Archivo Black', 'DM Sans', system-ui, sans-serif;
+  font-size: 128px; line-height: 1;
+  color: #FFFFFF; opacity: .06;
+  pointer-events: none; user-select: none;
+}
+
+/* Background patterns. Each tile draws its pattern in ::before, behind its
+   content (isolation keeps z-index -1 inside the tile) and faded toward one
+   corner with a mask so text stays on a clean background. */
+.home-v4 .hv-tile { position: relative; isolation: isolate; }
+.home-v4 .hv-tile[class*="hv-bg--"]::before {
+  content: '';
+  position: absolute; inset: 0; z-index: -1;
+  pointer-events: none;
+  --hv-ink-line: color-mix(in srgb, var(--hv-eyebrow) 16%, transparent);
+}
+/* Scheduler: diagonal hatching and a light glow, top right. */
+.home-v4 .hv-bg--hatch::before {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(255, 255, 255, .22), transparent 55%),
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, .09) 0 1px, transparent 1px 12px);
+  -webkit-mask-image: linear-gradient(to left, #000 10%, transparent 75%);
+  mask-image: linear-gradient(to left, #000 10%, transparent 75%);
+}
+/* Benefits: dot grid, top right. */
+.home-v4 .hv-bg--dots::before {
+  background-image: radial-gradient(color-mix(in srgb, #00558A 30%, transparent) 1.2px, transparent 1.6px);
+  background-size: 14px 14px;
+  -webkit-mask-image: radial-gradient(circle at 100% 0%, #000 0%, transparent 60%);
+  mask-image: radial-gradient(circle at 100% 0%, #000 0%, transparent 60%);
+}
+html.dark .home-v4 .hv-bg--dots::before {
+  background-image: radial-gradient(rgba(125, 184, 227, .35) 1.2px, transparent 1.6px);
+}
+/* Agenda: a calendar grid under an ITBA-blue glow. */
+.home-v4 .hv-bg--calendar::before {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(0, 85, 138, .75), transparent 60%),
+    linear-gradient(rgba(255, 255, 255, .05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .05) 1px, transparent 1px);
+  background-size: auto, 44px 44px, 44px 44px;
+}
+/* Departments: overlapping circles, one per team. */
+.home-v4 .hv-bg--circles::before {
+  background:
+    radial-gradient(circle at 88% 18%, transparent 46px, var(--hv-ink-line) 46px 47px, transparent 48px),
+    radial-gradient(circle at 74% 30%, transparent 34px, var(--hv-ink-line) 34px 35px, transparent 36px),
+    radial-gradient(circle at 94% 42%, transparent 26px, var(--hv-ink-line) 26px 27px, transparent 28px),
+    radial-gradient(circle at 80% 8%, transparent 18px, var(--hv-ink-line) 18px 19px, transparent 20px);
+}
+/* Join: a glow behind the wordmark. */
+.home-v4 .hv-bg--glow::before {
+  background:
+    radial-gradient(circle at 100% 100%, rgba(0, 85, 138, .8), transparent 55%),
+    radial-gradient(circle at 0% 0%, rgba(125, 184, 227, .12), transparent 45%);
+}
+
+/* Apuntes: rows of subject chips sliding slowly in alternate directions. The
+   marquee takes every pixel the title leaves, so the tile has no empty band. */
+.home-v4 .hv-apuntes { justify-content: flex-start; }
+.home-v4 .hv-marquee {
+  flex: 1; min-height: 168px;
+  margin: -4px -26px 0;
+  display: flex; flex-direction: column; justify-content: space-evenly; gap: 14px;
+  overflow: hidden;
+  opacity: .6;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  transition: opacity .2s ease;
+}
+.home-v4 a.hv-apuntes:hover .hv-marquee { opacity: .85; }
+.home-v4 .hv-marquee__row {
+  display: flex; width: max-content;
+  animation: hv-marquee 300s linear infinite;
+}
+.home-v4 .hv-marquee__row--1 { animation-direction: reverse; animation-duration: 360s; margin-left: -60px; }
+.home-v4 .hv-marquee__row--2 { animation-duration: 330s; margin-left: -120px; }
+.home-v4 .hv-marquee__row--3 { animation-direction: reverse; animation-duration: 390s; margin-left: -30px; }
+.home-v4 .hv-marquee__track { display: flex; gap: 18px; padding-right: 18px; }
+.home-v4 a.hv-apuntes:hover .hv-marquee__row { animation-play-state: paused; }
+@keyframes hv-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .home-v4 .hv-marquee__row { animation: none; } }
+.home-v4 .hv-subject {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 10px 16px;
+  border-radius: var(--hv-r);
+  background: var(--hv-chip);
+  font-size: 16px; font-weight: 500; white-space: nowrap;
+  color: var(--hv-ink);
+}
+.home-v4 .hv-subject__code {
+  font: 500 13px 'IBM Plex Mono', ui-monospace, monospace;
+  color: var(--hv-eyebrow);
+}
+.home-v4 .hv-marquee__row--1 .hv-subject,
+.home-v4 .hv-marquee__row--3 .hv-subject { background: transparent; box-shadow: inset 0 0 0 1px var(--hv-line); }
+.home-v4 .hv-marquee__row--0 .hv-subject:nth-child(4n+2),
+.home-v4 .hv-marquee__row--2 .hv-subject:nth-child(5n+4) { background: #00558A; color: #FFFFFF; }
+.home-v4 .hv-marquee__row--0 .hv-subject:nth-child(4n+2) .hv-subject__code,
+.home-v4 .hv-marquee__row--2 .hv-subject:nth-child(5n+4) .hv-subject__code { color: #BFE0F7; }
+
+/* Latest note carousel: the current article on the left, "A continuación"
+   (the next ones) on the right, a progress line along the top edge. */
+.home-v4 .hv-tile.hv-note { padding: 0; gap: 0; justify-content: flex-start; }
+.home-v4 .hv-note__progress {
+  position: absolute; top: 0; left: 0; height: 3px; z-index: 1;
+  background: var(--hv-cat, var(--hv-eyebrow));
+  animation: hv-progress 6s linear forwards;
+}
+@keyframes hv-progress { from { width: 0; } to { width: 100%; } }
+.home-v4 .hv-note__body { flex: 1; display: flex; min-height: 100%; }
+.home-v4 .hv-note__main {
+  flex: 1; min-width: 0;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 20px;
+  padding: 28px;
+}
+.home-v4 .hv-note__slide { display: flex; flex-direction: column; gap: 12px; }
+.home-v4 .hv-note__title {
+  font-size: clamp(1.5rem, 2.4vw, 1.875rem); line-height: 1.12;
+  font-weight: 700; letter-spacing: -0.03em;
+}
+.home-v4 .hv-note__slide:hover .hv-note__title { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.home-v4 .hv-note__read { color: var(--hv-eyebrow); margin-top: 2px; }
+.home-v4 .hv-tagline {
+  padding: 3px 8px;
+  border-radius: 2px;
+  background: var(--hv-cat, #00558A); color: #FFFFFF;
+  transition: background-color .3s ease;
+  font: 500 11px 'IBM Plex Mono', ui-monospace, monospace;
+  letter-spacing: .06em; text-transform: uppercase;
+}
+.home-v4 .hv-meta {
+  font: 500 12px 'IBM Plex Mono', ui-monospace, monospace;
+  color: var(--hv-muted);
+}
+.home-v4 .hv-note__controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.home-v4 .hv-note__count {
+  font: 500 13px 'IBM Plex Mono', ui-monospace, monospace;
+  color: var(--hv-muted);
+}
+.home-v4 .hv-note__count strong { color: var(--hv-ink); font-weight: 500; }
+.home-v4 .hv-ctl {
+  width: 36px; height: 36px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: var(--hv-r);
+  background: var(--hv-chip); color: var(--hv-ink);
+  transition: background-color .15s ease, color .15s ease;
+}
+.home-v4 .hv-ctl:hover { background: #00558A; color: #FFFFFF; }
+.home-v4 .hv-note__next { display: none; }
+@media (min-width: 640px) {
+  .home-v4 .hv-note__next {
+    width: 38%; flex-shrink: 0;
+    display: flex; flex-direction: column; gap: 10px;
+    padding: 28px 24px;
+    border-left: 1px solid var(--hv-line);
+    background: color-mix(in srgb, var(--hv-chip) 45%, transparent);
+  }
+}
+.home-v4 .hv-next {
+  width: 100%; text-align: left;
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 12px 0;
+  border-top: 1px solid var(--hv-line);
+  color: var(--hv-muted);
+  transition: color .15s ease;
+}
+.home-v4 .hv-next:hover { color: var(--hv-ink); }
+.home-v4 .hv-next__n {
+  flex-shrink: 0;
+  min-width: 26px; padding: 1px 0;
+  border-radius: 2px;
+  text-align: center;
+  font: 500 11px/1.6 'IBM Plex Mono', ui-monospace, monospace;
+  background: var(--hv-cat, #00558A); color: #FFFFFF;
+}
+.home-v4 .hv-next__title { font-size: 14px; font-weight: 500; line-height: 1.4; }
+
+/* AI assistants: a chat that plays itself (question, typing dots, answer). */
+.home-v4 .hv-ai { justify-content: flex-start; }
+.home-v4 .hv-chat {
+  flex: 1;
+  min-height: 150px;
+  display: flex; flex-direction: column; justify-content: center; gap: 8px;
+  padding: 6px 0;
+}
+.home-v4 .hv-bubble {
+  max-width: 88%;
+  padding: 10px 14px;
+  font-size: 14.5px; font-weight: 500; line-height: 1.35;
+  animation: hv-bubble-in .35s ease-out both;
+}
+.home-v4 .hv-bubble--me {
+  align-self: flex-end;
+  border-radius: 14px 14px 2px 14px;
+  background: #00558A; color: #FFFFFF;
+}
+.home-v4 .hv-bubble--ai {
+  align-self: flex-start;
+  border-radius: 14px 14px 14px 2px;
+  background: var(--hv-chip); color: var(--hv-ink);
+}
+.home-v4 .hv-typing { display: inline-flex; gap: 4px; padding: 13px 14px; }
+.home-v4 .hv-typing span {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--hv-muted);
+  animation: hv-typing 1s infinite ease-in-out;
+}
+.home-v4 .hv-typing span:nth-child(2) { animation-delay: .15s; }
+.home-v4 .hv-typing span:nth-child(3) { animation-delay: .3s; }
+@keyframes hv-bubble-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes hv-typing { 0%, 60%, 100% { opacity: .3; transform: none; } 30% { opacity: 1; transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) {
+  .home-v4 .hv-bubble, .home-v4 .hv-typing span { animation: none; }
+}
+/* Departments: a directory, one row per team, sharing the tile's height. */
+.home-v4 .hv-depts { justify-content: flex-start; gap: 10px; }
+.home-v4 .hv-dept-list {
+  flex: 1;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 2px;
+}
+.home-v4 .hv-dept {
+  display: flex; align-items: stretch; gap: 10px;
+  padding: 6px 0;
+  border-top: 1px solid var(--hv-line);
+}
+.home-v4 .hv-dept:first-child { border-top: 0; }
+.home-v4 .hv-dept__bar { width: 4px; border-radius: 0; flex-shrink: 0; }
+/* Solid department colors on the home only (the kit's are 75% pastels). */
+.home-v4 {
+  --dept-color-direct: #6D28D9;
+  --dept-color-it: #0284C7;
+  --dept-color-media: #C026D3;
+  --dept-color-infra: #16A34A;
+  --dept-color-nautica: #0D9488;
+  --dept-color-deportes: #EA580C;
+}
+.home-v4 .hv-dept__name { display: block; font-size: 14px; font-weight: 600; line-height: 1.25; color: var(--hv-ink); }
+.home-v4 .hv-dept__sub {
+  display: block; margin-top: 1px;
+  font-size: 12.5px; line-height: 1.3; color: var(--hv-muted);
+}
+/* Footer (every page): the navbar's night-blue band, closing the page. */
+.home-v4.hv-footer,
+html.dark .home-v4.hv-footer {
+  --hv-ink: #FFFFFF;
+  --hv-muted: #B4C6D8;
+  --hv-chip: rgba(255, 255, 255, .1);
+  background: #0E2A44;
+  color: var(--hv-ink);
+}
+.home-v4 .hv-footer__inner {
+  max-width: 1240px; margin: 0 auto;
+  padding: 32px 24px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px;
+}
+.home-v4 .hv-footer__id { display: flex; flex-direction: column; gap: 8px; }
+.home-v4 .hv-footer__legal { font: 500 12px 'IBM Plex Mono', ui-monospace, monospace; letter-spacing: .04em; color: var(--hv-muted); }
+.home-v4 .hv-footer__links { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
+.home-v4 .hv-footer__nav { display: flex; flex-wrap: wrap; gap: 4px 24px; }
+.home-v4 .hv-footer__link {
+  min-height: 44px; display: inline-flex; align-items: center;
+  font-size: 15px; font-weight: 500; color: var(--hv-muted);
+  transition: color .15s ease;
+}
+.home-v4 .hv-footer__link:hover { color: var(--hv-ink); }
+.home-v4 .hv-footer__socials { display: flex; gap: 8px; }
+.home-v4 .hv-footer .hv-nav__icon:hover { background: rgba(255, 255, 255, .18); }
+@media (max-width: 520px) { .home-v4 .hv-footer__inner { padding: 28px 16px; } }
+}
+
+/* The kit's ErrorState picks its text color from the page theme, not from the
+   tile, so on filled tiles it would be pale on pale or grey on navy. Unlayered
+   so it beats the dark: utilities. */
+.home-v4 .hv-tile--soft [role="alert"] p,
+.home-v4 .hv-tile--dark [role="alert"] p { color: inherit; }

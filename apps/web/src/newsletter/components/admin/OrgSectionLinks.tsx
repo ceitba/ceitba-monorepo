@@ -38,7 +38,7 @@ export default function OrgSectionLinks({ slug, current }: { slug: string; curre
             ) : (
               <Link
                 to={p.to}
-                className="inline-flex items-center gap-1 min-h-[44px] font-mono text-label uppercase tracking-widest text-primary dark:text-primary-300 hover:underline underline-offset-4"
+                className="inline-flex items-center gap-1 min-h-[44px] font-body text-body-sm font-mediumst text-primary dark:text-primary-300 hover:underline underline-offset-4"
               >
                 {t(`admin.orgPages.${p.id}`)}
                 <span aria-hidden="true">→</span>

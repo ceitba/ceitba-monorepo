@@ -245,7 +245,7 @@ export default function OrgMailPage() {
 
       {/* The org's Gmail account */}
       <section className="bg-white dark:bg-night-surface rounded-card border border-border dark:border-night-border shadow-card p-4 sm:p-5 flex flex-col gap-3">
-        <h3 className="font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted">{t('admin.orgMail.accountTitle')}</h3>
+        <h3 className="font-mono text-label uppercase tracking-widest text-primary dark:text-primary-300">{t('admin.orgMail.accountTitle')}</h3>
         {!account ? (
           <>
             <p className="font-body text-body-sm text-ink-primary dark:text-night-text">{t('admin.orgMail.missing', { domain: status.allowedDomain })}</p>
@@ -321,7 +321,7 @@ export default function OrgMailPage() {
 
       {/* History */}
       <section className="flex flex-col gap-3">
-        <h3 className="font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted">{t('admin.orgMail.history')}</h3>
+        <h3 className="font-mono text-label uppercase tracking-widest text-primary dark:text-primary-300">{t('admin.orgMail.history')}</h3>
         {items.length === 0 ? (
           <EmptyState compact title={t('admin.orgMail.noHistory')} />
         ) : (

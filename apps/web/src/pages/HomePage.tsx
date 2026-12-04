@@ -1,51 +1,50 @@
 import { useCapability } from '../hooks/useCapability'
 import HomeHero from './sections/HomeHero'
-import { AiTile, ApuntesTile, NewsletterTile, SchedulerTile } from './sections/HomeApps'
+import { AiTile, SchedulerTile } from './sections/HomeApps'
+import { ApuntesTile } from './sections/HomeApuntes'
+import HomeAgenda from './sections/HomeAgenda'
 import HomeBenefits from './sections/HomeBenefits'
 import HomeDepartments from './sections/HomeDepartments'
 import HomeJoin from './sections/HomeJoin'
+import HomeLatestNote from './sections/HomeLatestNote'
+import './sections/home-v4.css'
 
-// What the departments tile spans on lg, by how many gated tools share its row,
-// so the row always fills its four columns. Literal classes for Tailwind.
-const DEPARTMENTS_SPAN = ['lg:col-span-4', 'lg:col-span-3', 'lg:col-span-2']
-
-// The landing page: one bento grid, no tabs (docs/EDITORIAL_UI_SYSTEM.md §4
-// "Home bento grid"). It's also where the CEITBA explains itself (hero +
+// The landing page: one bento grid (sections/home-v4.css,
+// docs/EDITORIAL_UI_SYSTEM.md §4). It's also where the CEITBA explains itself (hero +
 // departments); Benefits has its own page in the navbar.
 //
-//   lg (4 columns)                    sm (2 columns)
-//   ┌───────────┬───────────┐         ┌─────────────┐
-//   │           │ Scheduler │         │    Hero     │
-//   │   Hero    ├─────┬─────┤         ├─────────────┤
-//   │           │News │Bene.│         │  Scheduler  │
-//   ├─────┬─────┼─────┴─────┤         ├──────┬──────┤
-//   │Apun.│ IA  │   Depts   │         │ News │ Bene │
-//   ├─────┴─────┴───────────┤         ├──────┼──────┤
-//   │         Join          │         │ Apun │  IA  │
-//   └───────────────────────┘         ├──────┴──────┤
-//                                     │ Depts, Join │
+//   lg (4 columns)
+//   ┌───────────┬───────────┐
+//   │           │ Scheduler │
+//   │   Hero    ├─────┬─────┤
+//   │           │Bene.│Apun.│   no Apuntes → Benefits takes both cells
+//   ├───────────┼─────┴─────┤
+//   │  Agenda   │ Last note │
+//   ├─────┬─────┼───────────┤
+//   │ IA  │Dept.│   Join    │   no IA → Departments takes both cells
+//   └─────┴─────┴───────────┘
+//   sm (2 columns): the same order, two cells per row.
+//   phones and tablets (below lg): Hero, Scheduler, Agenda and the latest note
+//   first (max-lg:-order-*), then the rest in source order.
 export default function HomePage() {
   // Apuntes and the AI assistants are capability-gated; logged out, they show
-  // once they're enabled for everyone.
+  // once they're enabled for everyone. Their neighbour widens to fill the hole.
   const { enabled: apuntesEnabled } = useCapability('apuntes')
   const { enabled: aiEnabled } = useCapability('asistentes_ia')
-  const gated = (apuntesEnabled ? 1 : 0) + (aiEnabled ? 1 : 0)
-  // A lone gated tool takes the whole sm row instead of leaving a hole.
-  const gatedSpan = gated === 1 ? 'sm:col-span-2 lg:col-span-1' : ''
 
   return (
-    <main id="main-content" tabIndex={-1} className="outline-hidden">
-      <div className="container-content py-section-mobile lg:py-section">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
-          <HomeHero className="sm:col-span-2 lg:row-span-2" />
-          <SchedulerTile className="sm:col-span-2" />
-          <NewsletterTile />
-          <HomeBenefits />
-          {apuntesEnabled && <ApuntesTile className={gatedSpan} />}
-          {aiEnabled && <AiTile className={gatedSpan} />}
-          <HomeDepartments className={`sm:col-span-2 ${DEPARTMENTS_SPAN[gated]}`} />
-          <HomeJoin className="sm:col-span-2 lg:col-span-4" />
-        </div>
+    // .home-v4 scopes the bento styles (sections/home-v4.css).
+    <main id="main-content" tabIndex={-1} className="home-v4 outline-hidden">
+      <div className="hv-wrap">
+        <HomeHero className="sm:col-span-2 lg:row-span-2 max-lg:-order-3" />
+        <SchedulerTile className="sm:col-span-2 max-lg:-order-2" />
+        <HomeBenefits className={apuntesEnabled ? '' : 'sm:col-span-2'} />
+        {apuntesEnabled && <ApuntesTile />}
+        <HomeAgenda className="sm:col-span-2 max-lg:-order-1" />
+        <HomeLatestNote className="sm:col-span-2 max-lg:-order-1" />
+        {aiEnabled && <AiTile />}
+        <HomeDepartments className={aiEnabled ? '' : 'sm:col-span-2'} />
+        <HomeJoin className="sm:col-span-2" />
       </div>
     </main>
   )

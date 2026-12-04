@@ -160,7 +160,7 @@ export default function ContributorSuggestArticlePage() {
       <div className="flex items-center gap-4">
         <Link
           to={newsletterPath('/contribute')}
-          className="font-mono text-label text-ink-secondary hover:text-primary transition-colors duration-150 underline underline-offset-2"
+          className="font-body text-body-sm font-medium text-ink-secondary hover:text-primary transition-colors duration-150 underline underline-offset-2"
         >
           ← Mis sugerencias
         </Link>

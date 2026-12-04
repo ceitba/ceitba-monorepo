@@ -1,6 +1,6 @@
 // The one button vocabulary for the whole site (main pages, /manage, the
-// scheduler and the newsletter): mono uppercase labels, rounded-sm, 44px
-// touch targets. Use <Button> where you can; buttonClass() is for links and
+// scheduler and the newsletter): sentence-case DM Sans labels, 8px corners
+// (rounded-xs), 44px touch targets. Use <Button> where you can; buttonClass() is for links and
 // other elements that must look like a button.
 
 export type ButtonVariant = 'primary' | 'outline' | 'ghost' | 'danger' | 'dangerGhost' | 'accent'
@@ -12,11 +12,10 @@ const BASE =
   'inline-flex items-center justify-center gap-2 rounded-xs whitespace-nowrap ' +
   'transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:cursor-not-allowed'
 
-// `label` is the kit's mono uppercase button label. `text` is for buttons
-// whose label is content rather than a command (a person's name, a subject),
-// which uppercase mono would garble.
+// `label` is the kit's button label (semibold). `text` is for buttons whose
+// label is content rather than a command (a person's name, a subject).
 const TEXT_CASES: Record<ButtonTextCase, string> = {
-  label: 'font-mono text-label uppercase tracking-widest',
+  label: 'font-body text-body-sm font-semibold',
   text: 'font-body text-body-sm',
 }
 
@@ -39,8 +38,8 @@ const VARIANTS: Record<ButtonVariant, string> = {
   danger: 'bg-red-600 text-white hover:bg-red-700 dark:bg-red-500 dark:hover:bg-red-600',
   // Entry point to a destructive action (opens the confirmation).
   dangerGhost: 'text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40',
-  // Warm call to action, used sparingly (e.g. sending the digest).
-  accent: 'bg-accent text-ink-primary hover:bg-accent-300',
+  // Soft call to action, used sparingly (e.g. sending the digest).
+  accent: 'bg-accent-100 text-primary-800 hover:bg-accent-200 dark:bg-accent-800 dark:text-accent-50 dark:hover:bg-accent-700',
 }
 
 // A selected toggle chip (`pressed` on an outline button, e.g. a multi-select

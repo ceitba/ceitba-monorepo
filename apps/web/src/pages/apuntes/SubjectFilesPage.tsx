@@ -109,7 +109,7 @@ export default function SubjectFilesPage() {
 
   return (
     <main id="main-content" tabIndex={-1} className="outline-hidden container-content py-section-mobile lg:py-section">
-      <nav aria-label={t('apuntes.breadcrumbAria')} className="mb-4 font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted">
+      <nav aria-label={t('apuntes.breadcrumbAria')} className="mb-4 font-body text-body-sm font-mediumst text-ink-secondary dark:text-night-muted">
         <Link to="/apuntes" className="hover:text-primary">{t('apuntes.title')}</Link>
         <span aria-hidden="true" className="mx-2">/</span>
         <span>{subjectId}</span>
@@ -172,7 +172,7 @@ export default function SubjectFilesPage() {
           {kb && (kb.index || kb.pages.length > 0) && (
             <Link
               to={`/apuntes/${encodeURIComponent(subjectId)}/grafo`}
-              className="ml-auto self-center inline-flex items-center min-h-[44px] font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted hover:text-primary"
+              className="ml-auto self-center inline-flex items-center min-h-[44px] font-body text-body-sm font-mediumst text-ink-secondary dark:text-night-muted hover:text-primary"
             >
               {t('wiki.graphLink')}
             </Link>

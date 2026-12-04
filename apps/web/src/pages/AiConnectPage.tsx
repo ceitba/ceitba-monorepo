@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useAuth } from '../hooks/useAuth'
 import { fetchApiKeys, revokeApiKey, type ApiKey } from '../api/apiKeys'
 import { formatDate } from '../utils/apuntes'
-import { Button, ConfirmDialog, ToggleGroup, toast } from '../components/ui'
+import { Button, ConfirmDialog, PageHeader, ToggleGroup, toast } from '../components/ui'
 
 // How to connect an AI assistant to CEITBA's MCP server (apps/mcp, served at
 // <origin>/mcp; opening that URL in a browser redirects here). Assistants
@@ -57,9 +57,9 @@ function CopyBlock({ text, label }: { text: string; label: string }) {
 function Step({ n, title, children }: { n: number; title: string; children?: ReactNode }) {
   return (
     <li className="grid grid-cols-[2.5rem_1fr] gap-x-4">
-      <span className="font-display font-bold text-h3 leading-none text-primary" aria-hidden="true">{n}</span>
+      <span className="inline-flex items-center justify-center w-10 h-10 rounded-xs bg-primary text-white font-display font-bold text-h5" aria-hidden="true">{n}</span>
       <div className="flex flex-col gap-3 min-w-0 pb-8">
-        <h2 className="font-display font-bold text-h4 text-ink-primary dark:text-night-text leading-tight">{title}</h2>
+        <h2 className="font-display font-bold text-h4 text-ink-primary dark:text-night-text leading-tight pt-1.5">{title}</h2>
         {children}
       </div>
     </li>
@@ -102,7 +102,7 @@ function ConnectedAssistants() {
 
   return (
     <section className="mt-12 lg:mt-4 max-w-2xl" aria-labelledby="ai-connections">
-      <h2 id="ai-connections" className="font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted mb-3">
+      <h2 id="ai-connections" className="font-mono text-label uppercase tracking-widest text-primary dark:text-primary-300 mb-3">
         {t('ai.connections.title')}
       </h2>
       <ul className="divide-y divide-border dark:divide-night-border border-y border-border dark:border-night-border">
@@ -147,10 +147,7 @@ export default function AiConnectPage() {
 
   return (
     <main id="main-content" tabIndex={-1} className="outline-hidden container-content py-section-mobile lg:py-section">
-      <header className="mb-10 max-w-2xl">
-        <h1 className="font-display font-bold text-h2 text-ink-primary dark:text-night-text">{t('ai.title')}</h1>
-        <p className="font-body text-body-lg text-ink-secondary dark:text-night-muted mt-2">{t('ai.subtitle')}</p>
-      </header>
+      <PageHeader eyebrow={t('home.ai.works')} title={t('ai.title')} subtitle={t('ai.subtitle')} className="lg:mb-12" />
 
       <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <ol className="max-w-2xl">
@@ -173,13 +170,13 @@ export default function AiConnectPage() {
         </ol>
 
         <aside aria-labelledby="ai-examples" className="lg:pt-1">
-          <h2 id="ai-examples" className="font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted mb-3">
+          <h2 id="ai-examples" className="font-mono text-label uppercase tracking-widest text-primary dark:text-primary-300 mb-3">
             {t('ai.examplesTitle')}
           </h2>
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col items-end gap-2">
             {EXAMPLES.map((e) => (
-              <li key={e} className="rounded-card border border-border dark:border-night-border bg-white dark:bg-night-surface px-4 py-3 font-body text-body-sm text-ink-primary dark:text-night-text">
-                “{t(`ai.examples.${e}`)}”
+              <li key={e} className="max-w-[92%] rounded-[14px] rounded-br-[2px] bg-primary px-4 py-2.5 font-body text-body-sm font-medium text-white">
+                {t(`ai.examples.${e}`)}
               </li>
             ))}
           </ul>

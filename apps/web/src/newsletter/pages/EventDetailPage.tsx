@@ -108,7 +108,7 @@ export default function EventDetailPage() {
       <div className="container-content">
         <Link
           to={newsletterPath('/events')}
-          className="inline-flex items-center min-h-[44px] font-mono text-label text-ink-secondary hover:text-primary transition-colors duration-150 mb-6 focus-visible:rounded-sm"
+          className="inline-flex items-center min-h-[44px] font-body text-body-sm font-medium text-ink-secondary hover:text-primary transition-colors duration-150 mb-6 focus-visible:rounded-sm"
         >
           {t('events.detail.back')}
         </Link>
@@ -122,13 +122,13 @@ export default function EventDetailPage() {
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-10">
           <div className="min-w-0">
             <CategoryBadge category={event.category} />
-            <h1 className="font-display text-h2 lg:text-display lg:font-extrabold lg:leading-[1.05] font-bold text-ink-primary dark:text-night-text leading-tight mt-2 wrap-anywhere">
+            <h1 className="font-display text-h2 lg:text-display lg:font-extrabold lg:leading-[1.1] font-bold text-ink-primary dark:text-night-text leading-tight mt-2 wrap-anywhere">
               {event.title}
             </h1>
             {event.organization && (
               <Link
                 to={newsletterPath(`/organizations/${encodeURIComponent(event.organization)}`)}
-                className="inline-flex items-center gap-2 min-h-[44px] mt-3 font-mono text-label uppercase tracking-widest text-primary dark:text-primary-300 hover:underline underline-offset-4"
+                className="inline-flex items-center gap-2 min-h-[44px] mt-3 font-body text-body-sm font-mediumst text-primary dark:text-primary-300 hover:underline underline-offset-4"
               >
                 {org?.logoUrl && <img src={org.logoUrl} alt="" className="w-6 h-6 rounded-xs object-cover" />}
                 {org?.name ?? event.organization}

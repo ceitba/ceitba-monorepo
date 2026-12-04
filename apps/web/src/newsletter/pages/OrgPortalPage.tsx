@@ -172,7 +172,7 @@ export default function OrgPortalPage() {
             {org.logoUrl && (
               <img src={org.logoUrl} alt="" className="w-14 h-14 sm:w-16 sm:h-16 rounded-xs object-cover bg-white shrink-0 border border-white/40" />
             )}
-            <h1 className="font-display text-h2 sm:text-h1 lg:text-display sm:font-extrabold sm:leading-[1.1] lg:leading-[1.05] font-bold text-white leading-tight wrap-anywhere hyphens-auto min-w-0">
+            <h1 className="font-display text-h2 sm:text-h1 lg:text-display sm:font-extrabold sm:leading-[1.1] lg:leading-[1.1] font-bold text-white leading-tight wrap-anywhere hyphens-auto min-w-0">
               {org.name}
             </h1>
           </div>
@@ -316,7 +316,7 @@ function SectionHeader({ id, label, linkTo, linkLabel }: SectionHeaderProps) {
       {linkTo && (
         <Link
           to={linkTo}
-          className="inline-flex items-center min-h-[44px] font-mono text-label text-ink-secondary hover:text-primary transition-colors duration-150 underline underline-offset-2"
+          className="inline-flex items-center min-h-[44px] font-body text-body-sm font-medium text-ink-secondary hover:text-primary transition-colors duration-150 underline underline-offset-2"
         >
           {linkLabel}
         </Link>
@@ -357,7 +357,7 @@ function OrgLinks({ org }: { org: Organization }) {
           <a
             href={l.href}
             {...(l.href.startsWith('mailto:') ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
-            className="inline-flex items-center min-h-[44px] font-mono text-label uppercase tracking-widest text-primary dark:text-primary-300 hover:underline underline-offset-4 wrap-anywhere"
+            className="inline-flex items-center min-h-[44px] font-body text-body-sm font-mediumst text-primary dark:text-primary-300 hover:underline underline-offset-4 wrap-anywhere"
           >
             {l.label}
           </a>

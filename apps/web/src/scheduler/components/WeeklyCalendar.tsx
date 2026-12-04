@@ -407,7 +407,7 @@ const WeeklyCalendar: React.FC<WeeklyCalendarProps> = ({ blocks: selectedBlocks,
                       type="button"
                       onClick={() => setForm({ block })}
                       aria-label={t('settings.editBlockAria', { day: t(`daysFull.${block.day}`), range, label: block.label ?? '' })}
-                      className={`absolute inset-x-0 flex items-center justify-center gap-1 hover:brightness-95 text-ink-primary cursor-pointer transition-[filter] px-1 z-10 select-none ${getBlockColor(blockKey(block))}`}
+                      className={`absolute inset-x-0 flex items-center justify-center gap-1 hover:brightness-110 text-white cursor-pointer transition-[filter] px-1 z-10 select-none ${getBlockColor(blockKey(block))}`}
                       style={{
                         top: `${top}px`,
                         height: `${height}px`,
@@ -418,12 +418,12 @@ const WeeklyCalendar: React.FC<WeeklyCalendarProps> = ({ blocks: selectedBlocks,
                         {block.label && (
                           <span className="font-body text-body-sm font-semibold truncate w-full text-center">{block.label}</span>
                         )}
-                        <span className="font-mono text-label text-ink-primary/80 w-full text-center">{range}</span>
+                        <span className="font-mono text-label text-white/85 w-full text-center">{range}</span>
                       </span>
                       <svg
                         width="14" height="14" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" strokeWidth="2" strokeLinecap="round"
-                        className="shrink-0 text-ink-primary/70"
+                        className="shrink-0 text-white/75"
                         aria-hidden="true"
                       >
                         <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />

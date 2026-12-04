@@ -348,7 +348,7 @@ export default function AdminDigestEditorPage() {
         <Alert
           tone="warning"
           action={
-            <Link to={back.to} className="font-mono text-label uppercase tracking-widest underline underline-offset-2 min-h-[44px] inline-flex items-center">
+            <Link to={back.to} className="font-body text-body-sm font-mediumst underline underline-offset-2 min-h-[44px] inline-flex items-center">
               {t('admin.digests.editor.senderNotice.link')}
             </Link>
           }
@@ -588,7 +588,7 @@ interface ChecklistProps {
 function Checklist({ title, empty, items, disabled, onToggle }: ChecklistProps) {
   return (
     <section className={`${panel} min-w-0`}>
-      <h3 className="px-4 sm:px-6 py-3 border-b border-border dark:border-night-border font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted">
+      <h3 className="px-4 sm:px-6 py-3 border-b border-border dark:border-night-border font-mono text-label uppercase tracking-widest text-primary dark:text-primary-300">
         {title}
       </h3>
       {items.length === 0 ? (
@@ -650,7 +650,7 @@ function DigestPreview({ id, version, stale }: DigestPreviewProps) {
 
   return (
     <section className={`${panel} flex flex-col min-w-0 xl:sticky xl:top-24`}>
-      <h3 className="px-4 py-3 border-b border-border dark:border-night-border font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted">
+      <h3 className="px-4 py-3 border-b border-border dark:border-night-border font-mono text-label uppercase tracking-widest text-primary dark:text-primary-300">
         {t('admin.digests.preview.title')}
       </h3>
       {stale && (

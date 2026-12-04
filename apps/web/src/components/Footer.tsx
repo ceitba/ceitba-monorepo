@@ -45,55 +45,34 @@ export default function Footer() {
   const { enabled: aiEnabled } = useCapability('asistentes_ia')
 
   return (
-    <footer className="border-t border-border dark:border-night-border bg-surface dark:bg-night-bg py-8 mt-auto">
-      <div className="container-content flex flex-col sm:flex-row items-center justify-between gap-6">
-        <div className="flex flex-col items-center sm:items-start gap-1">
-          <span className="font-display font-bold text-primary text-h5 tracking-tight">CEITBA</span>
-          <span className="font-mono text-label text-ink-secondary dark:text-night-muted uppercase tracking-widest">
+    // Same ITBA night-blue band as the navbar (pages/sections/home-v4.css).
+    <footer className="home-v4 hv-footer mt-auto">
+      <div className="hv-footer__inner">
+        <div className="hv-footer__id">
+          <Link to="/" aria-label={t('nav.homeAria')} className="hv-nav__brand">
+            CE<span>ITBA</span>
+          </Link>
+          <span className="hv-footer__legal">
             © {year} {t('footer.itTeam')}. {t('footer.rights')}
           </span>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-center gap-6">
-          {/* Social icons */}
-          <div className="flex items-center gap-1">
+        <div className="hv-footer__links">
+          <nav className="hv-footer__nav" aria-label={t('footer.navAria')}>
+            {aiEnabled && <Link to="/ia" className="hv-footer__link">{t('footer.ai')}</Link>}
+            <a href="https://github.com/ceitba" target="_blank" rel="noopener noreferrer" className="hv-footer__link">
+              {t('footer.github')}
+            </a>
+            <a href="mailto:ceitba@itba.edu.ar" className="hv-footer__link">{t('footer.contact')}</a>
+          </nav>
+
+          <div className="hv-footer__socials">
             {SOCIALS.map(({ id, href, label, icon }) => (
-              <a
-                key={id}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={label}
-                className="inline-flex items-center justify-center w-11 h-11 rounded-xs text-ink-secondary dark:text-night-muted hover:text-primary transition-colors duration-150"
-              >
+              <a key={id} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="hv-nav__icon">
                 {icon}
               </a>
             ))}
           </div>
-
-          {/* Text links */}
-          <nav className="flex flex-wrap items-center justify-center gap-x-6" aria-label={t('footer.navAria')}>
-            {aiEnabled && <Link
-              to="/ia"
-              className="inline-flex items-center min-h-[44px] font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted hover:text-primary transition-colors duration-150"
-            >
-              {t('footer.ai')}
-            </Link>}
-            <a
-              href="https://github.com/ceitba"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center min-h-[44px] font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted hover:text-primary transition-colors duration-150"
-            >
-              {t('footer.github')}
-            </a>
-            <a
-              href="mailto:ceitba@itba.edu.ar"
-              className="inline-flex items-center min-h-[44px] font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted hover:text-primary transition-colors duration-150"
-            >
-              {t('footer.contact')}
-            </a>
-          </nav>
         </div>
       </div>
     </footer>

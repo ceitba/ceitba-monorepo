@@ -96,7 +96,7 @@ export default function ApuntesHomePage() {
       <section className="bg-white dark:bg-night-raised border-b border-border dark:border-night-border">
         <div className="container-content py-section-mobile lg:py-14 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8">
           <div className="max-w-2xl">
-            <span className="font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted">
+            <span className="font-mono text-label uppercase tracking-widest text-primary dark:text-primary-300">
               {t('apuntes.home.eyebrow')}
             </span>
             <h1 className="font-display font-bold text-h2 lg:text-h1 lg:font-extrabold text-ink-primary dark:text-night-text mt-1">
@@ -119,7 +119,7 @@ export default function ApuntesHomePage() {
       <section className="container-content py-10 lg:py-14" aria-labelledby="apuntes-list-heading">
         {pins && pins.length > 0 && (
           <section aria-labelledby="apuntes-pins-heading" className="mb-8">
-            <h2 id="apuntes-pins-heading" className="flex items-center gap-2 font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted mb-3">
+            <h2 id="apuntes-pins-heading" className="flex items-center gap-2 font-mono text-label uppercase tracking-widest text-primary dark:text-primary-300 mb-3">
               <span className="text-accent-600 dark:text-accent-300"><PinIcon filled size={14} /></span>
               {t('apuntes.pins.title')}
             </h2>

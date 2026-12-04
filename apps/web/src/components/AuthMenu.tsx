@@ -18,7 +18,8 @@ function menuItems(menu: HTMLElement | null) {
 //   loading  -> nothing (avoid flicker before /me resolves)
 //   anon     -> "Iniciar sesión" button that bounces to Google and back here
 //   authed   -> avatar + dropdown with every section's personal pages
-export default function AuthMenu() {
+// `signInClassName` restyles the signed-out button (the home's V4 navbar experiment).
+export default function AuthMenu({ signInClassName }: { signInClassName?: string } = {}) {
   const { t } = useTranslation()
   const { profile, loading, isStaff } = useAuth()
   const { enabled: apuntesEnabled } = useCapability('apuntes')
@@ -75,7 +76,7 @@ export default function AuthMenu() {
         {import.meta.env.DEV && import.meta.env.VITE_DEV_LOGIN === 'true' && (
           <Link
             to="/dev-login"
-            className="min-h-[44px] inline-flex items-center px-2 font-mono text-label uppercase tracking-widest text-accent-600 dark:text-accent-300 border border-dashed border-accent-400 rounded-xs hover:bg-accent-50 dark:hover:bg-accent-900/30"
+            className="hidden sm:inline-flex min-h-[44px] items-center px-3 font-mono text-label uppercase tracking-widest text-accent-300 border border-dashed border-accent-300/60 rounded-xs hover:bg-white/10"
           >
             {t('devLogin.link', { defaultValue: 'Dev login' })}
           </Link>
@@ -83,7 +84,7 @@ export default function AuthMenu() {
         <button
           type="button"
           onClick={() => startGoogleSignIn(location.pathname + location.search)}
-          className={buttonClass({ variant: 'outline' })}
+          className={signInClassName ?? buttonClass({ variant: 'outline' })}
         >
           {t('auth.signIn')}
         </button>

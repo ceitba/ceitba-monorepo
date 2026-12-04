@@ -1,52 +1,58 @@
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { buttonClass } from '../../components/ui'
 import HomeTile from './HomeTile'
 
-// The bento's lead tile: who the CEITBA is, with the page's one primary action
-// (the scheduler, the most used tool) and a way down to "Sumate".
+const WORD_MS = 2600
+
+// The bento's lead tile: who the CEITBA is, with the scheduler (the most used
+// tool) as the main action and a way down to "Sumate", over a soft ITBA-blue
+// glow (home-v4.css .hv-hero::before).
+//
+// The title is "Tu paso por el [ITBA,] más ___.": "ITBA," in the same blue
+// tag as the navbar wordmark, and the last word cycling (fácil → organizado →
+// ...). Screen readers get the plain static tagline; under reduced motion the
+// word stays on the first one.
 export default function HomeHero({ className = '' }: { className?: string }) {
   const { t } = useTranslation()
+  const words = t('hero.taglineWords').split('|')
+  const [i, setI] = useState(0)
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const id = window.setInterval(() => setI((n) => n + 1), WORD_MS)
+    return () => window.clearInterval(id)
+  }, [])
+
+  const word = words[i % words.length]
 
   return (
-    <HomeTile
-      labelledBy="hero-heading"
-      className={`relative justify-between gap-8 p-6 sm:p-10 bg-primary-50 dark:bg-night-navy animate-fade-in ${className}`}
-    >
-      {/* Decorative oversized wordmark */}
-      <span
-        aria-hidden="true"
-        className="absolute -right-4 -bottom-6 font-display font-extrabold leading-none text-primary opacity-[0.06] dark:opacity-[0.09] pointer-events-none select-none"
-        style={{ fontSize: 'clamp(6rem, 14vw, 12rem)' }}
-      >
-        CEITBA
-      </span>
-
-      <div className="relative">
-        <span className="font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted">
-          {t('hero.eyebrow')}
-        </span>
-        <h1
-          id="hero-heading"
-          className="font-display text-h2 sm:text-h1 lg:text-display font-extrabold lg:font-extrabold text-primary mt-2 mb-4 tracking-tight"
-        >
-          {t('hero.title')}
+    <HomeTile labelledBy="hero-heading" className={`hv-hero gap-8 p-7 sm:p-10 animate-fade-in ${className}`}>
+      <p className="hv-eyebrow hv-hero__eyebrow">
+        <span className="hv-hero__dot" aria-hidden="true" />
+        {t('hero.eyebrow')}
+      </p>
+      <div>
+        <h1 id="hero-heading" className="hv-h1 hv-hero__title">
+          <span className="sr-only">{t('hero.tagline')}</span>
+          <span aria-hidden="true">
+            <span className="block">{t('hero.taglineStart')}</span>
+            <span className="block">
+              <span className="hv-hero__brand">{t('hero.taglineBrand')}</span>{t('hero.taglineMid')}
+            </span>
+            <span className="hv-hero__word-slot">
+              <span key={i} className="hv-hero__word">{word}</span>.
+            </span>
+          </span>
         </h1>
-        <p className="font-body text-body-lg text-ink-primary dark:text-night-text font-semibold mb-3 leading-snug max-w-xl">
-          {t('hero.subtitle')}
-        </p>
-        <p className="font-body text-body text-ink-secondary dark:text-night-muted max-w-xl">
-          {t('hero.description')}
-        </p>
+        <p className="hv-text hv-text--lg" style={{ marginTop: 22 }}>{t('hero.lede')}</p>
       </div>
-
-      <div className="relative flex flex-wrap gap-3">
-        <Link to="/scheduler" className={buttonClass({ variant: 'primary' })}>
+      <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2.5">
+        <Link to="/scheduler" className="hv-btn hv-btn--solid justify-center">
           {t('hero.ctaScheduler')}
+          <span aria-hidden="true">→</span>
         </Link>
-        <a href="#home-join" className={buttonClass({ variant: 'outline' })}>
-          {t('hero.ctaJoin')}
-        </a>
+        <a href="#home-join" className="hv-btn hv-btn--outline justify-center">{t('hero.ctaJoin')}</a>
       </div>
     </HomeTile>
   )

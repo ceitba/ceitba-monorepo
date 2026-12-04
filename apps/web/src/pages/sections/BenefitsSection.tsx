@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useBenefitCards, useBenefits } from '../../hooks/useContent'
 import type { BenefitCard, BenefitEntry } from '../../api/content'
-import { Button, EmptyState, ErrorState, SkeletonCards, ToggleGroup } from '../../components/ui'
+import { Button, EmptyState, ErrorState, PageHeader, SkeletonCards, ToggleGroup } from '../../components/ui'
 import { benefitCategoryName } from '../../utils/benefits'
 import BenefitIcon from './BenefitIcon'
 import { safeHttpUrl, safeLinkUrl } from '../../utils/url'
@@ -34,14 +34,12 @@ export default function BenefitsSection() {
   return (
     <section className="py-section-mobile lg:py-section" aria-labelledby="benefits-heading">
       <div className="container-content">
-        <div className="mb-8">
-          <h1 id="benefits-heading" className="font-display font-bold text-h2 text-ink-primary dark:text-night-text mb-2">
-            {t('benefits.sectionTitle')}
-          </h1>
-          <p className="font-body text-body text-ink-secondary dark:text-night-muted">
-            {t('benefits.sectionSubtitle')}
-          </p>
-        </div>
+        <PageHeader
+          id="benefits-heading"
+          eyebrow={t('home.benefits.eyebrow')}
+          title={t('benefits.sectionTitle')}
+          subtitle={t('benefits.sectionSubtitle')}
+        />
 
         {categoryList.length > 0 && (
           <ToggleGroup
@@ -134,7 +132,7 @@ function BenefitCardView({
 
   return (
     <article
-      className="flex flex-col rounded-card border border-border dark:border-night-border bg-white dark:bg-night-surface shadow-card hover:shadow-card-hover transition-shadow duration-200 overflow-hidden">
+      className="flex flex-col rounded-card border border-border dark:border-night-border bg-white dark:bg-night-surface hover:-translate-y-0.5 hover:shadow-card-hover transition duration-200 overflow-hidden">
       {imageUrl && (
         <div className="w-full aspect-video bg-page-bg dark:bg-night-bg overflow-hidden">
           <img
@@ -146,23 +144,23 @@ function BenefitCardView({
         </div>
       )}
 
-      <div className="flex flex-col gap-3 p-5 flex-1">
+      <div className="flex flex-col gap-3 p-6 flex-1">
         <div className="flex items-center gap-2">
           <span
-            className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full font-mono text-label uppercase tracking-widest text-primary-800"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xs font-body text-body-sm font-semibold leading-none text-primary-800"
             style={category ? { backgroundColor: `var(${category.colorVar})` } : undefined}
           >
             <BenefitIcon slug={card.categorySlug} />
             {categoryLabel}
           </span>
           {card.price && (
-            <span className="ml-auto font-mono text-label uppercase tracking-widest text-ink-primary dark:text-night-text">
+            <span className="ml-auto px-2 py-1 rounded-xs bg-primary text-white font-mono text-label uppercase tracking-wide">
               {card.price}
             </span>
           )}
         </div>
 
-        <h3 className="font-display font-bold text-h5 text-ink-primary dark:text-night-text">
+        <h3 className="font-display font-bold text-h4 text-ink-primary dark:text-night-text">
           {title}
         </h3>
 
@@ -188,7 +186,7 @@ function BenefitCardView({
             href={ctaUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-auto min-h-[44px] inline-flex items-center gap-1.5 font-mono text-label uppercase tracking-widest text-primary font-bold self-start"
+            className="mt-auto min-h-[44px] inline-flex items-center gap-1.5 font-body text-body-sm font-semibold text-primary dark:text-primary-300 hover:underline underline-offset-4 self-start"
           >
             {ctaLabel || t('benefits.learnMore')}
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

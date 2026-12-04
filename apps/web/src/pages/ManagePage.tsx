@@ -90,7 +90,7 @@ function AreaLayout() {
         {!home && (
           <Link
             to={areaPath(HOME_AREA)}
-            className="md:hidden inline-flex items-center gap-1.5 min-h-[44px] mb-2 font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted hover:text-primary"
+            className="md:hidden inline-flex items-center gap-1.5 min-h-[44px] mb-2 font-body text-body-sm font-medium text-ink-secondary dark:text-night-muted hover:text-primary"
           >
             <span aria-hidden="true">←</span>
             {t('manage.rail.back')}

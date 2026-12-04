@@ -21,7 +21,7 @@ const DropdownSection: React.FC<DropdownSectionProps> = ({
         onClick={onToggle}
         aria-expanded={isOpen}
         aria-controls={panelId}
-        className="w-full min-h-[44px] flex items-center text-left font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted hover:text-ink-primary dark:hover:text-night-text transition-colors duration-150"
+        className="w-full min-h-[44px] flex items-center text-left font-body text-body-sm font-mediumst text-ink-secondary dark:text-night-muted hover:text-ink-primary dark:hover:text-night-text transition-colors duration-150"
       >
         <svg
           width="14" height="14" viewBox="0 0 24 24" fill="none"

@@ -48,7 +48,7 @@ export default function AreaShell({
             key={tab.to}
             to={tab.to}
             className={({ isActive }) => [
-              'relative shrink-0 inline-flex items-center gap-2 min-h-[44px] px-4 font-mono text-label uppercase tracking-widest whitespace-nowrap transition-colors duration-150',
+              'relative shrink-0 inline-flex items-center gap-2 min-h-[44px] px-4 font-body text-body-sm font-mediumst whitespace-nowrap transition-colors duration-150',
               isActive
                 ? 'text-primary dark:text-primary-300 font-bold'
                 : 'text-ink-secondary dark:text-night-muted hover:text-ink-primary dark:hover:text-night-text',

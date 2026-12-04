@@ -1,10 +1,14 @@
 # Editorial UI System
-### A design + implementation guide for warm, content-first SPAs
+### The CEITBA web design system: ITBA blue, bento tiles, content first
 
-This document captures every UI decision made in a production student newsletter
-SPA and explains the *why* behind each one. It is written as a direct brief for
-an AI agent starting a new project that should feel similar: editorial, human,
-warm — not a SaaS dashboard.
+This document describes every UI decision in `apps/web` and the *why* behind
+each one. It is binding (`AGENTS.md`): read it before UI work, build from the
+shared kit in `src/components/ui`, and update it in the same PR when the system
+changes.
+
+The look comes from the "V4 Bento" redesign: one ITBA-blue palette, a modern
+sans for everything, a monospace voice for labels, and the home page as a
+grid of tiles of different sizes.
 
 ---
 
@@ -12,25 +16,26 @@ warm — not a SaaS dashboard.
 
 ### The target feeling
 
-> "A university bulletin meets a well-designed web magazine."
-> Think Substack editorial + printed student paper. Not a startup landing page,
-> not a B2B dashboard, not a portfolio site.
+> "The student union's own tool belt: clear, quick, unmistakably ITBA."
 
-This distinction drives every decision below. Content is the hero. Typography
-does the heavy lifting. Color is used for meaning, not decoration.
+Content and tools are the hero. A student opens the site to do something
+(plan a schedule, find apuntes, read the news), so every page leads with that
+and the brand stays in the frame: the blue, the wordmark, the mono labels.
 
 ### Three rules to keep on the wall
 
-1. **Density with breathing room.** Pack information, but give it space. Section
-   padding is generous. Card gaps are consistent. Never let the page feel empty,
-   but never let it feel cluttered.
+1. **One color, used with intent.** The site is monochrome ITBA blue
+   (`#00558A`). Other hues appear only where they carry meaning: a news
+   category, a subject in the calendar, a department, a status badge.
 
-2. **Type over decoration.** When in doubt, solve with better type. A strong
-   Fraunces headline communicates more than any icon or gradient ever could.
+2. **Type does the hierarchy.** Big, tight, heavy DM Sans titles; calm body
+   text; small mono uppercase labels for context. Solve with type before
+   reaching for boxes, icons or color.
 
-3. **Warmth through restraint.** The palette is cool (deep blue) with a single
-   warm accent (amber). Using amber sparingly — for highlights, active states,
-   dots — makes it feel intentional rather than noisy.
+3. **No empty space for its own sake.** A tile or card fills its height with
+   real content (subjects with their ITBA codes, events, notes), not with
+   generic decoration or blank bands. Breathing room is padding and gaps, not
+   holes.
 
 ---
 
@@ -40,79 +45,83 @@ does the heavy lifting. Color is used for meaning, not decoration.
 
 | Token | Hex | Usage |
 |---|---|---|
-| `primary` | `#1A3C6E` | Brand color. Buttons, active nav, headings on hover, dark backgrounds |
-| `primary-900` | `#091633` | Dark footer, deep brand surfaces |
-| `primary-50` | `#EEF3FA` | Hover backgrounds, tag backgrounds |
-| `accent` | `#F5A623` | Active indicators, highlights, CTAs that need warmth |
-| `accent-50` | `#FEF8EC` | Tag backgrounds, light highlights |
-| `surface` | `#FAFAF8` | Page background — **not pure white** |
-| `ink-primary` | `#1C1C1E` | All body text, headlines |
-| `ink-secondary` | `#6B7280` | Metadata, captions, secondary labels |
-| `border` | `#E5E7EB` | All dividers, card borders, input borders |
+| `primary` | `#00558A` | ITBA blue. Primary buttons, links on hover, eyebrows, block titles, focus ring, selected states |
+| `primary-50` | `#E8F1F8` | Hover backgrounds, soft tags, selected chips |
+| `primary-300` | `#7DB8E3` | The readable blue **on dark** (eyebrows, links and titles in dark mode) |
+| `primary-800` | `#0E2A44` | Deep navy: the navbar, the footer, dark tiles, the profile identity card |
+| `accent` | `#3E97D1` | A lighter sky blue for soft calls to action (`Button variant="accent"`), never a second hue |
+| `surface` | `#F3F5F8` | Page background, a cool off-white tinted toward the blue |
+| `ink-primary` | `#14202E` | Body text and headlines |
+| `ink-secondary` | `#4A5868` | Metadata, captions, form labels, secondary text |
+| `border` | `#D3DCE6` | Dividers, card borders, input borders |
 
-### The off-white rule
-
-`#FAFAF8` instead of `#FFFFFF` as the page background. The slight warmth (a
-whisper of yellow) makes the page feel like paper rather than a screen. Pure
-white against cards also looks flat — the slight contrast between `surface` and
-`bg-white` card gives depth without a heavy shadow.
+Dark mode uses the `night-*` palette through `dark:` variants (`darkMode:
+'class'`): `night-bg #0A1522` page, `night-raised #0E1B2A` alternate
+background, `night-surface #12202F` cards/inputs/menus, `night-border
+#24364A`, `night-muted #9DAEC0` secondary text, `night-text #E8EEF5`,
+`night-navy #0E2A44`. In dark mode, blue text switches to `primary-300`.
 
 ### Color usage rules
 
 ```
 Primary uses:
-  - Primary buttons: bg-primary text-surface
-  - Active nav underline: border-b-2 border-accent
-  - Article card hover: text-primary (headline color shift)
-  - Focus rings: outline-accent (via *:focus-visible)
+  - Primary button (one per view): bg-primary text-white
+  - Eyebrows and block titles: text-primary dark:text-primary-300
+  - Links: ink by default, text-primary on hover
+  - Selected chip / toggle: primary border + primary-50 tint (not a filled primary)
+  - Focus rings: outline #00558A (global *:focus-visible)
 
-Accent uses:
-  - Active filter button: bg-primary (not accent — accent is reserved for indicators)
-  - Event dot on calendar: bg-accent
-  - "Featured" badge secondary indicator
-  - Live preview pulse dot: animate-pulse bg-accent
-  - Active vote button hover: border-accent
+Navy (primary-800) uses:
+  - Navbar and footer background, white text
+  - Dark tiles (the home's Join tile) and the profile identity card
 
 Ink uses:
-  - All readable body text: text-ink-primary
-  - Dates, authors, meta: text-ink-secondary
-  - DO NOT use gray-500 or gray-600 directly — always use ink tokens
+  - Readable text: text-ink-primary / dark:text-night-text
+  - Dates, authors, meta, form labels: text-ink-secondary / dark:text-night-muted
+  - DO NOT use gray-500 or gray-600 directly; always ink or night tokens
 
 Never:
-  - Gradients (gradient-to-r, etc.)
-  - Purple, neon, or bright secondary colors on backgrounds
-  - Text on colored backgrounds (except primary and accent full-opacity buttons)
+  - A second brand hue (amber, purple) in chrome: buttons, nav, headings
+  - Pastel fills with dark text inside data blocks (they turn unreadable in dark
+    mode); colored blocks are solid with white text
+  - Gradients as backgrounds (the only exception is the soft blue glow behind
+    the home hero, home-v4.css)
 ```
 
-### Category color mapping
+### Category colors (newsletter)
 
-When you need per-category color coding (tags, badges), use these Tailwind
-pairs. They are deliberately muted — they complement, not compete with, the
-primary palette:
+Every newsletter category has one solid color, defined once in
+`src/newsletter/utils/categoryColor.ts` (`categoryColor(category)`). The
+category badge, the cover placeholder of a card without an image and the
+article hero all use it, so a category reads the same everywhere:
 
-```js
-const CATEGORY_STYLES = {
-  Academic / Académico:  'bg-primary-100 text-primary-700',
-  Campus:                'bg-accent-50 text-accent-600',
-  Culture / Cultura:     'bg-emerald-50 text-emerald-700',
-  Tech / Tecnología:     'bg-violet-50 text-violet-700',
-  Sports / Deportes:     'bg-orange-50 text-orange-700',
-  General:               'bg-border text-ink-secondary',
-}
+```ts
+Académico #00558A · Campus #B45309 · Cultura #047857 · Tecnología #6D28D9
+Deportes #C2410C · Organizaciones #0369A1 · General #475569 (fallback)
 ```
+
+The badge is `Badge tone={null}` with the color pair in `className`
+(`self-start`, so it never stretches in a flex column). An article's
+`colorScheme` no longer drives the placeholder; the category does.
+
+### Subject and department colors
+
+- **Scheduler subjects**: `subject_color_1..10` (Tailwind) and
+  `--subject-color-N` (CSS) are ten solid, distinct colors with white text,
+  readable in both themes: `#00558A #6D28D9 #047857 #A16207 #BE185D #0E7490
+  #4338CA #4D7C0F #A21CAF #C2410C`. Calendar blocks use `text-white` /
+  `text-white/85`.
+- **Departments** (home directory tile): one solid color per department,
+  scoped to `.home-v4` in `home-v4.css`.
 
 ### Shadows
 
-Shadows use the primary color (blue-tinted) rather than gray, tying them to
-the brand:
+Shadows are tinted with the ITBA blue, never Tailwind's gray defaults:
 
 ```js
-card:       '0 1px 3px rgba(26,60,110,0.08), 0 4px 16px rgba(26,60,110,0.06)'
-card-hover: '0 4px 12px rgba(26,60,110,0.12), 0 12px 32px rgba(26,60,110,0.10)'
+card:       '0 1px 3px rgba(0,85,138,0.06), 0 4px 16px rgba(0,85,138,0.06)'
+card-hover: '0 4px 12px rgba(0,85,138,0.10), 0 12px 32px rgba(0,85,138,0.12)'
 ```
-
-Never use `shadow-md` or Tailwind's default shadows — they are gray and look
-generic. Tinted shadows feel intentional.
 
 ---
 
@@ -120,103 +129,77 @@ generic. Tinted shadows feel intentional.
 
 ### Font stack
 
-| Role | Font | Fallbacks | When to use |
-|---|---|---|---|
-| `font-display` | Fraunces | Playfair Display, Georgia, serif | All headlines, logotype, page titles, card headings |
-| `font-body` | Source Sans 3 | Lato, system-ui, sans-serif | All body text, UI labels, button text |
-| `font-mono` | JetBrains Mono | ui-monospace, monospace | Dates, times, category labels, meta info, code |
+| Role | Font | When to use |
+|---|---|---|
+| `font-display` | DM Sans (700–800) | Headlines, page titles, card headings |
+| `font-body` | DM Sans (400–600) | Body text, buttons, tabs, toggles, links, form inputs |
+| `font-mono` | IBM Plex Mono | Eyebrows, badges, dates, metadata, block titles (uppercase) |
+| `font-logo` | Archivo Black | The `CEITBA` wordmark and the fallback avatar initials only |
 
 ### Google Fonts import
 
 ```html
 <link
-  href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,300;1,9..144,600&family=Source+Sans+3:wght@300;400;600&family=JetBrains+Mono:wght@400;500&display=swap"
+  href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&family=IBM+Plex+Mono:wght@400;500;600&family=Archivo+Black&display=swap"
   rel="stylesheet"
 />
 ```
 
-Load with `rel="preconnect"` on both `fonts.googleapis.com` and
-`fonts.gstatic.com` (with `crossorigin`).
+With `rel="preconnect"` on `fonts.googleapis.com` and `fonts.gstatic.com`
+(`crossorigin`).
 
 ### Type scale
 
 ```
-text-label:   12px / lh 1.4 / ls +0.06em  → dates, tags, mono labels
-text-body-sm: 14px / lh 1.7               → captions, secondary text, admin table cells
-text-body:    16px / lh 1.7               → all body copy
-text-body-lg: 18px / lh 1.7               → page subtitles, lead paragraphs
-text-h5:      20px / lh 1.3 / fw 700      → card headlines (secondary)
-text-h4:      24px / lh 1.25 / fw 700     → section headings, modal titles
-text-h3:      30px / lh 1.2  / fw 700     → page sub-headings
-text-h2:      40px / lh 1.15 / fw 800     → featured article titles, section headers
-text-h1:      48px / lh 1.1  / fw 800     → page titles on desktop
-text-display: 56px / lh 1.05 / fw 800     → hero titles (lg breakpoint only)
+text-label:   12px / lh 1.4  / ls +0.06em  → mono labels, dates, badges
+text-body-sm: 14px / lh 1.7                → buttons, links, captions, table cells
+text-body:    16px / lh 1.7                → body copy
+text-body-lg: 18px / lh 1.7                → page subtitles, lead paragraphs
+text-h5:      20px / lh 1.3  / fw 700      → card headlines
+text-h4:      24px / lh 1.25 / fw 700 / ls -0.015em
+text-h3:      30px / lh 1.2  / fw 700 / ls -0.02em
+text-h2:      40px / lh 1.15 / fw 800 / ls -0.03em
+text-h1:      48px / lh 1.12 / fw 800 / ls -0.035em → page titles
+text-display: 56px / lh 1.1  / fw 800 / ls -0.04em  → the largest titles (lg only)
 ```
 
-### Typography rules
+Headlines carry negative letter-spacing: a geometric sans needs it to look
+set rather than typed. Don't go below line-height 1.08 on titles: descenders
+and the hero's brand tag need the room.
 
-**Weight contrast is everything.** Body text at weight 300–400 makes display
-text at weight 700–800 feel commanding. Never use 700 for body copy.
+### When text is mono, and when it isn't
 
-**Line height by role:**
-- Display/headlines: 1.05–1.3 (tight — they need presence)
-- Body text: 1.7 (loose — essential for readability)
-- Labels/mono: 1.4 (medium)
+The mono voice is for **context**, never for things you click or read at
+length:
 
-**Letter spacing:**
-- Mono labels (category tags, uppercase metadata): `tracking-widest` (0.1em) + `uppercase`
-- Headlines: default (0)
-- Body: default (0)
-
-**Never use Inter or Roboto.** They are neutral workhorses — appropriate for
-dashboards, wrong for editorial. The moment you set a headline in Fraunces, the
-page has character.
+| Mono uppercase (`font-mono text-label uppercase tracking-widest`) | Normal text (`font-body`) |
+|---|---|
+| Eyebrows above a page title (blue) | Buttons (sentence case, semibold) |
+| Block titles inside a page: "Pasos", "Ejemplos", a semester group (blue, `text-primary dark:text-primary-300`) | Tabs and toggles |
+| Form labels and data labels (grey, `text-ink-secondary`) | Links, back links ("← Volver a artículos"), breadcrumbs: `font-body text-body-sm font-medium` |
+| Badges and category tags | Navbar items and the sign-in button |
+| Dates and metadata (mono, not uppercase) | Body copy, card excerpts |
 
 ### Practical patterns
 
 ```jsx
-// Page title
-<h1 className="font-display text-h1 lg:text-display font-bold text-ink-primary leading-tight">
-  Título de página
-</h1>
+// Page header: use the kit, don't hand-roll it
+<PageHeader eyebrow={t('…eyebrow')} title={t('…title')} subtitle={t('…subtitle')} action={…} />
 
-// Section subheading
-<h2 className="font-display text-h3 font-bold text-ink-primary">
-  Sección
-</h2>
+// Block title inside a page
+<h2 className="font-mono text-label uppercase tracking-widest text-primary dark:text-primary-300">Pasos</h2>
 
-// Card headline (primary)
-<h2 className="font-display text-h2 font-bold text-ink-primary leading-tight">
-  Artículo destacado
-</h2>
+// Card headline
+<h3 className="font-display text-h5 font-bold text-ink-primary dark:text-night-text line-clamp-2">…</h3>
 
-// Card headline (secondary grid)
-<h3 className="font-display text-h5 font-bold text-ink-primary leading-snug line-clamp-2">
-  Artículo secundario
-</h3>
+// Date / meta
+<time className="font-mono text-label text-ink-secondary dark:text-night-muted">28 jul. 2026</time>
 
-// Body paragraph
-<p className="font-body text-body text-ink-primary leading-[1.75]">
-  Texto del cuerpo…
-</p>
+// Back link
+<Link className="inline-flex items-center min-h-[44px] font-body text-body-sm font-medium text-ink-secondary hover:text-primary">← Volver</Link>
 
-// Date / meta label
-<time className="font-mono text-label text-ink-secondary">
-  28 jul. 2025
-</time>
-
-// Category tag
-<span className="font-mono text-label uppercase tracking-widest px-2 py-0.5 rounded-xs bg-primary-100 text-primary-700">
-  Académico
-</span>
-
-// Logotype (navbar brand)
-<span className="font-display text-h5 font-bold text-primary tracking-tight">
-  ITBA News
-</span>
-<span className="font-mono text-label text-ink-secondary uppercase tracking-widest">
-  Boletín Estudiantil
-</span>
+// Wordmark (Navbar, Footer)
+<span className="font-logo">CE<span>ITBA</span></span>   // "ITBA" sits in a blue tag
 ```
 
 ---
@@ -225,152 +208,102 @@ page has character.
 
 ### Content container
 
-Max width 1120px, centered, with responsive horizontal padding:
-
-```jsx
-// Add to @layer components in index.css:
-.container-content {
-  @apply max-w-content mx-auto px-4 sm:px-6 lg:px-8;
-}
-```
-
-Never exceed 1120px for text content. Reading lines longer than ~75 chars
-fatigue the eye.
+`.container-content` (`max-w-content` = 1120px, `px-4 sm:px-6 lg:px-8`) for
+pages; the home bento uses its own wider `.hv-wrap` (1240px). Never run
+reading text wider than ~75 characters.
 
 ### Section rhythm
 
 ```
 Section vertical padding: py-section-mobile (48px) on mobile, py-section (80px) on desktop
-Card gap: gap-6 (24px)
-Sidebar gap: gap-8 to gap-10 (32–40px)
+Card gap: gap-6 (24px) · bento gap: 16px
+Card padding: p-5 to p-6
 Form field gap: gap-5 (20px)
-Inline meta items: gap-3 or gap-4 (12–16px)
+Inline meta items: gap-3 or gap-4
 ```
 
 ### Breakpoints
 
 ```
-sm:  640px  — single → two column grids, desktop nav appears
-lg:  1024px — two column → three column grids, sidebar layouts
-xl:  1280px — wider sidebars
+sm:  640px   — two-column grids
+     900px   — the navbar's section links move inline (below that: a second row)
+lg:  1024px  — three/four-column grids, sidebar layouts
+xl:  1280px
 ```
 
-### Editorial grid pattern
+### Sticky and overflow
 
-The core layout for article feeds:
+`html`, `body` and `main` use `overflow-x: clip`, **never** `hidden`.
+`overflow-x: hidden` on both `html` and `body` turns `body` into a scroll
+container and silently breaks every `position: sticky` (the navbar). Use
+`clip` for any new horizontal-overflow guard.
 
-```
-Desktop:
-  ┌─────────────────────────────────────────┐
-  │  Featured article (full width)          │
-  └─────────────────────────────────────────┘
-  ┌───────────┐ ┌───────────┐ ┌───────────┐
-  │ Secondary │ │ Secondary │ │ Secondary │
-  └───────────┘ └───────────┘ └───────────┘
+### Page header
 
-Mobile:
-  Single column, featured first.
-```
-
-```jsx
-// Featured
-<ArticleCard article={featured} featured />
-
-// Secondary grid
-<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-  {secondary.map(a => <ArticleCard key={a.id} article={a} />)}
-</div>
-```
+Every top-level page opens with `PageHeader` (`src/components/ui`): an
+optional blue mono eyebrow, the h1 (`font-display font-bold text-h2
+sm:text-h1`), an optional subtitle and an optional action on the right. The
+newsletter has its own `NewsletterPageHeader` with the same eyebrow and title
+plus its sibling links (§6).
 
 ### Home bento grid
 
-The home page (`pages/HomePage.tsx`) is one grid of tiles of different sizes
-instead of stacked sections: it shows every tool and what the CEITBA is in one
-screen, asymmetric rather than a centered hero (§14).
+The home page (`pages/HomePage.tsx`) is one grid of tiles instead of stacked
+sections, styled by `pages/sections/home-v4.css` (scoped to `.home-v4`, CSS
+variables `--hv-*` with a dark set under `html.dark`):
 
 ```
-lg (4 columns)                      sm (2 columns) · mobile: 1 column
-┌───────────┬───────────┐           ┌─────────────┐
-│           │ Scheduler │           │    Hero     │
-│   Hero    ├─────┬─────┤           ├─────────────┤
-│           │News │Bene.│           │  Scheduler  │
-├─────┬─────┼─────┴─────┤           ├──────┬──────┤
-│Apun.│ IA  │   Depts   │           │ News │ Bene │
-├─────┴─────┴───────────┤           ├──────┼──────┤
-│         Join          │           │ Apun │  IA  │
-└───────────────────────┘           ├──────┴──────┤
-                                    │ Depts, Join │
+lg (4 columns)                         sm (2 cols) · mobile (1 col)
+┌───────────┬───────────┐              Hero
+│           │ Combinador│              Combinador
+│   Hero    ├─────┬─────┤              Agenda
+│           │Bene.│Apun.│              Última nota
+├───────────┼─────┴─────┤              Beneficios · Apuntes
+│  Agenda   │ Últ. nota │              IA · Departamentos
+├─────┬─────┼───────────┤              Sumate
+│ IA  │Dept.│  Sumate   │
+└─────┴─────┴───────────┘
 ```
 
-- Every tile is a standard card (§5) through `HomeTile`: `rounded-card`,
-  `border-border`, `shadow-card`, `bg-white dark:bg-night-surface`. Its size
-  comes only from grid spans (`sm:col-span-2`, `lg:row-span-2`…).
-- A tile that is one destination is one link (`HomeTile to`), with the card
-  hover shadow and a mono "Abrir →" foot (`TileCta`). A tile with its own
-  controls (retry, several links) is a `<section>` and its controls stay
-  separate.
-- Two tiles carry color: the hero (`bg-primary-50 dark:bg-night-navy`, with the
-  page's one `primary` button) and the scheduler, the most used tool
-  (`bg-primary dark:bg-primary-700`, `HomeTile brand`, a decorative week drawn
-  with the `subject_color_*` tokens). The rest stay white so color keeps
-  meaning. Join uses the `accent` button, not a second `primary`.
-- Data tiles (benefits, departments) keep the three states of §8 inside the
-  tile: skeletons, `ErrorState compact` with retry, then the list.
-- Gated tools (Apuntes, AI assistants) may be absent: the departments tile
-  spans what is left of its row and a lone gated tile takes the whole `sm` row,
-  so the grid never shows a hole.
+- Every tile goes through `HomeTile` (`hv-tile`: 24px corners, white /
+  `night-surface`, a `tone` of `surface | accent | soft | dark`). A tile that is
+  one destination is one link (`HomeTile to`) with the round ↗ `TileBadge`; a
+  tile with its own controls is a `<section>`.
+- Below `lg`, CSS `order` moves the tiles students use most to the top: hero,
+  combinador, then agenda and the latest note.
+- Each tile fills its height with real content: the scheduler's week, subject
+  chips with ITBA codes sliding in the Apuntes tile, the AI tile's
+  self-playing chat, the departments directory. Animations stop under
+  `prefers-reduced-motion`.
+- Data tiles keep the three states of §8 inside the tile.
+- Gated tiles (Apuntes, AI) may be absent: the neighbour spans the row so the
+  grid never shows a hole.
+- The closing "¿Querés ser parte?" tile is navy, with its buttons right under
+  the copy and the big translucent `CEITBA` mark in the bottom corner.
 
 ---
 
 ## 5. Card patterns
 
-Cards are the primary content unit. Every card follows the same construction rules.
+Cards are the main content unit outside the home.
 
 ### Anatomy
 
 ```
-border border-border       ← always, never borderless
-rounded-card (6px)         ← consistent, never round, never square
-bg-white                   ← white on surface (#FAFAF8), creates subtle lift
-shadow-card                ← brand-tinted shadow (not generic gray)
-hover:shadow-card-hover    ← transition on hover, not on active
-overflow-hidden            ← required for rounded corners on image
+border border-border dark:border-night-border   ← always
+rounded-card (16px)                             ← cards; controls use rounded-xs (8px)
+bg-white dark:bg-night-surface                  ← white on the cool surface
+shadow-card → hover:shadow-card-hover           ← blue-tinted; optional hover lift (-translate-y-0.5)
+overflow-hidden                                 ← for the cover
 ```
 
-### Featured article card
+### Article card
 
 ```jsx
-<article className="rounded-card border border-border bg-white overflow-hidden shadow-card hover:shadow-card-hover transition-shadow duration-200 flex flex-col lg:flex-row">
-  {/* Left: cover media (image or geo fill) — 50% width on desktop */}
-  <div className="h-56 lg:h-auto lg:w-1/2 shrink-0">
-    {/* image or geometric fill */}
-  </div>
-
-  {/* Right: content */}
-  <div className="p-6 lg:p-10 flex flex-col justify-between gap-4">
-    <div className="flex flex-col gap-3">
-      <CategoryBadge />
-      <h2 className="font-display text-h2 font-bold">Headline</h2>
-      <p className="font-body text-body text-ink-secondary line-clamp-3">Excerpt</p>
-    </div>
-    <footer className="flex items-center gap-4 pt-2 border-t border-border text-ink-secondary">
-      <time className="font-mono text-label">Date</time>
-      <span>·</span>
-      <span className="font-body text-body-sm">Author</span>
-    </footer>
-  </div>
-</article>
-```
-
-### Standard grid card
-
-```jsx
-<article className="rounded-card border border-border bg-white overflow-hidden shadow-card hover:shadow-card-hover transition-shadow duration-200 flex flex-col">
-  {/* Cover: fixed height */}
-  <div className="h-44">{/* image or geo fill */}</div>
-
+<article className="rounded-card border border-border bg-white dark:bg-night-surface overflow-hidden shadow-card hover:shadow-card-hover transition-shadow duration-200 flex flex-col">
+  <CoverMedia coverImage={…} category={category} className="h-44" />
   <div className="p-5 flex flex-col gap-3 flex-1">
-    <CategoryBadge />
+    <CategoryBadge category={category} />
     <h3 className="font-display text-h5 font-bold line-clamp-2">Headline</h3>
     <p className="font-body text-body-sm text-ink-secondary line-clamp-2 flex-1">Excerpt</p>
     <footer className="flex items-center gap-3 pt-2 border-t border-border mt-auto text-ink-secondary">
@@ -382,82 +315,63 @@ overflow-hidden            ← required for rounded corners on image
 </article>
 ```
 
-### Geometric cover fill (when no image)
+The featured variant puts the cover on the left half from `lg:` up.
 
-Use CSS shapes instead of placeholder images. This is a firm anti-rule: no
-Unsplash, no Lorem Picsum, no generic stock photos as placeholders.
+### Cover without an image
 
-```jsx
-// Map content category to a background color
-const GEO_BG = {
-  blue:   'bg-primary-500',
-  amber:  'bg-accent-400',
-  green:  'bg-emerald-600',
-  violet: 'bg-violet-600',
-}
+A card without a cover image shows a block in the category color
+(`categoryColor(category)`, §2) with a few faint white shapes. No stock photos, no Unsplash or Lorem Picsum
+placeholders.
 
-// Render layered abstract shapes
-<div className={`relative overflow-hidden ${GEO_BG[scheme]}`}>
-  <div className="absolute inset-0 opacity-20">
-    <div className="absolute top-[-20%] right-[-10%] w-2/3 h-2/3 rounded-full bg-white/30" />
-    <div className="absolute bottom-[-15%] left-[-5%] w-1/2 h-1/2 rotate-45 bg-white/20" />
-    <div className="absolute top-1/3 left-1/4 w-1/3 h-1/3 rounded-xs rotate-12 bg-black/10" />
-  </div>
-  <div className="absolute inset-0 bg-linear-to-br from-black/0 to-black/25" />
-</div>
-```
+### Data cards (benefits, steps, examples)
 
-The gradient overlay (`from-black/0 to-black/25`) ensures text overlaid on the
-fill is always readable.
+Benefits: the category as a normal-case pill, the price as a blue tag, the CTA
+as normal text. Numbered steps use a blue square with the number; example
+prompts are blue chat bubbles.
 
 ---
 
 ## 6. Navigation patterns
 
-### Public navbar (sticky)
+### Navbar (one for every page, sticky)
+
+`components/Navbar.tsx`, styled in `home-v4.css` (`.hv-nav`):
 
 ```
-Height: h-16 (64px)
-Background: bg-surface/95 backdrop-blur-xs (frosted glass effect)
-Border: border-b border-border
-Position: sticky top-0 z-40
+Background: navy (#0E2A44) in both themes, white text, 1px bottom line
+Position:   sticky top-0 z-40 (works because of overflow-x: clip, §4)
+Left:       the CEITBA wordmark (font-logo, "ITBA" in a blue tag) → home
+Center:     section links (Beneficios, Horarios, Newsletter, Apuntes…), inline from 900px
+Right:      language (shows the other code, ES/EN), theme, AuthMenu
 ```
 
-**Logotype:** Two-line, `font-display` name above `font-mono text-label` tagline.
-Never a single word mark — the tagline grounds the brand.
+- There is **no "Inicio" link**: the wordmark is the way home.
+- Under 900px the section links become a second row under the bar
+  (`.hv-nav--sub`), scrolling horizontally. That row is not sticky.
+- The sign-in button (`hv-btn hv-btn--solid hv-nav__signin`) has a fixed
+  156px width with a centered, normal-case label so switching language doesn't
+  shift the bar.
+- The active section is marked on its link; never a background block.
 
-**Active state:** `border-b-2 border-accent pb-0.5` — an amber underline.
-Not background-based, not bold-weight — just a precise accent line.
+### Footer
 
-**Mobile hamburger → slide-in drawer:**
-- Drawer slides from the right (`animate-slide-in`)
-- `bg-surface/95` not `bg-white` (matches navbar)
-- Body scroll locked while open (`overflow: hidden`)
-- Closes on Escape, backdrop click, and route change
-- Focus-traps to first link on open
-
-```jsx
-// Drawer: right-side slide-in
-<div className="fixed top-0 right-0 z-50 h-full w-72 bg-surface shadow-xl ...
-  transition-transform duration-250
-  ${open ? 'translate-x-0 animate-slide-in' : 'translate-x-full'}">
-```
+`components/Footer.tsx` (`.hv-footer`): navy, the wordmark, the legal line in
+mono, the section links as normal text and the social icons.
 
 ### Navigation depth: one bar, then the page
 
-The site has exactly one navigation bar: the Navbar (sections: Beneficios,
-Horarios, Newsletter, Apuntes; brand → home). Nothing stacks under it — no
-section bars, no sticky sub-tab bars. A page carries its own context in its
-header:
+The site has exactly one navigation bar: the Navbar. Nothing stacks under it
+on desktop: no section bars, no sticky sub-tab bars. A page carries its own
+context in its header:
 
 - **Sibling pages** (newsletter: Artículos · Eventos · Organizaciones) are
-  plain links under the page title (`NewsletterPageHeader`), current one in
-  bold. Never a second bar.
+  plain links under the page title (`NewsletterPageHeader`), the current one
+  in semibold. Never a second bar.
 - **Context and switches** (the scheduler's career and plan) live in the page
   title area: "← Elegir otra carrera", the career as h1, the plan as a
   segmented control.
-- **Secondary pages** (saved schedules, compare, share) start with a
-  "← Combinador de horarios" back link.
+- **Secondary pages** (saved schedules, compare, share, an article) start with
+  a back link in normal text ("← Combinador de horarios").
 - **Tabs** (`Tabs`, underline) appear at most once per page and only switch
   views of the same thing (Materias / Adicionales / Calendario; the
   `/manage` and newsletter-admin sections, URL-driven).
@@ -485,6 +399,7 @@ with a backwards-compatible prop; don't fork it locally.
 
 | Need | Use |
 |---|---|
+| Page title area | `<PageHeader eyebrow title subtitle action>` |
 | Button / link that looks like one | `<Button variant size loading pressed textCase>` / `buttonClass()` |
 | Icon-only control (×, arrows, zoom) | `<IconButton aria-label>` + `CloseIcon` |
 | Form field | `<Field label hint error>` + `inputClass/selectClass/textareaClass` |
@@ -499,22 +414,23 @@ with a backwards-compatible prop; don't fork it locally.
 
 ### Buttons
 
-Mono uppercase labels (`font-mono text-label uppercase tracking-widest`),
-`rounded-xs`, 44px tall. Variants:
+Sentence-case DM Sans labels (`font-body text-body-sm font-semibold`),
+`rounded-xs` (8px), 44px tall. Variants:
 
 | Variant | For |
 |---|---|
-| `primary` | The one main action of a view. Never two in the same view. |
+| `primary` | The one main action of a view (`bg-primary text-white`). Never two in the same view. |
 | `outline` | Secondary actions. |
 | `ghost` | Cancel and low-emphasis actions. |
 | `dangerGhost` | Entry point to a destructive action (opens the confirmation). |
 | `danger` | Confirming an irreversible action, inside `ConfirmDialog` only. |
-| `accent` | Rare warm call to action (e.g. sending the digest). |
+| `accent` | Rare soft call to action (sky-blue tint, e.g. sending the digest). |
 
 Rules:
 - **Minimum touch target: 44px** on all interactive elements. `size="sm"` is
   for dense admin tables and toolbars: still 44px on touch, 36px from `sm:` up.
-- Use `rounded-xs` (2px) not `rounded-sm` (4px) or `rounded-lg`. Subtle rounding is editorial, heavy rounding is SaaS.
+- Every enabled button, `[role=button]`, `summary`, `select` and
+  `label[for]` gets `cursor: pointer` from the base layer; don't remove it.
 - Busy buttons show "…" (`loading`) and are disabled; that's the only place a
   loading indicator isn't a skeleton.
 - A disabled button always has visible text nearby saying why (never only a
@@ -524,34 +440,27 @@ Rules:
 - A multi-select of chips (e.g. the professors of a review) is `outline`
   buttons with `pressed`: the selected ones get a primary border and tint,
   never the filled `primary`, and keep a ✓ so selection isn't colour alone.
-  `textCase="text"` sets the label in body type when it is content (a name)
-  rather than a command; don't override the kit's typography with `!` classes.
+  `textCase="text"` sets the label in regular weight when it is content (a
+  name) rather than a command; don't override the kit's typography with `!`
+  classes.
 
 ### Form inputs
 
-`inputClass({ invalid })`: 44px, white field, `border-border`, primary border +
-ring on focus, red border when invalid. Wrap in `<Field>` so label, hint and
-error are wired to the control (`aria-describedby`, `aria-invalid`).
+`inputClass({ invalid })`: 44px, white / `night-surface` field,
+`border-border`, primary border + ring on focus, red border when invalid,
+`rounded-xs`. Wrap in `<Field>` so label (grey mono), hint and error are wired
+to the control (`aria-describedby`, `aria-invalid`).
 
-Never use `:focus` — always `:focus-visible` (keyboard-only ring). Exception:
-inputs, where `:focus` is appropriate since keyboard and mouse users both need
-to know which input is active.
+Never use `:focus` for rings; always `:focus-visible` (keyboard-only ring).
+Exception: inputs, where `:focus` is appropriate since keyboard and mouse
+users both need to know which input is active.
 
-### Filter/tab toggles
+### Toggles and tabs
 
-```jsx
-// Toggle group (e.g. Status: Published | Draft)
-<div className="flex rounded-xs border border-border overflow-hidden">
-  {options.map(opt => (
-    <button className={`flex-1 min-h-[36px] font-mono text-label uppercase tracking-widest transition-colors duration-150 ${active === opt ? 'bg-primary text-white' : 'text-ink-secondary hover:bg-surface'}`}>
-      {opt}
-    </button>
-  ))}
-</div>
-```
-
-The `overflow-hidden` on the container clips the individual button borders at
-the edges, creating a single unified component feel.
+`ToggleGroup`: segmented control or chips, `font-body text-body-sm
+font-medium`, white / `night-surface` background, the active option filled
+`primary`. `Tabs`: sentence-case labels, the active one `font-semibold` with
+a primary underline.
 
 ---
 
@@ -602,7 +511,7 @@ message or `e.message` (log those to the console instead).
 
 ## 9. Animation and motion
 
-Minimal, purposeful. Every animation serves a function — it does not decorate.
+Minimal, purposeful. Every animation serves a function.
 
 ### Keyframes to define
 
@@ -630,6 +539,7 @@ keyframes: {
 |---|---|---|
 | Content loads (cards, lists) | `animate-fade-in` | 300ms ease-out |
 | Drawer/modal opens | `animate-slide-in` | 250ms ease-out |
+| Notice that enters from below (scheduler corrections) | `animate-slide-up` | 400ms ease-out |
 | Skeleton loader | `animate-shimmer` | 1.4s infinite linear |
 | Card hover | `transition-shadow duration-200` | — |
 | Button/link hover | `transition-colors duration-150` | — |
@@ -639,8 +549,12 @@ keyframes: {
 
 - Page transitions (jarring in SPAs, not worth the complexity)
 - Staggered list animations (too playful for editorial)
-- Scroll-triggered reveals (adds JS complexity, no editorial benefit)
-- Scale transforms on hover (feels SaaS, not editorial)
+- Scroll-triggered reveals (adds JS complexity, no benefit)
+- Scale transforms on hover (use the shadow, at most a 2px lift)
+
+The home tiles have a few ambient loops (the hero word, the Apuntes marquee,
+the AI chat). They are decoration only (`aria-hidden`), slow, and stop under
+`prefers-reduced-motion: reduce`.
 
 ---
 
@@ -653,12 +567,12 @@ Every interactive element must be keyboard accessible and screen-reader friendly
 ```css
 /* Global in @layer base */
 *:focus-visible {
-  outline: 2px solid #F5A623;   /* accent color */
+  outline: 2px solid #00558A;   /* ITBA blue */
   outline-offset: 2px;
 }
 ```
 
-Amber focus rings are both accessible (high contrast) and brand-consistent.
+ITBA-blue focus rings are high contrast on the light surface and brand-consistent (`primary-300` reads on dark backgrounds).
 
 ### ARIA patterns
 
@@ -712,7 +626,7 @@ The admin is a different context but stays in the same brand family.
 
 One admin language: Administración (`/manage/:area`, staff) and the writers'
 area (`/newsletter/mine`, "Mis publicaciones", anyone signed in) render inside
-the site's Navbar and Footer with a Fraunces page title. The URL is the
+the site's Navbar and Footer with a `PageHeader` title. The URL is the
 source of truth (reload and deep links keep the place). No separate sign-in
 page or sign-out: the site account menu handles the session, with one
 "Administración" entry for staff. Users who can't access an area get an
@@ -820,144 +734,77 @@ When the product is multilingual, make these commitments from day one:
 3. Date formatting uses `toLocaleDateString(i18n.language === 'en' ? 'en-US' : 'es-AR', ...)` — never hardcode a locale.
 4. Category/tag names that appear in data AND UI get their own translation key
    (`categories.Académico → "Academic"`).
-5. The language toggle lives in the navbar, always visible. `font-mono text-label uppercase` button showing the *other* language code (ES / EN).
+5. The language toggle lives in the navbar, always visible. button showing the *other* language code (ES / EN), fixed width so the bar does not shift.
 
 ---
 
 ## 14. Anti-rules (what to actively avoid)
 
-These are failure modes that will make the design feel generic or wrong.
-
 | Rule | Reason |
 |---|---|
-| No pure white (`#FFFFFF`) page backgrounds | Feels like a screen, not paper. Use `#FAFAF8`. |
-| No Inter or Roboto | Neutral fonts erase editorial character. |
-| No gradient backgrounds | Gradients signal SaaS, not editorial. |
-| No Unsplash/Lorem Picsum placeholders | Use geometric CSS fills (they're part of the design system). |
-| No default gray Tailwind shadows | Tint shadows with the primary brand color. |
-| No `rounded-lg` or `rounded-full` on cards | Cards are `rounded-card` (6px). Only avatars and toggle handles use full rounding. |
+| No second brand hue in chrome | The site is monochrome ITBA blue; other colors only carry meaning (category, subject, department, status). |
+| No pastel blocks with dark text | Unreadable in dark mode; colored blocks are solid with white text. |
+| No mono uppercase on clickable things | Buttons, tabs, toggles, links and back links are normal text; mono is for context (§3). |
+| No fonts outside the stack | DM Sans, IBM Plex Mono, and Archivo Black for the wordmark only. |
+| No gradient backgrounds | The hero's soft glow is the only one. |
+| No stock-photo placeholders | A card without an image gets its category color (§5). |
+| No default gray Tailwind shadows | Shadows are tinted with the ITBA blue. |
+| No `overflow-x: hidden` on `html`/`body` | It breaks `position: sticky`; use `clip` (§4). |
+| No empty bands in tiles or cards | Fill the height with real content; no generic decoration. |
+| No "Inicio" nav item | The wordmark goes home. |
 | No icon libraries (Heroicons, Lucide package) | Inline SVG only. |
 | No decorative emojis in UI chrome | Emojis are for content, never for navigation or labels. |
-| No centered hero-only homepage layout | Content flows editorially — asymmetric grid, not a billboard. |
-| No `hover:scale-105` on cards | Scale transforms feel SaaS. Use shadow transitions only. |
+| No `hover:scale-105` on cards | Use the shadow transition (and at most a 2px lift). |
 | No staggered entrance animations | One clean `fade-in` per page load. Not per-item. |
 | No hover-only actions or info | Touch and keyboard users can't hover. Actions are always visible; info isn't hidden in `title`. |
 | No raw internal values in the UI | Slugs, enums, ids, `true/false`, CSS variable names, server error text. Show names and translated labels. |
 | No `window.confirm` / `alert` | Use `ConfirmDialog`, `Alert` or `toast`. |
-| No hand-rolled primitives | Buttons, inputs, dialogs, tabs, badges, empty/error/loading states come from `src/components/ui`. |
-| No parallel theming | Dark mode is `dark:` classes with the `night-*` tokens; no global CSS remaps per section. |
+| No hand-rolled primitives | Buttons, inputs, dialogs, tabs, badges, page headers, empty/error/loading states come from `src/components/ui`. |
+| No parallel theming | Dark mode is `dark:` classes with the `night-*` tokens. The exceptions are the scoped `.home-v4` variables (home, navbar, footer) and `.newsletter-scope`. |
 | No mega menus | Navigation is flat: max one level deep. |
-| No full-width colored section bands | Use the editorial flow — same background, content creates the rhythm. |
 
 ---
 
-## 15. Complete tailwind.config.js
+## 15. tailwind.config.js
 
-The app is on Tailwind CSS v4 and still keeps its theme in this JS config, which `index.css` loads with
-`@config` (§16). v4 detects content paths itself, so `content` is only kept for reference, and the
-scheduler's runtime-built `bg-subject_color_N` classes are listed with `@source inline(...)` in
-`index.css` rather than a `safelist`. Unlike v3, a plain `font-*`, `leading-*` or `tracking-*` class
-beats the weight, line height and spacing bundled into a breakpoint `sm:text-h1`-style size, so set
-them per breakpoint when a responsive heading needs the size's own values (e.g.
-`text-h2 lg:text-display font-bold lg:font-extrabold`).
+The app is on Tailwind CSS v4 and keeps its theme in `apps/web/tailwind.config.js`, which `index.css` loads
+with `@config` (§16); that file is the source of truth for every value in §2–§3. v4 detects content paths
+itself, so `content` is only kept for reference, and the scheduler's runtime-built `bg-subject_color_N`
+classes are listed with `@source inline(...)` in `index.css` rather than a `safelist`. Unlike v3, a plain
+`font-*`, `leading-*` or `tracking-*` class beats the weight, line height and spacing bundled into a
+breakpoint `sm:text-h1`-style size, so set them per breakpoint when a responsive heading needs the size's
+own values (e.g. `text-h2 lg:text-display font-bold lg:font-extrabold`).
+
+The parts that define the look:
 
 ```js
-/** @type {import('tailwindcss').Config} */
-export default {
-  content: [
-    './index.html',
-    './src/**/*.{js,jsx,ts,tsx}',
-  ],
-  theme: {
-    extend: {
-      colors: {
-        primary: {
-          DEFAULT: '#1A3C6E',
-          50:  '#EEF3FA',
-          100: '#D5E2F3',
-          200: '#ADC5E7',
-          300: '#7FA1D4',
-          400: '#4D79BC',
-          500: '#1A3C6E',
-          600: '#163462',
-          700: '#122B52',
-          800: '#0E2243',
-          900: '#091633',
-        },
-        accent: {
-          DEFAULT: '#F5A623',
-          50:  '#FEF8EC',
-          100: '#FDEECE',
-          200: '#FBD98E',
-          300: '#F8C150',
-          400: '#F5A623',
-          500: '#E08B05',
-          600: '#B87005',
-          700: '#8C5504',
-          800: '#5F3903',
-          900: '#341F01',
-        },
-        surface: '#FAFAF8',
-        ink: {
-          primary:   '#1C1C1E',
-          secondary: '#6B7280',
-        },
-        border: '#E5E7EB',
-      },
-      fontFamily: {
-        display: ['"Fraunces"', '"Playfair Display"', 'Georgia', 'serif'],
-        body:    ['"Source Sans 3"', 'Lato', 'system-ui', 'sans-serif'],
-        mono:    ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
-      },
-      fontSize: {
-        'body-sm': ['0.875rem', { lineHeight: '1.7' }],
-        'body':    ['1rem',     { lineHeight: '1.7' }],
-        'body-lg': ['1.125rem', { lineHeight: '1.7' }],
-        'label':   ['0.75rem',  { lineHeight: '1.4', letterSpacing: '0.06em' }],
-        'h5': ['1.25rem',  { lineHeight: '1.3', fontWeight: '700' }],
-        'h4': ['1.5rem',   { lineHeight: '1.25', fontWeight: '700' }],
-        'h3': ['1.875rem', { lineHeight: '1.2',  fontWeight: '700' }],
-        'h2': ['2.5rem',   { lineHeight: '1.15', fontWeight: '800' }],
-        'h1': ['3rem',     { lineHeight: '1.1',  fontWeight: '800' }],
-        'display': ['3.5rem', { lineHeight: '1.05', fontWeight: '800' }],
-      },
-      maxWidth: {
-        content: '1120px',
-      },
-      spacing: {
-        section:         '5rem',
-        'section-mobile': '3rem',
-      },
-      boxShadow: {
-        card:       '0 1px 3px rgba(26,60,110,0.08), 0 4px 16px rgba(26,60,110,0.06)',
-        'card-hover': '0 4px 12px rgba(26,60,110,0.12), 0 12px 32px rgba(26,60,110,0.10)',
-      },
-      borderRadius: {
-        card: '0.375rem',
-      },
-      keyframes: {
-        shimmer: {
-          '0%':   { backgroundPosition: '-400px 0' },
-          '100%': { backgroundPosition: '400px 0' },
-        },
-        'fade-in': {
-          '0%':   { opacity: '0', transform: 'translateY(8px)' },
-          '100%': { opacity: '1', transform: 'translateY(0)' },
-        },
-        'slide-in': {
-          '0%':   { transform: 'translateX(100%)' },
-          '100%': { transform: 'translateX(0)' },
-        },
-      },
-      animation: {
-        shimmer:    'shimmer 1.4s infinite linear',
-        'fade-in':  'fade-in 0.3s ease-out both',
-        'slide-in': 'slide-in 0.25s ease-out both',
-      },
-    },
-  },
-  plugins: [],
-}
+darkMode: 'class',
+colors: {
+  primary: { DEFAULT: '#00558A', 50: '#E8F1F8', 100: '#D6E6F2', 200: '#A9CBE4', 300: '#7DB8E3',
+             400: '#2F7FB8', 500: '#00558A', 600: '#004A79', 700: '#003D64', 800: '#0E2A44', 900: '#0A1F33' },
+  accent:  { DEFAULT: '#3E97D1', 50: '#EAF4FB', 100: '#D2E8F7', /* … */ 900: '#0A2C43' },
+  surface: '#F3F5F8',
+  ink: { primary: '#14202E', secondary: '#4A5868' },
+  border: '#D3DCE6',
+  night: { bg: '#0A1522', raised: '#0E1B2A', surface: '#12202F', border: '#24364A',
+           muted: '#9DAEC0', text: '#E8EEF5', navy: '#0E2A44' },
+  subject_color_1: '#00558A', /* … */ subject_color_10: '#C2410C',
+},
+fontFamily: {
+  display: ['"DM Sans"', 'system-ui', 'sans-serif'],
+  body:    ['"DM Sans"', 'system-ui', 'sans-serif'],
+  mono:    ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
+  logo:    ['"Archivo Black"', '"DM Sans"', 'system-ui', 'sans-serif'],
+},
+fontSize: { /* §3 type scale, with negative letter-spacing from h4 up */ },
+maxWidth: { content: '1120px' },
+spacing:  { section: '5rem', 'section-mobile': '3rem' },
+boxShadow: {
+  card:         '0 1px 3px rgba(0,85,138,0.06), 0 4px 16px rgba(0,85,138,0.06)',
+  'card-hover': '0 4px 12px rgba(0,85,138,0.10), 0 12px 32px rgba(0,85,138,0.12)',
+},
+borderRadius: { xs: '0.5rem', card: '1rem' },
+keyframes / animation: shimmer, fade-in, slide-up, slide-in (§9)
 ```
 
 ---
@@ -966,7 +813,6 @@ export default {
 
 ```css
 @import 'tailwindcss';
-
 @config '../tailwind.config.js';
 
 /* Scheduler subject colors are built from an index at runtime. */
@@ -974,48 +820,42 @@ export default {
 
 @layer base {
   html {
-    background-color: #FAFAF8;
-    color: #1C1C1E;
-    font-family: 'Source Sans 3', Lato, system-ui, sans-serif;
+    background-color: #F3F5F8;
+    color: #14202E;
+    font-family: 'DM Sans', system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
   }
+  /* clip, not hidden: hidden on both html and body breaks position: sticky. */
+  html, body { overflow-x: clip; }
 
-  *:focus-visible {
-    outline: 2px solid #F5A623;
-    outline-offset: 2px;
-  }
+  button:not(:disabled), [role='button'], summary, select, label[for] { cursor: pointer; }
 
-  .skeleton {
-    background: linear-gradient(90deg, #e9e9e7 25%, #f0f0ee 50%, #e9e9e7 75%);
-    background-size: 800px 100%;
-    animation: shimmer 1.4s infinite linear;
-  }
+  *:focus-visible { outline: 2px solid #00558A; outline-offset: 2px; }
 }
 
-@layer components {
-  .container-content {
-    @apply max-w-content mx-auto px-4 sm:px-6 lg:px-8;
-  }
+@utility skeleton {
+  background: linear-gradient(90deg, #E3E9F0 25%, #EDF1F6 50%, #E3E9F0 75%);
+  background-size: 800px 100%;
+  animation: shimmer 1.4s infinite linear;
 }
 ```
 
+`html.dark` sets the `night-*` base (background `#0A1522`, text `#E8EEF5`)
+and the dark skeleton. Section styles that need their own variables live in
+scoped files: `pages/sections/home-v4.css` (`.home-v4`: home bento, navbar,
+footer).
+
 ---
 
-## 17. Adapting to a different brand
+## 17. Changing the brand
 
-The system works with any brand color pair. To adapt:
+The system is built so a brand change is a token change:
 
-1. Replace `primary` (`#1A3C6E`) with the brand's main color. Generate the
-   9-stop scale by lightening toward 50 and darkening toward 900.
-2. Replace `accent` (`#F5A623`) with a warm complementary color (amber, coral,
-   gold). Keep it high-energy — this is the highlight color.
-3. Keep `surface` as a slightly off-white tinted toward the primary hue (e.g.
-   a warm brand → `#FAFAF8`, a cool brand → `#F8FAFE`).
-4. Keep `ink` values unchanged — they are neutral and work with any brand.
-5. Keep the fonts. Fraunces + Source Sans 3 is the combination that produces
-   the editorial feel. If licensing is a concern, Playfair Display + Lato is
-   an acceptable substitute.
-
-The architecture of the system (three-font stack, tinted shadows, off-white
-surface, amber accent) is more important than the specific hex values.
+1. Replace the `primary` scale. Keep 300 as the readable tone on dark and 800
+   as the deep navy for the navbar, footer and dark tiles.
+2. Keep `accent` as a lighter tint of the same hue, not a second color.
+3. Keep `surface` a cool off-white tinted toward `primary`, and `ink` neutral.
+4. Update the `--hv-*` variables in `home-v4.css` and the hex values in the
+   `index.css` base layer to match.
+5. Keep the semantic colors (categories, subjects, departments, statuses)
+   distinct from the brand hue and solid enough for white text.

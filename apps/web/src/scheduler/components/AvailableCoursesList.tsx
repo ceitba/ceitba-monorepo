@@ -26,7 +26,7 @@ const QuarterSection: React.FC<{
   return (
     <div className="space-y-2">
       {showTitle && (
-        <h3 className="font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted pt-2">{title}</h3>
+        <h3 className="font-mono text-label uppercase tracking-widest text-primary dark:text-primary-300 pt-2">{title}</h3>
       )}
       <div className={`space-y-2 ${showTitle ? 'ml-2' : ''}`}>
         {subjects.map((course) => {

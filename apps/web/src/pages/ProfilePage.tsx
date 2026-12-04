@@ -6,7 +6,7 @@ import { useThemeContext } from '../context/useThemeContext'
 import { fetchCareersWithPlans, fetchMyProfile, patchMyProfile, type CareerWithPlans, type MeProfile } from '../api/profile'
 import { getSession, patchCachedSession } from '../store/authStore'
 import { safeHttpUrl } from '../utils/url'
-import { ErrorState, Field, Skeleton, SkeletonForm, ToggleGroup, selectClass, toast } from '../components/ui'
+import { ErrorState, Field, PageHeader, Skeleton, SkeletonForm, ToggleGroup, selectClass, toast } from '../components/ui'
 
 export default function ProfilePage() {
   const { t, i18n } = useTranslation()
@@ -68,32 +68,25 @@ export default function ProfilePage() {
 
   return (
     <main id="main-content" tabIndex={-1} className="outline-hidden container-content py-section-mobile lg:py-section">
-      <header className="mb-8">
-        <h1 className="font-display font-bold text-h2 text-ink-primary dark:text-night-text">
-          {t('profile.title')}
-        </h1>
-        <p className="font-body text-body text-ink-secondary dark:text-night-muted mt-1">
-          {t('profile.subtitle')}
-        </p>
-      </header>
+      <PageHeader title={t('profile.title')} subtitle={t('profile.subtitle')} />
 
-      <section className="mb-8 p-5 rounded-card border border-border dark:border-night-border bg-white dark:bg-night-surface flex items-center gap-4">
+      <section className="mb-10 p-6 rounded-card bg-primary-800 text-white flex items-center gap-5">
         {avatarUrl ? (
-          <img src={avatarUrl} alt="" className="w-16 h-16 rounded-full object-cover" />
+          <img src={avatarUrl} alt="" className="w-16 h-16 rounded-full object-cover ring-2 ring-white/30" />
         ) : (
-          <div className="w-16 h-16 rounded-full bg-primary-100 dark:bg-primary-900 flex items-center justify-center font-display font-bold text-h4 text-primary dark:text-primary-200" aria-hidden="true">
-            {(profile.name ?? profile.email).slice(0, 2).toUpperCase()}
+          <div className="w-16 h-16 rounded-xs bg-primary flex items-center justify-center font-logo text-h4 text-white" aria-hidden="true">
+            {(profile.name ?? profile.email).split(/\s+/).map((p) => p[0]).filter(Boolean).slice(0, 2).join('').toUpperCase()}
           </div>
         )}
         <div className="min-w-0">
-          <p className="font-display font-bold text-h4 text-ink-primary dark:text-night-text truncate">
+          <p className="font-display font-bold text-h4 text-white truncate">
             {profile.name ?? profile.email}
           </p>
-          <p className="font-body text-body-sm text-ink-secondary dark:text-night-muted truncate">
+          <p className="font-body text-body-sm text-white/75 truncate">
             {profile.email}
           </p>
           {me?.fileNumber != null && (
-            <p className="font-mono text-label text-ink-secondary dark:text-night-muted mt-1">
+            <p className="font-mono text-label text-primary-300 mt-1">
               {t('profile.fileNumberValue', { number: me.fileNumber })}
             </p>
           )}

@@ -30,7 +30,7 @@ export default function CorrelativasPage() {
 
   return (
     <main id="main-content" tabIndex={-1} className="outline-hidden container-content py-section-mobile lg:py-12">
-      <nav aria-label={t('apuntes.breadcrumbAria')} className="mb-4 font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted flex flex-wrap items-center gap-x-2">
+      <nav aria-label={t('apuntes.breadcrumbAria')} className="mb-4 font-body text-body-sm font-mediumst text-ink-secondary dark:text-night-muted flex flex-wrap items-center gap-x-2">
         <Link to="/apuntes" className="hover:text-primary">{t('apuntes.title')}</Link>
         <span aria-hidden="true">/</span>
         <span>{t('apuntes.corr.title')}</span>

@@ -73,7 +73,7 @@ async function captureSchedule(element: HTMLElement, fullDayNames: Record<string
     left: '-9999px',
     width: '1920px',
     height: '1080px',
-    backgroundColor: '#FAFAF8',
+    backgroundColor: '#F3F5F8',
     padding: '40px',
     overflow: 'hidden',
   })
@@ -245,7 +245,7 @@ export const SchedulerPreview: React.FC<SchedulerPreviewProps> = ({
         useCORS: true,
         allowTaint: true,
         logging: false,
-        backgroundColor: '#FAFAF8',
+        backgroundColor: '#F3F5F8',
         width: 1080,
         height: 1920,
       })
@@ -287,7 +287,7 @@ export const SchedulerPreview: React.FC<SchedulerPreviewProps> = ({
       <div className="bg-white dark:bg-night-surface rounded-card border border-border dark:border-night-border px-4 py-4">
         <div className="flex flex-col md:flex-row md:flex-wrap md:items-start gap-x-8 gap-y-3 mb-4">
           <fieldset className="min-w-0">
-            <legend className="font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted mb-1.5">
+            <legend className="font-mono text-label uppercase tracking-widest text-primary dark:text-primary-300 mb-1.5">
               {t('scheduler.overlapLabel')}
             </legend>
             <div className="inline-flex flex-wrap rounded-xs border border-border dark:border-night-border overflow-hidden">

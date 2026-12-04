@@ -131,7 +131,7 @@ export default function EventsPage() {
                   <button
                     type="button"
                     onClick={() => setSelectedDate(null)}
-                    className="mt-1 min-h-[44px] font-mono text-label text-ink-secondary hover:text-primary transition-colors duration-150 underline underline-offset-2"
+                    className="mt-1 min-h-[44px] font-body text-body-sm font-medium text-ink-secondary hover:text-primary transition-colors duration-150 underline underline-offset-2"
                   >
                     {t('events.clearSelection')}
                   </button>

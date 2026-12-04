@@ -10,7 +10,7 @@ export interface TabItem<T extends string> {
   dotLabel?: string
 }
 
-// The one tab strip for the site: mono uppercase labels with an underline
+// The one tab strip for the site: sentence-case labels with an underline
 // on the active tab, WAI-ARIA tabs semantics (roving tabindex, arrow/Home/End
 // keys). Scrolls sideways on narrow screens instead of wrapping.
 //
@@ -68,9 +68,9 @@ export default function Tabs<T extends string>({
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(it.id)}
             className={[
-              'relative shrink-0 inline-flex items-center gap-2 min-h-[44px] px-4 font-mono text-label uppercase tracking-widest transition-colors duration-150',
+              'relative shrink-0 inline-flex items-center gap-2 min-h-[44px] px-4 font-body text-body-sm font-medium transition-colors duration-150',
               selected
-                ? 'text-primary dark:text-primary-300 font-bold'
+                ? 'text-primary dark:text-primary-300 font-semibold'
                 : 'text-ink-secondary dark:text-night-muted hover:text-ink-primary dark:hover:text-night-text',
             ].join(' ')}
           >
