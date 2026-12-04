@@ -32,7 +32,7 @@ export default function SubjectCard({ subject: s, highlight, showState, style, o
       <span className="flex items-center justify-between gap-1 font-mono text-label text-ink-secondary dark:text-night-muted">
         {s.id}
         {(highlight === 'is-up' || highlight === 'is-down') && (
-          <span className="uppercase tracking-widest text-ink-primary dark:text-night-text">
+          <span className="whitespace-nowrap text-ink-primary dark:text-night-text">
             <span aria-hidden="true">{highlight === 'is-up' ? '↑ ' : '↓ '}</span>{t(highlight === 'is-up' ? 'map.cueUp' : 'map.cueDown')}
           </span>
         )}

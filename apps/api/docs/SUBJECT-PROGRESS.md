@@ -103,7 +103,7 @@ they keep shared wiki contributions.
   `/carrera?plan=…` after Google sign-in.
 - **Views.** Map (desktop default) and List (phones always, desktop on demand; the choice is kept in `localStorage`
   under `career.view`). The map keeps the old Apuntes map's hover/focus highlight of what a Subject needs and
-  unlocks, search, zoom, fit and reset. A highlighted card also says "↑ Requisito" or "↓ Se desbloquea", so the
+  unlocks, search, zoom, fit and reset. A highlighted card also says "↑ Requisito" or "↓ La necesita", so the
   highlight does not rely on color alone, and the search scroll is instant under `prefers-reduced-motion`. The map is
   a named, keyboard-scrollable region. Each card shows its state as a label and a colored left bar. Electives and
   other sections go below; marked Subjects outside the plan are listed under "Fuera de este plan" with "Quitar".

@@ -61,7 +61,7 @@
     "legendUp": "Lo que necesita",
     "legendDown": "Lo que habilita",
     "cueUp": "Requisito",
-    "cueDown": "Se desbloquea",
+    "cueDown": "La necesita",
     "zoomAria": "Zoom del mapa",
     "zoom": "Zoom",
     "zoomIn": "Acercar",
