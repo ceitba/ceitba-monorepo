@@ -103,8 +103,15 @@ export default function PlanView({ planId, signedIn, progress }: { planId: strin
     setClearingError(null)
     const res = await progress.save((current) => [buildChange(current, subjectId, null)], { silent: true })
     setClearingBusy(false)
-    if (res.ok) setConfirmClear(null)
-    else setClearingError(t('save.failed'))
+    if (res.ok) {
+      setConfirmClear(null)
+      // The row that opened the dialog is gone after unmount; keep focus inside the section instead of falling to <body>
+      requestAnimationFrame(() => {
+        if (!document.activeElement || document.activeElement === document.body) {
+          (document.getElementById('career-outside-heading') ?? document.getElementById('main-content'))?.focus()
+        }
+      })
+    } else setClearingError(t('save.failed'))
   }
   // "Sigo cursando" moves the subject to the current term, which the API gives an in-progress row without one
   const stillTaking = (subjectId: string) => {
@@ -162,15 +169,16 @@ export default function PlanView({ planId, signedIn, progress }: { planId: strin
         <RolloverBanner
           items={view.pendingRollover}
           onAnswer={(id, status) => {
-            if (status === 'IN_PROGRESS') stillTaking(id)
-            else if (status === null) {
-              if (view.subjects.has(id)) void dropWithUndo(id)
-              else {
-                const item = view.pendingRollover.find((p) => p.subjectId === id) ?? null
-                setClearingError(null)
-                setConfirmClear(item)
-              }
-            } else setStatus(id, status)
+            if (status === 'IN_PROGRESS') { stillTaking(id); return true }
+            if (status === null) {
+              if (view.subjects.has(id)) { void dropWithUndo(id); return true }
+              const item = view.pendingRollover.find((p) => p.subjectId === id) ?? null
+              setClearingError(null)
+              setConfirmClear(item)
+              return false
+            }
+            setStatus(id, status)
+            return true
           }}
         />
       )}

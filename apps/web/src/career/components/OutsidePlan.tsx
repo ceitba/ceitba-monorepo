@@ -8,7 +8,7 @@ export default function OutsidePlan({ items, onClear }: { items: ProgressInput[]
   const { t } = useTranslation()
   return (
     <section aria-labelledby="career-outside-heading" className="flex flex-col gap-2">
-      <h2 id="career-outside-heading" className="font-display font-bold text-h5 text-ink-primary dark:text-night-text">{t('groups.outside')}</h2>
+      <h2 id="career-outside-heading" tabIndex={-1} className="outline-hidden font-display font-bold text-h5 text-ink-primary dark:text-night-text">{t('groups.outside')}</h2>
       <p className="font-body text-body-sm text-ink-secondary dark:text-night-muted">{t('groups.outsideHint')}</p>
       <ul className="flex flex-col divide-y divide-border dark:divide-night-border rounded-card border border-border dark:border-night-border bg-white dark:bg-night-surface">
         {items.map((i) => (

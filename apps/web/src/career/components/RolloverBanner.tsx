@@ -7,18 +7,17 @@ import { useTermLabel } from './labels'
 // A new term started and these subjects are still marked Cursando from an earlier one. Each answer saves at once, so the banner shrinks as the student answers and goes away with the last one
 export default function RolloverBanner({ items, onAnswer }: {
   items: ProgressInput[]
-  onAnswer: (subjectId: string, status: ProgressStatus | null) => void
+  /** Returns false when the action opens a confirmation dialog instead of removing the row right away */
+  onAnswer: (subjectId: string, status: ProgressStatus | null) => boolean
 }) {
   const { t } = useTranslation()
   const termLabel = useTermLabel()
   const listRef = useRef<HTMLUListElement>(null)
 
   const answer = (idx: number, subjectId: string, status: ProgressStatus | null) => {
-    // Move focus to the next row's first button (or main content when the last row leaves) so keyboard users don't drop to <body>
     const nextRow = listRef.current?.children[idx + 1] ?? listRef.current?.children[idx - 1]
     const nextFocus = nextRow?.querySelector<HTMLElement>('button') ?? document.getElementById('main-content')
-    onAnswer(subjectId, status)
-    if (status !== null || nextFocus) nextFocus?.focus()
+    if (onAnswer(subjectId, status)) nextFocus?.focus()
   }
 
   return (
