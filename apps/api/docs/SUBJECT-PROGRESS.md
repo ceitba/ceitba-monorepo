@@ -56,8 +56,9 @@ these rules:
 | `PUT /v1/me/subject-progress` | same, API keys need `write` | sets or clears up to 200 Subjects in one transaction and returns the full list, same body as GET |
 
 - `PUT` takes `{ "items": [ { "subjectId", "status" } ] }`. `status` is one of the three stored states or `null`,
-  which deletes the row (deleting a Subject with no row is fine). A missing `status` or `""` also reads as `null`,
-  like every optional enum of the API. 1 to 200 items, each `subjectId` at most once. All rows are written with one
+  which deletes the row (deleting a Subject with no row is fine). Only a literal `null` clears: a missing `status`
+  or `""` is a 400 like an unknown state, because reading them as `null` (what every other optional enum of the API
+  does) would let a typo in the key delete the student's progress. 1 to 200 items, each `subjectId` at most once. All rows are written with one
   `DELETE` and one multi-row `INSERT … ON CONFLICT`.
 - Every written row is stamped with the current term (`year`, `period`) from the business clock. That is how "Sigo
   cursando" moves a Subject to the current term. Consequences we accept: a Subject marked Cursando in late July is
@@ -74,7 +75,8 @@ these rules:
 |---|---|---|
 | 400 | `UnknownSubject` | a `subjectId` set to a state is in neither the subject table nor any plan; nothing is written. Clearing (`null`) never checks this, so a row whose Subject left every plan can still be deleted |
 | 400 | `DuplicateSubject` | the same `subjectId` appears twice in one request |
-| 400 | `ValidationError` | empty list, more than 200 items, a blank `subjectId` or an unknown `status` |
+| 400 | `ValidationError` | empty list, more than 200 items or a blank `subjectId` |
+| 400 | `BadRequest` | an unknown, missing or empty `status` |
 | 401 | | no session |
 | 403 | `INSUFFICIENT_SCOPE` | `PUT` with an API key without `write` |
 

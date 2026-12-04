@@ -67,6 +67,17 @@ describe('SubjectProgress', () => {
     expect((await put([{ subjectId: '93.26', status: null }])).status).toBe(200);
   });
 
+  // Only a literal null clears a row. I check that a typo in the key or an empty string is a 400 and keeps the saved state
+  test('aMissingOrEmptyStatusIs400AndKeepsTheRow', async () => {
+    await put([{ subjectId: '93.26', status: 'PASSED' }]);
+    const missing = await put([{ subjectId: '93.26', staus: 'PASSED' }]);
+    expect(missing.status).toBe(400);
+    // I answer the same error as an unknown status value like APROBADA
+    expect(missing.json.error).toBe((await put([{ subjectId: '93.26', status: 'APROBADA' }])).json.error);
+    expect((await put([{ subjectId: '93.26', status: '' }])).status).toBe(400);
+    expect((await get()).json.items).toMatchObject([{ subjectId: '93.26', status: 'PASSED' }]);
+  });
+
   // A subject can leave every plan after the student marked it. I check the student can still clear that row
   test('aRowWhoseSubjectIsNoLongerKnownCanStillBeCleared', async () => {
     await put([{ subjectId: '93.26', status: 'PASSED' }]);
