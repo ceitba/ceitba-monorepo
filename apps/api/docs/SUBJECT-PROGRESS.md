@@ -99,8 +99,9 @@ they keep shared wiki contributions.
   `?plan=`. A plan id missing from `GET /v1/careers/plans` shows "No encontramos ese plan" (the subjects and
   requirements routes answer empty for an unknown plan, so they can't tell it apart). A signed-in student without a
   profile plan is offered "Guardar como mi plan" (`PATCH /v1/me/profile`), and the first save that marks a Subject
-  saves the plan for them, so Carrera in the navbar opens it with their progress next time. A profile plan that is
-  already set is never replaced by browsing another plan.
+  saves the plan for them, so Carrera in the navbar opens it with their progress next time. A student without a
+  profile plan who already has marks sees "Ya tenés N materias marcadas" above the picker, and the plan they pick
+  from there is saved right away. A profile plan that is already set is never replaced by browsing another plan.
 - **Signed out.** The plan shows without states, with a "Iniciá sesión" prompt that comes back to the same
   `/carrera?plan=…` after Google sign-in.
 - **Views.** Map (desktop default) and List (phones always, desktop on demand; the choice is kept in `localStorage`

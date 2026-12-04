@@ -8,6 +8,8 @@
     "chooseCareer": "Choose a career",
     "choosePlan": "Choose a plan",
     "intro": "Choose your career and plan to see its subjects and prerequisites.",
+    "pickToSee_one": "You already marked {{count}} subject. Pick your career and plan to see it: we save it as your plan, so next time Carrera opens straight there.",
+    "pickToSee_other": "You already marked {{count}} subjects. Pick your career and plan to see them: we save it as your plan, so next time Carrera opens straight there.",
     "save": "Save as my plan",
     "saved": "We saved {{plan}} as your plan.",
     "adopted": "We saved {{plan}} as your plan, so Carrera opens straight here with your progress.",

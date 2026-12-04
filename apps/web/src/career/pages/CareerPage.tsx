@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 import { fetchCareersWithPlans, patchMyProfile, type CareerWithPlans } from '@/api/profile'
-import { Button, ErrorState, LoadingRegion, Skeleton, toast } from '@/components/ui'
+import { Alert, Button, ErrorState, LoadingRegion, Skeleton, toast } from '@/components/ui'
 import { useAuth } from '@/hooks/useAuth'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { patchCachedSession } from '@/store/authStore'
 import PlanPicker from '../components/PlanPicker'
 import PlanView from '../components/PlanView'
 import { CAREER_BASE } from '../paths'
+import { fetchProgress } from '../api/progress'
 
 // The /carrera page. The plan comes from ?plan=, else the signed-in student's profile, else the picker
 export default function CareerPage() {
@@ -31,6 +32,16 @@ export default function CareerPage() {
   }, [careersTick])
 
   const planId = params.get('plan') ?? profile?.plan ?? null
+
+  // Progress is saved per student, not per plan, so a student without a profile plan can have marks and still land on the picker. I count them to tell the student to pick their plan
+  const [markedCount, setMarkedCount] = useState(0)
+  const askForPlan = !!profile && !profile.plan && !planId
+  useEffect(() => {
+    if (!askForPlan) return
+    let cancelled = false
+    fetchProgress().then((items) => { if (!cancelled) setMarkedCount(items.length) }).catch((e) => console.error(e))
+    return () => { cancelled = true }
+  }, [askForPlan])
   const choose = (id: string) => setParams({ plan: id })
   // The subjects and requirements routes answer empty for an unknown plan, so I check the id against the careers list
   const owner = planId && careers ? careers.find((c) => c.plans.some((p) => p.id === planId)) : undefined
@@ -53,6 +64,11 @@ export default function CareerPage() {
   }
   // A student with no plan in their profile marked progress on this one, so I save it as theirs. Without it, Carrera in the navbar opened the picker and their progress looked lost. A profile plan that is already set is never replaced
   const adoptOnMark = profile && !profile.plan ? () => { void saveAsMine(true) } : undefined
+  // The notice above the picker promises the same for a student who already has marks, so picking a plan from it saves it right away
+  useEffect(() => {
+    if (profile && !profile.plan && markedCount > 0 && owner) void saveAsMine(true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [owner?.id, planId, markedCount])
 
   return (
     <main id="main-content" tabIndex={-1} className="outline-hidden container-content py-section-mobile lg:py-12">
@@ -77,9 +93,11 @@ export default function CareerPage() {
           <Skeleton className="h-[50vh] rounded-card!" />
         </LoadingRegion>
       )}
-      {careers && !authLoading && !planId && (
+      {careers && !authLoading && !planId && (askForPlan && markedCount > 0 ? (
+        <Alert>{t('picker.pickToSee', { count: markedCount })}</Alert>
+      ) : (
         <p className="font-body text-body text-ink-secondary dark:text-night-muted">{t('picker.intro')}</p>
-      )}
+      ))}
       {careers && !authLoading && planId && !owner && (
         <ErrorState title={t('unknownPlan.title')} message={t('unknownPlan.body', { plan: planId })} backTo={CAREER_BASE} backLabel={t('unknownPlan.back')} />
       )}
