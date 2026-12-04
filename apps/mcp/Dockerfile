@@ -11,6 +11,7 @@ COPY package.json bun.lock ./
 COPY apps/web/package.json apps/web/
 COPY apps/mcp/package.json apps/mcp/
 COPY packages/scheduler-core/package.json packages/scheduler-core/
+COPY packages/career-core/package.json packages/career-core/
 RUN bun install --frozen-lockfile --production --filter '@ceitba/mcp'
 
 COPY packages/scheduler-core/src packages/scheduler-core/src
