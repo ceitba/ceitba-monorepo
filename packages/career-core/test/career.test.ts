@@ -51,6 +51,15 @@ describe("subject states", () => {
     expect(v.subjects.get("A")!.year).toBe(1);
     expect(v.subjects.get("A")!.credits).toBe(6);
   });
+
+  // In S10 Rev18 Simulación de Sistemas needs 72.34 in one orientation and 72.38 in another. I keep the union, so Carrera never says a student can take a subject that some orientation still blocks
+  test("a repeated subject needs the prerequisites of every entry", () => {
+    const plan = [entry("X", 1, 1), entry("Y", 1, 1), entry("A", 2, 1, ["X"]), entry("A", 2, 1, ["Y"], { section: "Orientación" })];
+    const v = computeCareerView(plan, [], [mark("X", "PASSED")], TODAY);
+    expect(v.subjects.get("A")!.prerequisites).toEqual(["X", "Y"]);
+    expect(v.subjects.get("A")!.state).toBe("BLOCKED");
+    expect(v.subjects.get("A")!.missingPrerequisites).toEqual(["Y"]);
+  });
 });
 
 describe("credits", () => {

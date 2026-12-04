@@ -34,7 +34,11 @@ Code:
 `computeCareerView(planEntries, requirements, progress, today)` in `packages/career-core` is the single source of
 these rules:
 
-- A Subject repeated in a Plan keeps its first entry, in plan order. Prerequisites that are not in the Plan, and a
+- A Subject repeated in a Plan keeps its first entry, in plan order, for its name, credits, term and section. Its
+  prerequisites are the union of every entry's, like the old Apuntes map. Some Plans give a Subject different
+  prerequisites per orientation (S10 Rev18 has 9, e.g. 72.25 needs 72.34 or 72.38 depending on it). Carrera does not
+  know the student's orientation, so the union may show a Subject `BLOCKED` that the student's orientation allows,
+  but it never shows one `AVAILABLE` that some orientation still blocks. Prerequisites that are not in the Plan, and a
   Subject listing itself, are ignored.
 - An unmarked Subject is `AVAILABLE` when every in-plan prerequisite is `FINAL_PENDING` or `PASSED` and the passed
   credits reach its `creditsRequired`; otherwise `BLOCKED`, with the missing prerequisites and credits.
@@ -42,6 +46,9 @@ these rules:
   one outside it the credits of its progress row; unknown credits count 0.
 - An elective group (from `GET /v1/plans/{planId}/requirements`) still owes `required - passed credits of PASSED
   Subjects listed in its section`, never below 0. A repeated Subject counts for every section the Plan lists it in.
+  Orientation groups share most of their Subjects (in S10 Rev18 most electives are listed under "Electivas" first,
+  then under each orientation's groups), so counting only the first entry would leave every orientation group owing
+  its full credits forever.
 - Curricular Subjects (year > 0) go in year/term columns (a missing or 0 term goes to term 1), ordered with a few
   barycenter sweeps so prerequisite lines cross less. The rest are grouped by section, sections and their Subjects in
   plan order, with Subjects that have no section last.
