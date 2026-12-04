@@ -407,7 +407,7 @@ const WeeklyCalendar: React.FC<WeeklyCalendarProps> = ({ blocks: selectedBlocks,
                       type="button"
                       onClick={() => setForm({ block })}
                       aria-label={t('settings.editBlockAria', { day: t(`daysFull.${block.day}`), range, label: block.label ?? '' })}
-                      className={`absolute inset-x-0 flex items-center justify-center gap-1 hover:brightness-95 text-ink-primary cursor-pointer transition-[filter] px-1 z-10 select-none ${getBlockColor(blockKey(block))}`}
+                      className={`absolute inset-x-0 flex items-center justify-center gap-1 hover:brightness-95 text-[#1C1C1E] cursor-pointer transition-[filter] px-1 z-10 select-none ${getBlockColor(blockKey(block))}`}
                       style={{
                         top: `${top}px`,
                         height: `${height}px`,
@@ -439,7 +439,7 @@ const WeeklyCalendar: React.FC<WeeklyCalendarProps> = ({ blocks: selectedBlocks,
                     className={`absolute inset-x-0 z-20 pointer-events-none flex flex-col items-center justify-center text-center rounded-xs ${
                       selectionOverlaps
                         ? 'bg-red-100/90 border-2 border-dashed border-red-400 text-red-800'
-                        : 'bg-primary-100 text-ink-primary'
+                        : 'bg-primary-100 text-[#1C1C1E]'
                     }`}
                     style={{
                       top: `${(selectionRange.from - FIRST_HOUR) * CELL}px`,

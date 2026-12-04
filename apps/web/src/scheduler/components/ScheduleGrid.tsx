@@ -106,11 +106,12 @@ const ScheduleGrid: React.FC<ScheduleGridProps> = ({ slots, blockedTimes = [] })
   }
 
   // Class blocks use the pastel subject colors in both themes, so their
-  // text stays ink (no dark: variant).
+  // text stays dark. A literal color, not text-ink-primary: index.css remaps
+  // that class to a light color in dark mode.
   const renderBlock = (slot: GroupedSlot) => {
     const content = (
       <>
-        <div className="font-body font-semibold text-ink-primary text-center truncate sm:overflow-visible sm:whitespace-normal mb-1">
+        <div className="font-body font-semibold text-[#1C1C1E] text-center truncate sm:overflow-visible sm:whitespace-normal mb-1">
           {slot.subject}
         </div>
         <div className="space-y-0.5 text-ink-primary/80 text-center text-[11px]">

@@ -962,6 +962,11 @@ export default {
 }
 ```
 
+- Horizontal-overflow guards on `html`, `body` and `main` use `overflow-x: clip`, never `hidden`: `hidden` on both
+  `html` and `body` turns `body` into a scroll container and silently breaks every `position: sticky` (the navbar).
+- The base layer gives `cursor: pointer` back to enabled buttons, `[role=button]`, `summary`, `select` and
+  `label[for]` (Tailwind v4's preflight removes it). Don't remove it.
+
 ---
 
 ## 17. Adapting to a different brand

@@ -82,7 +82,7 @@ export default function ProfilePage() {
           <img src={avatarUrl} alt="" className="w-16 h-16 rounded-full object-cover" />
         ) : (
           <div className="w-16 h-16 rounded-full bg-primary-100 dark:bg-primary-900 flex items-center justify-center font-display font-bold text-h4 text-primary dark:text-primary-200" aria-hidden="true">
-            {(profile.name ?? profile.email).slice(0, 2).toUpperCase()}
+            {(profile.name ?? profile.email).split(/\s+/).map((p) => p[0]).filter(Boolean).slice(0, 2).join('').toUpperCase()}
           </div>
         )}
         <div className="min-w-0">
