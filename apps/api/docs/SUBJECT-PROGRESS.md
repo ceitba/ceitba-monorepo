@@ -43,7 +43,8 @@ these rules:
 - An elective group (from `GET /v1/plans/{planId}/requirements`) still owes `required - passed credits of PASSED
   Subjects listed in its section`, never below 0. A repeated Subject counts for every section the Plan lists it in.
 - Curricular Subjects (year > 0) go in year/term columns (a missing or 0 term goes to term 1), ordered with a few
-  barycenter sweeps so prerequisite lines cross less. The rest are grouped by section.
+  barycenter sweeps so prerequisite lines cross less. The rest are grouped by section, sections and their Subjects in
+  plan order, with Subjects that have no section last.
 - The current term follows subject reviews: January to July is period 1, August to December period 2, Argentina
   time. `pendingRollover` lists every `IN_PROGRESS` row stamped with an earlier term.
 
@@ -55,7 +56,9 @@ these rules:
 | `PUT /v1/me/subject-progress` | same, API keys need `write` | sets or clears up to 200 Subjects in one transaction and returns the full list, same body as GET |
 
 - `PUT` takes `{ "items": [ { "subjectId", "status" } ] }`. `status` is one of the three stored states or `null`,
-  which deletes the row (deleting a Subject with no row is fine). 1 to 200 items, each `subjectId` at most once.
+  which deletes the row (deleting a Subject with no row is fine). A missing `status` or `""` also reads as `null`,
+  like every optional enum of the API. 1 to 200 items, each `subjectId` at most once. All rows are written with one
+  `DELETE` and one multi-row `INSERT … ON CONFLICT`.
 - Every written row is stamped with the current term (`year`, `period`) from the business clock. That is how "Sigo
   cursando" moves a Subject to the current term. Consequences we accept: a Subject marked Cursando in late July is
   asked about on August 1, and an undo restamps the rows it restores.
@@ -99,7 +102,7 @@ they keep shared wiki contributions.
   unlocks (each with its state and a link to its own detail), what is missing when blocked, the state control (No
   cursada / Cursando / Final pendiente / Aprobada) and "Ver apuntes" when the student has the `apuntes` capability.
 - **Marking.** A change shows at once and is saved in the background, one save after the other. When a save fails
-  the page reloads the list from the API and shows an error toast. "Marcar aprobado" on a term (map column or list
+  the Subjects it touched go back to the states they had before it, and an error toast says so. "Marcar aprobado" on a term (map column or list
   group) asks for confirmation, then marks every Subject of the term not already passed, with "Deshacer" in the
   success toast (it restores the previous states in one `PUT`).
 - **New term.** When `pendingRollover` is not empty, "Empezó un cuatrimestre nuevo" lists those Subjects with

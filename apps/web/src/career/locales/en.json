@@ -14,7 +14,8 @@
   },
   "unknownPlan": {
     "title": "We couldn't find that plan",
-    "body": "Plan {{plan}} is not one of the loaded plans. Choose another one above."
+    "body": "Plan {{plan}} is not one of the loaded plans. Choose another one above.",
+    "back": "Choose another plan"
   },
   "empty": {
     "title": "This plan has no subjects yet",

@@ -2,7 +2,7 @@
 // address (fake directory: REVIEWS_DIRECTORY_USE_FAKE), "Me sirvió", reports
 // that hide at 3, and the staff queue. Bun-only: no Java counterpart.
 import { beforeEach, describe, expect, test } from 'bun:test';
-import { currentTerm } from '../../src/features/review/service';
+import { currentTerm } from '../../src/lib/academicTerm';
 import { bearer, mintJwt, seedStaff, seedUser, useServer, type As } from '../support';
 
 const api = useServer();

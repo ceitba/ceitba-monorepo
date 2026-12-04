@@ -116,6 +116,7 @@ function orderColumns(columns: CareerColumn[], subjects: Map<string, CareerSubje
   }
 }
 
+// Sections keep the order the plan lists them in, and so do their subjects. Subjects with no section go last
 function buildElectiveSections(subjects: Map<string, CareerSubject>) {
   const sections = new Map<string, string[]>();
   for (const s of subjects.values()) {
@@ -125,8 +126,8 @@ function buildElectiveSections(subjects: Map<string, CareerSubject>) {
     sections.get(key)!.push(s.id);
   }
   return [...sections.entries()]
-    .sort((a, b) => Number(a[0] === "") - Number(b[0] === "") || a[0].localeCompare(b[0]))
-    .map(([section, ids]) => ({ section, ids: ids.sort() }));
+    .sort((a, b) => Number(a[0] === "") - Number(b[0] === ""))
+    .map(([section, ids]) => ({ section, ids }));
 }
 
 /** Every subject reachable from start along next, start excluded */

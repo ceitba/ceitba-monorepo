@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { closure, type CareerColumn, type CareerView } from '@ceitba/career-core'
-import { IconButton, buttonClass, inputClass } from '@/components/ui'
+import { Button, IconButton, buttonClass, inputClass } from '@/components/ui'
 import { edgePath, layoutColumns } from '../utils/layout'
 import { useColumnLabel } from './labels'
 import { cardDomId } from '../utils/dom'
@@ -16,7 +16,7 @@ function normalize(s: string): string {
 
 interface Focus { id: string; up: Set<string>; down: Set<string> }
 
-// The plan as a map, one column per year and term, with lines from each prerequisite to the subjects it unlocks. Electives and other sections go below as cards
+// This draws the plan as a map, one column per year and term, with lines from each prerequisite to the subjects it unlocks. Electives and other sections go below as cards
 export default function CareerMap({ view, showStates, onOpen, onMarkColumn }: {
   view: CareerView
   showStates: boolean
@@ -108,8 +108,8 @@ export default function CareerMap({ view, showStates, onOpen, onMarkColumn }: {
           <span className="font-mono text-label text-ink-secondary dark:text-night-muted" aria-live="polite">{t('map.matches', { count: matches.size })}</span>
         )}
         <ul aria-label={t('map.legend')} className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted sm:ml-auto">
-          <li className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-xs corr-swatch-up" aria-hidden="true" />{t('map.legendUp')}</li>
-          <li className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-xs corr-swatch-down" aria-hidden="true" />{t('map.legendDown')}</li>
+          <li className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-xs career-swatch-up" aria-hidden="true" />{t('map.legendUp')}</li>
+          <li className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-xs career-swatch-down" aria-hidden="true" />{t('map.legendDown')}</li>
         </ul>
         <div role="group" aria-label={t('map.zoomAria')} className="flex items-center gap-1 p-1 rounded-xs border border-border dark:border-night-border bg-white dark:bg-night-surface">
           <IconButton size="sm" onClick={() => setZoom((z) => Math.max(MIN_Z, +(z - 0.1).toFixed(2)))} aria-label={t('map.zoomOut')}><span aria-hidden="true">−</span></IconButton>
@@ -125,28 +125,23 @@ export default function CareerMap({ view, showStates, onOpen, onMarkColumn }: {
           <div ref={scrollRef} className="overflow-auto max-h-[75vh]">
             <div style={{ width: layout.width * zoom, height: layout.height * zoom }}>
               <div
-                className={`corr-map relative ${focus || matches ? 'has-focus' : ''}`}
+                className={`career-map relative ${focus || matches ? 'has-focus' : ''}`}
                 style={{ width: layout.width, height: layout.height, transform: `scale(${zoom})`, transformOrigin: '0 0' }}
               >
                 {view.columns.map((c, ci) => (
                   <div key={c.key} className="absolute flex flex-col gap-1" style={{ left: layout.columnX[ci], top: 12, width: layout.cardW }}>
                     <span className="font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted">{columnLabel(c)}</span>
                     {onMarkColumn && (
-                      <button
-                        type="button"
-                        onClick={() => onMarkColumn(c)}
-                        aria-label={t('groups.markTermAria', { term: columnLabel(c) })}
-                        className="self-start font-mono text-[0.65rem] uppercase tracking-widest text-primary dark:text-primary-300 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent rounded-xs"
-                      >
-                        ✓ {t('groups.markTerm')}
-                      </button>
+                      <Button size="sm" variant="ghost" className="self-start" onClick={() => onMarkColumn(c)} aria-label={t('groups.markTermAria', { term: columnLabel(c) })}>
+                        {t('groups.markTerm')}
+                      </Button>
                     )}
                   </div>
                 ))}
                 <svg className="absolute inset-0 pointer-events-none" width={layout.width} height={layout.height} aria-hidden="true">
                   {view.columns.flatMap((c) => c.ids).flatMap((id) => (view.subjects.get(id)?.prerequisites ?? []).map((dep) => {
                     const d = edgePath(dep, id, layout)
-                    return d ? <path key={`${dep}>${id}`} d={d} className={`corr-edge ${edgeHighlight(dep, id)}`} /> : null
+                    return d ? <path key={`${dep}>${id}`} d={d} className={`career-edge ${edgeHighlight(dep, id)}`} /> : null
                   }))}
                 </svg>
                 {view.columns.flatMap((c) => c.ids).map((id) => {
@@ -160,7 +155,7 @@ export default function CareerMap({ view, showStates, onOpen, onMarkColumn }: {
       )}
 
       {view.electiveSections.length > 0 && (
-        <section className={`corr-map flex flex-col gap-6 ${focus || matches ? 'has-focus' : ''}`} aria-labelledby="career-electives-heading">
+        <section className={`career-map flex flex-col gap-6 ${focus || matches ? 'has-focus' : ''}`} aria-labelledby="career-electives-heading">
           <h2 id="career-electives-heading" className="font-display font-bold text-h5 text-ink-primary dark:text-night-text">{t('groups.electives')}</h2>
           {view.electiveSections.map((s) => (
             <div key={s.section || '-'}>

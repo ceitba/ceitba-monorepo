@@ -1,6 +1,6 @@
 import type { Term } from "./types";
 
-/** The term a date (YYYY-MM-DD, Argentina) falls in: January to July is period 1, August to December period 2. Same rule as subject reviews */
+/** The term a date (YYYY-MM-DD, Argentina) falls in. January to July is period 1 and August to December period 2, the same rule as subject reviews */
 export function currentTerm(today: string): Term {
   const year = Number(today.slice(0, 4));
   const month = Number(today.slice(5, 7));

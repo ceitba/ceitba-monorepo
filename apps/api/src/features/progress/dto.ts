@@ -1,4 +1,4 @@
-// Subject progress in Carrera (docs/SUBJECT-PROGRESS.md), request schemas and response shapes
+// These are the request schemas and response shapes of subject progress in Carrera (docs/SUBJECT-PROGRESS.md)
 
 import type { z } from 'zod';
 import { jv } from '../../http/validation';

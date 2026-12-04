@@ -3,7 +3,7 @@ import type { ProgressInput } from '@ceitba/career-core'
 import { Badge, Button } from '@/components/ui'
 import { STATE_TONE } from '../utils/states'
 
-// Subjects the student marked that are not in the plan on screen, so nothing they marked quietly disappears
+// This lists the subjects the student marked that are not in the plan on screen, so nothing they marked quietly disappears
 export default function OutsidePlan({ items, onClear }: { items: ProgressInput[]; onClear: (subjectId: string) => void }) {
   const { t } = useTranslation()
   return (

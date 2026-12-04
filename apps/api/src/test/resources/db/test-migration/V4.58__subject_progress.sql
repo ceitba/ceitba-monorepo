@@ -11,8 +11,8 @@ CREATE TABLE "public"."subject_progress" (
     "user_id"    UUID        NOT NULL,
     "subject_id" VARCHAR(32) NOT NULL,
     "status"     VARCHAR(16) NOT NULL,
-    "year"       INTEGER     NOT NULL,
-    "period"     INTEGER     NOT NULL,
+    "year"       SMALLINT    NOT NULL,
+    "period"     SMALLINT    NOT NULL,
     "updated_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT "subject_progress_pkey" PRIMARY KEY ("user_id", "subject_id"),
     CONSTRAINT "subject_progress_user_id_fkey"

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { CareerWithPlans } from '@/api/profile'
 import { Field, selectClass } from '@/components/ui'
 
-// Career, then plan. Choosing a plan calls onChoose, which writes ?plan= so the choice is in the URL
+// The student picks a career, then a plan. Choosing a plan calls onChoose, which writes ?plan= so the choice is in the URL
 export default function PlanPicker({ careers, planId, onChoose }: {
   careers: CareerWithPlans[]
   planId: string | null

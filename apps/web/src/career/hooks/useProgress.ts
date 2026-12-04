@@ -27,7 +27,7 @@ function applyChanges(prev: ProgressItem[], changes: ChangeWithInfo[]): Progress
   return [...byId.values()].sort((a, b) => (a.subjectId < b.subjectId ? -1 : a.subjectId > b.subjectId ? 1 : 0))
 }
 
-// The student's progress, only when signed in. A change shows at once and is saved in the background. Saves go one after the other, and when one fails I reload the list from the server so the page never shows a state that was not saved
+// The student's progress, only when signed in. A change shows at once and is saved in the background, one save after the other. When a save fails I put back the states those subjects had before it
 export function useProgress(enabled: boolean) {
   const { t } = useTranslation()
   const [items, setItems] = useState<ProgressItem[] | null>(null)
@@ -46,7 +46,12 @@ export function useProgress(enabled: boolean) {
 
   const save = useCallback((changes: ChangeWithInfo[]): Promise<boolean> => {
     if (changes.length === 0) return Promise.resolve(true)
-    setItems((prev) => applyChanges(prev ?? [], changes))
+    let undo: ProgressItem[] = []
+    setItems((prev) => {
+      const ids = new Set(changes.map((c) => c.subjectId))
+      undo = (prev ?? []).filter((i) => ids.has(i.subjectId))
+      return applyChanges(prev ?? [], changes)
+    })
     const run = queue.current.then(async () => {
       try {
         setItems(await saveProgress(changes.map(({ subjectId, status }) => ({ subjectId, status }))))
@@ -54,7 +59,11 @@ export function useProgress(enabled: boolean) {
       } catch (e) {
         console.error(e)
         toast.error(t('save.failed'))
-        setTick((n) => n + 1)
+        setItems((prev) => {
+          const ids = new Set(changes.map((c) => c.subjectId))
+          return [...(prev ?? []).filter((i) => !ids.has(i.subjectId)), ...undo]
+            .sort((a, b) => (a.subjectId < b.subjectId ? -1 : a.subjectId > b.subjectId ? 1 : 0))
+        })
         return false
       }
     })

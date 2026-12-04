@@ -7,7 +7,7 @@ function read(): ViewChoice {
   try { return localStorage.getItem(KEY) === 'list' ? 'list' : 'map' } catch { return 'map' }
 }
 
-// Map or list, remembered on this device. If storage is blocked I fall back to the map
+// The student's choice of map or list is kept on this device. If storage is blocked I fall back to the map
 export function useViewChoice(): [ViewChoice, (v: ViewChoice) => void] {
   const [choice, setChoice] = useState<ViewChoice>(read)
   const set = (v: ViewChoice) => {

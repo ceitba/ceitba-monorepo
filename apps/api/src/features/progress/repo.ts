@@ -1,24 +1,26 @@
-// Subject progress (V70), one row per student and subject
+// The subject_progress table (V70) has one row per student and subject
 
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import type { Db } from '../../db/client';
 import { planEntry, subject } from '../../db/schema/academic';
 import { subjectProgress } from '../../db/schema/progress';
+import type { AcademicTerm } from '../../lib/academicTerm';
 import { toPgTimestamp, type Micros } from '../../lib/time';
+import type { ProgressStatus } from './dto';
 
 export interface ProgressRow {
   subjectId: string;
   subjectName: string | null;
   credits: number | null;
-  status: string;
+  status: ProgressStatus;
   year: number;
   period: number;
   updatedAt: string;
 }
 
-// A plan subject may be missing from public.subject, so I fall back to its first plan entry for the name and credits
+// A plan subject may be missing from public.subject, so I fall back to its first plan entry for the name and credits. I wrote it as raw SQL because drizzle has no LATERAL join
 export async function listForUser(db: Db, userId: string): Promise<ProgressRow[]> {
-  const rows = await db.execute<{ subject_id: string; name: string | null; credits: number | null; status: string; year: number; period: number; updated_at: string }>(sql`
+  const rows = await db.execute<{ subject_id: string; name: string | null; credits: number | null; status: ProgressStatus; year: number; period: number; updated_at: string }>(sql`
     SELECT p.subject_id, COALESCE(s.name, pe.subject_name) AS name, COALESCE(s.credits, pe.subject_credits) AS credits,
            p.status, p.year, p.period, p.updated_at::text AS updated_at
     FROM public.subject_progress p
@@ -41,13 +43,19 @@ export async function knownSubjectIds(db: Db, ids: string[]): Promise<Set<string
   return new Set([...fromSubjects, ...fromPlans].map((r) => r.id));
 }
 
-export async function upsert(db: Db, userId: string, subjectId: string, status: string, year: number, period: number, now: Micros): Promise<void> {
+/** One INSERT for every row, so a 200-item request is one round trip */
+export async function upsertMany(db: Db, userId: string, rows: { subjectId: string; status: ProgressStatus }[], term: AcademicTerm, now: Micros): Promise<void> {
+  if (!rows.length) return;
   const updatedAt = toPgTimestamp(now);
   await db.insert(subjectProgress)
-    .values({ userId, subjectId, status, year, period, updatedAt })
-    .onConflictDoUpdate({ target: [subjectProgress.userId, subjectProgress.subjectId], set: { status, year, period, updatedAt } });
+    .values(rows.map((r) => ({ userId, subjectId: r.subjectId, status: r.status, year: term.year, period: term.period, updatedAt })))
+    .onConflictDoUpdate({
+      target: [subjectProgress.userId, subjectProgress.subjectId],
+      set: { status: sql`excluded.status`, year: sql`excluded.year`, period: sql`excluded.period`, updatedAt: sql`excluded.updated_at` },
+    });
 }
 
-export async function remove(db: Db, userId: string, subjectId: string): Promise<void> {
-  await db.delete(subjectProgress).where(and(eq(subjectProgress.userId, userId), eq(subjectProgress.subjectId, subjectId)));
+export async function removeMany(db: Db, userId: string, subjectIds: string[]): Promise<void> {
+  if (!subjectIds.length) return;
+  await db.delete(subjectProgress).where(and(eq(subjectProgress.userId, userId), inArray(subjectProgress.subjectId, subjectIds)));
 }

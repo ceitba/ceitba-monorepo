@@ -1,6 +1,6 @@
 import type { CareerView } from '@ceitba/career-core'
 
-// Pixel layout of the plan map, one column per year and term. I keep it apart from career-core because only the map needs pixels
+// This lays out the plan map in pixels, one column per year and term. I keep it apart from career-core because only the map needs pixels
 
 export interface MapLayout {
   width: number

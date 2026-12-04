@@ -109,7 +109,7 @@ export default function AppsSection() {
             {t('apps.sectionSubtitle')}
           </p>
         </div>
-        <div className={`grid grid-cols-1 sm:grid-cols-2 gap-4 ${cards === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
+        <div className={`grid grid-cols-1 sm:grid-cols-2 gap-4 ${cards === 4 ? 'lg:grid-cols-4' : cards === 5 ? 'lg:grid-cols-3 xl:grid-cols-5' : 'lg:grid-cols-3'}`}>
           <AppCard
             href="/scheduler"
             label={t('apps.scheduler.label')}

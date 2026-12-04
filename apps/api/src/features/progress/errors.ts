@@ -1,4 +1,4 @@
-// Subject progress errors (docs/SUBJECT-PROGRESS.md "Errors"). The reason decides status and code
+// Each reason of a subject progress error decides its status and code (docs/SUBJECT-PROGRESS.md "Errors")
 
 import { CodedError } from '../../http/errors';
 

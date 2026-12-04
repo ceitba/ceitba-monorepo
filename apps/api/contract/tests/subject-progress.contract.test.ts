@@ -1,4 +1,4 @@
-// GET and PUT /v1/me/subject-progress, the student's progress in Carrera (docs/SUBJECT-PROGRESS.md)
+// These tests cover GET and PUT /v1/me/subject-progress, the student's progress in Carrera (docs/SUBJECT-PROGRESS.md)
 import { beforeEach, describe, expect, test } from 'bun:test';
 import { apiKey, bearer, mintJwt, seedApiKey, seedPlanEntry, truncateUsers, useServer, userIdByEmail } from '../support';
 
@@ -9,13 +9,6 @@ const OTHER = 'otro@itba.edu.ar';
 const as = async (email = ME) => bearer(await mintJwt({ email }));
 const put = async (items: unknown, email = ME) => api.put('/v1/me/subject-progress', { as: await as(email), body: { items } });
 const get = async (email = ME) => api.get('/v1/me/subject-progress', { as: await as(email) });
-
-// The term today falls in, in Argentina, with the same rule as subject reviews (January to July is period 1)
-function termToday(): { year: number; period: number } {
-  const [y, m] = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Argentina/Buenos_Aires', year: 'numeric', month: '2-digit' })
-    .format(new Date()).split('-').map(Number);
-  return { year: y!, period: m! <= 7 ? 1 : 2 };
-}
 
 describe('SubjectProgress', () => {
   beforeEach(async () => {
@@ -36,16 +29,25 @@ describe('SubjectProgress', () => {
     expect(r.text).toBe('{"items":[]}');
   });
 
-  test('putStoresStampsTheCurrentTermAndReturnsTheFullList', async () => {
+  // The exact term follows the server clock, which the in-process test/progress/service.test.ts moves. Here I only check both rows share it
+  test('putStoresAndReturnsTheFullListOrderedBySubject', async () => {
     const r = await put([{ subjectId: '93.58', status: 'PASSED' }, { subjectId: '93.26', status: 'IN_PROGRESS' }]);
     expect(r.status).toBe(200);
-    const { year, period } = termToday();
-    expect(r.json.items.map((i: Record<string, unknown>) => ({ ...i, updatedAt: typeof i.updatedAt }))).toEqual([
-      { subjectId: '93.26', subjectName: 'Análisis Matemático I', credits: 6, status: 'IN_PROGRESS', year, period, updatedAt: 'string' },
-      { subjectId: '93.58', subjectName: 'Álgebra', credits: 9, status: 'PASSED', year, period, updatedAt: 'string' },
-    ]);
-    expect(Object.keys(r.json.items[0])).toEqual(['subjectId', 'subjectName', 'credits', 'status', 'year', 'period', 'updatedAt']);
+    const [a, b] = r.json.items;
+    expect([a.subjectId, a.subjectName, a.credits, a.status]).toEqual(['93.26', 'Análisis Matemático I', 6, 'IN_PROGRESS']);
+    expect([b.subjectId, b.subjectName, b.credits, b.status]).toEqual(['93.58', 'Álgebra', 9, 'PASSED']);
+    expect([a.year, a.period]).toEqual([b.year, b.period]);
+    expect([1, 2]).toContain(a.period);
     expect((await get()).json).toEqual(r.json);
+  });
+
+  test('getMatchesTheResponseBytes', async () => {
+    await put([{ subjectId: '93.26', status: 'FINAL_PENDING' }]);
+    const userId = await userIdByEmail(api.db, ME);
+    await api.db`UPDATE public.subject_progress SET year = 2026, period = 1, updated_at = '2026-05-04 13:14:15.5+00' WHERE user_id = ${userId}`;
+    expect((await get()).text).toBe(
+      '{"items":[{"subjectId":"93.26","subjectName":"Análisis Matemático I","credits":6,"status":"FINAL_PENDING","year":2026,"period":1,"updatedAt":"2026-05-04T13:14:15.5Z"}]}',
+    );
   });
 
   test('putChangesAStatusAndRestampsTheTerm', async () => {
@@ -53,8 +55,8 @@ describe('SubjectProgress', () => {
     const userId = await userIdByEmail(api.db, ME);
     await api.db`UPDATE public.subject_progress SET year = 2020, period = 1 WHERE user_id = ${userId}`;
     const r = await put([{ subjectId: '93.26', status: 'FINAL_PENDING' }]);
-    const { year, period } = termToday();
-    expect(r.json.items).toMatchObject([{ subjectId: '93.26', status: 'FINAL_PENDING', year, period }]);
+    expect(r.json.items).toMatchObject([{ subjectId: '93.26', status: 'FINAL_PENDING' }]);
+    expect(r.json.items[0].year).toBeGreaterThan(2020);
   });
 
   test('nullStatusDeletesTheRow', async () => {

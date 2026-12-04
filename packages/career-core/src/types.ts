@@ -1,4 +1,4 @@
-// The statuses a student marks. Habilitada (AVAILABLE) and Bloqueada (BLOCKED) are computed, never stored
+// A student marks one of these statuses. Habilitada (AVAILABLE) and Bloqueada (BLOCKED) are computed, never stored
 export type ProgressStatus = "IN_PROGRESS" | "FINAL_PENDING" | "PASSED";
 export type SubjectState = ProgressStatus | "AVAILABLE" | "BLOCKED";
 
@@ -90,7 +90,7 @@ export interface CareerView {
   subjects: Map<string, CareerSubject>;
   /** Curricular subjects by year and term, ordered to keep prerequisite lines short */
   columns: CareerColumn[];
-  /** Non-curricular subjects by section (named sections first, alphabetically) */
+  /** Non-curricular subjects by section, in plan order, with the unnamed section last */
   electiveSections: { section: string; ids: string[] }[];
   /** Marked subjects that are not in this plan */
   outsidePlan: ProgressInput[];

@@ -1,7 +1,7 @@
 import { apiGet, apiSend } from '@/api/client'
 import type { ProgressStatus } from '@ceitba/career-core'
 
-// The signed-in student's progress (apps/api/docs/SUBJECT-PROGRESS.md)
+// These calls read and save the signed-in student's progress (apps/api/docs/SUBJECT-PROGRESS.md)
 export interface ProgressItem {
   subjectId: string
   subjectName: string | null

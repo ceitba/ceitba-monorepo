@@ -45,7 +45,8 @@ by professor. Code: `src/features/review/` (API), `src/external/googleDirectory.
   need only STAFF.
 - **One review per student, subject and term** (`year`, `period` 1|2). A second one is `409 SubjectReviewExists`:
   edit the first instead. A term that has not started (after today's term: first semester through July, second
-  from August, Argentina time) is `400 SubjectReviewFutureTerm`.
+  from August, Argentina time; `currentTerm` in `src/lib/academicTerm.ts`, shared with Carrera) is
+  `400 SubjectReviewFutureTerm`.
 - **Editing and deleting** only the author's own review; anyone else gets 404 (authors stay anonymous). A review
   hidden by reports cannot be deleted by its author (`409 SubjectReviewHidden`): that would free the term for a
   fresh copy without reports. It can still be edited, and stays hidden.

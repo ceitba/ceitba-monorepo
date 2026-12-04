@@ -470,45 +470,45 @@ html.dark {
 /* An active node's concept label shows even at low zoom. */
 .kbg.has-focus .kbg-node.is-active .kbg-label { display: inline; }
 
-/* Correlatividades map. Upstream ("lo que necesitás antes") in brand blue,
-   downstream ("lo que habilita") in green; the rest dims. */
+/* The Carrera map. What a subject needs shows in brand blue, what it unlocks in green, and the rest dims */
 :root {
-  --corr-edge: #C9CED6;
-  --corr-up: #1A3C6E;
-  --corr-up-bg: #EEF3FA;
-  --corr-down: #047857;
-  --corr-down-bg: #ECFDF5;
+  --career-edge: #C9CED6;
+  --career-up: #1A3C6E;
+  --career-up-bg: #EEF3FA;
+  --career-down: #047857;
+  --career-down-bg: #ECFDF5;
 }
 html.dark {
-  --corr-edge: #52525b;
-  --corr-up: #7FA1D4;
-  --corr-up-bg: rgba(127, 161, 212, 0.14);
-  --corr-down: #34D399;
-  --corr-down-bg: rgba(52, 211, 153, 0.12);
+  --career-edge: #52525b;
+  --career-up: #7FA1D4;
+  --career-up-bg: rgba(127, 161, 212, 0.14);
+  --career-down: #34D399;
+  --career-down-bg: rgba(52, 211, 153, 0.12);
 }
-.corr-swatch-up { background: var(--corr-up); }
-.corr-swatch-down { background: var(--corr-down); }
-.corr-card { border-color: #E5E7EB; transition: opacity 120ms, border-color 120ms, background-color 120ms; }
-html.dark .corr-card { border-color: #3f3f46; }
-.corr-card:hover { border-color: #1A3C6E; }
-html.dark .corr-card:hover { border-color: #7FA1D4; }
-.corr-card.is-focus { border-color: #F5A623; box-shadow: 0 0 0 2px #F5A623; }
-.corr-card.is-match { border-color: #F5A623; box-shadow: 0 0 0 2px #F5A623; }
-.corr-card.is-up { border-color: var(--corr-up); background: var(--corr-up-bg); }
-.corr-card.is-down { border-color: var(--corr-down); background: var(--corr-down-bg); }
-.corr-card.is-dim { opacity: 0.32; }
-/* Carrera: a thin left bar per state. The card also carries the state as a label, so it is never told by color alone */
-.corr-card.career-st-PASSED { border-left: 4px solid #047857; }
-.corr-card.career-st-FINAL_PENDING { border-left: 4px solid #D97706; }
-.corr-card.career-st-IN_PROGRESS { border-left: 4px solid #1A3C6E; }
-.corr-card.career-st-AVAILABLE { border-left: 4px solid #F5A623; }
-html.dark .corr-card.career-st-PASSED { border-left-color: #34D399; }
-html.dark .corr-card.career-st-FINAL_PENDING { border-left-color: #FBBF24; }
-html.dark .corr-card.career-st-IN_PROGRESS { border-left-color: #7FA1D4; }
-.corr-edge { fill: none; stroke: var(--corr-edge); stroke-width: 1.4; transition: opacity 120ms, stroke 120ms; }
-.corr-edge.is-up { stroke: var(--corr-up); stroke-width: 2.4; }
-.corr-edge.is-down { stroke: var(--corr-down); stroke-width: 2.4; }
-.corr-edge.is-dim { opacity: 0.15; }
+.career-swatch-up { background: var(--career-up); }
+.career-swatch-down { background: var(--career-down); }
+.career-card { border-color: #E5E7EB; transition: opacity 120ms, border-color 120ms, background-color 120ms; }
+html.dark .career-card { border-color: #3f3f46; }
+.career-card:hover { border-color: #1A3C6E; }
+html.dark .career-card:hover { border-color: #7FA1D4; }
+.career-card.is-focus { border-color: #F5A623; box-shadow: 0 0 0 2px #F5A623; }
+.career-card.is-match { border-color: #F5A623; box-shadow: 0 0 0 2px #F5A623; }
+.career-card.is-up { border-color: var(--career-up); background: var(--career-up-bg); }
+.career-card.is-down { border-color: var(--career-down); background: var(--career-down-bg); }
+.career-card.is-dim { opacity: 0.32; }
+/* Each state gets a thin left bar with the same hues as its Badge tone. The card also shows the state as a label, so color is never the only cue */
+.career-card.career-st-PASSED { border-left: 4px solid #047857; }
+.career-card.career-st-FINAL_PENDING { border-left: 4px solid #D97706; }
+.career-card.career-st-IN_PROGRESS { border-left: 4px solid #1A3C6E; }
+.career-card.career-st-AVAILABLE { border-left: 4px solid #F5A623; }
+html.dark .career-card.career-st-PASSED { border-left-color: #34D399; }
+html.dark .career-card.career-st-FINAL_PENDING { border-left-color: #FBBF24; }
+html.dark .career-card.career-st-IN_PROGRESS { border-left-color: #7FA1D4; }
+html.dark .career-card.career-st-AVAILABLE { border-left-color: #FCD34D; }
+.career-edge { fill: none; stroke: var(--career-edge); stroke-width: 1.4; transition: opacity 120ms, stroke 120ms; }
+.career-edge.is-up { stroke: var(--career-up); stroke-width: 2.4; }
+.career-edge.is-down { stroke: var(--career-down); stroke-width: 2.4; }
+.career-edge.is-dim { opacity: 0.15; }
 
 /* Wiki IA admin charts: reference categorical palette (fixed order),
    validated per mode; text stays in ink tokens. */

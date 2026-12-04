@@ -1,4 +1,4 @@
-// Subject progress in Carrera (docs/SUBJECT-PROGRESS.md). The routes fall under the default rule (signed in and allowlisted), with no capability, like /v1/me/schedules
+// These routes serve subject progress in Carrera (docs/SUBJECT-PROGRESS.md). They fall under the default rule (signed in and allowlisted), with no capability, like /v1/me/schedules
 
 import { defineRoutes } from '../../http/router';
 import { SaveProgressRequest } from './dto';

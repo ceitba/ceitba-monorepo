@@ -14,7 +14,8 @@
   },
   "unknownPlan": {
     "title": "No encontramos ese plan",
-    "body": "El plan {{plan}} no está entre los planes cargados. Elegí otro arriba."
+    "body": "El plan {{plan}} no está entre los planes cargados. Elegí otro arriba.",
+    "back": "Elegir otro plan"
   },
   "empty": {
     "title": "Este plan no tiene materias cargadas",

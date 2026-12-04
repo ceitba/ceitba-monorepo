@@ -4,7 +4,7 @@ import i18n from './i18nCareer'
 import CareerPage from './pages/CareerPage'
 import { CAREER_BASE } from './paths'
 
-// Carrera, mounted at /carrera/* by App.tsx and loaded on demand. Its strings live in the "career" i18n namespace
+// App.tsx mounts Carrera at /carrera/* and loads it on demand. Its strings live in the career i18n namespace
 export default function CareerApp() {
   return (
     <I18nextProvider i18n={i18n} defaultNS="career">

@@ -4,7 +4,7 @@ import { Badge, Button } from '@/components/ui'
 import { STATE_TONE } from '../utils/states'
 import { useColumnLabel } from './labels'
 
-// The plan as a list by year and term, then electives by section. Phones always get this view
+// This lists the plan by year and term, then electives by section. Phones always get this view
 export default function CareerList({ view, showStates, onOpen, onMarkColumn }: {
   view: CareerView
   showStates: boolean
@@ -48,7 +48,7 @@ export default function CareerList({ view, showStates, onOpen, onMarkColumn }: {
       {view.columns.map((c) => (
         <section key={c.key} aria-label={columnLabel(c)}>
           <div className="flex items-center justify-between gap-3 mb-2">
-            <h3 className="font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted">{columnLabel(c)}</h3>
+            <h2 className="font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted">{columnLabel(c)}</h2>
             {onMarkColumn && (
               <Button size="sm" variant="ghost" onClick={() => onMarkColumn(c)} aria-label={t('groups.markTermAria', { term: columnLabel(c) })}>
                 {t('groups.markTerm')}

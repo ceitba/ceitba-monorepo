@@ -18,7 +18,7 @@ import { useColumnLabel } from './labels'
 
 interface PlanData { entries: PlanEntryInput[]; requirements: RequirementInput[] }
 
-// One plan: its map or list, the student's progress on it, and the actions on that progress
+// This shows one plan as a map or list, with the student's progress on it and the actions that change it
 export default function PlanView({ planId, signedIn }: { planId: string; signedIn: boolean }) {
   const { t } = useTranslation()
   const columnLabel = useColumnLabel()

@@ -1,8 +1,8 @@
-// Subject progress in Carrera (docs/SUBJECT-PROGRESS.md). Each student only reads and writes their own rows
+// Each student only reads and writes their own subject progress rows (docs/SUBJECT-PROGRESS.md)
 
 import type { Deps } from '../../deps';
 import { withTx } from '../../db/client';
-import { currentTerm } from '../review/service';
+import { currentTerm } from '../../lib/academicTerm';
 import { formatOffsetDateTime, parsePgTimestamp, systemNowMicros } from '../../lib/time';
 import type { ProgressResponse, ProgressStatus, SaveProgressRequest } from './dto';
 import { ProgressError } from './errors';
@@ -29,10 +29,8 @@ export class SubjectProgressService {
       const known = await repo.knownSubjectIds(tx, [...seen]);
       const unknown = items.find((i) => !known.has(i.subjectId));
       if (unknown) throw new ProgressError('UNKNOWN_SUBJECT', `Unknown subject ${unknown.subjectId}`);
-      for (const i of items) {
-        if (i.status === null) await repo.remove(tx, userId, i.subjectId);
-        else await repo.upsert(tx, userId, i.subjectId, i.status, term.year, term.period, now);
-      }
+      await repo.removeMany(tx, userId, items.filter((i) => i.status === null).map((i) => i.subjectId));
+      await repo.upsertMany(tx, userId, items.flatMap((i) => (i.status === null ? [] : [{ subjectId: i.subjectId, status: i.status }])), term, now);
       return this.response(await repo.listForUser(tx, userId));
     });
   }
@@ -40,7 +38,7 @@ export class SubjectProgressService {
   private response(rows: repo.ProgressRow[]): ProgressResponse {
     return {
       items: rows.map((r) => ({
-        subjectId: r.subjectId, subjectName: r.subjectName, credits: r.credits, status: r.status as ProgressStatus,
+        subjectId: r.subjectId, subjectName: r.subjectName, credits: r.credits, status: r.status,
         year: r.year, period: r.period, updatedAt: formatOffsetDateTime(parsePgTimestamp(r.updatedAt)),
       })),
     };

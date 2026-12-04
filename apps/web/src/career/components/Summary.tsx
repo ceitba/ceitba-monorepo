@@ -1,12 +1,12 @@
 import { useTranslation } from 'react-i18next'
 import type { CareerView, SubjectState } from '@ceitba/career-core'
-import { Badge } from '@/components/ui'
+import { Badge, Button } from '@/components/ui'
 import { STATE_TONE } from '../utils/states'
 import { useColumnLabel } from './labels'
 
 const ORDER: SubjectState[] = ['PASSED', 'FINAL_PENDING', 'IN_PROGRESS', 'AVAILABLE', 'BLOCKED']
 
-// "Cómo venís": passed credits, how many subjects in each state, what you can take, and the elective credits still owed
+// The "Cómo venís" block shows passed credits, how many subjects are in each state, what the student can take, and the elective credits still owed
 export default function Summary({ view, onOpen }: { view: CareerView; onOpen: (id: string) => void }) {
   const { t } = useTranslation()
   const columnLabel = useColumnLabel()
@@ -34,13 +34,9 @@ export default function Summary({ view, onOpen }: { view: CareerView; onOpen: (i
                 const s = view.subjects.get(id)!
                 return (
                   <li key={id}>
-                    <button
-                      type="button"
-                      onClick={() => onOpen(id)}
-                      className="min-h-[44px] sm:min-h-[36px] px-3 rounded-xs border border-border dark:border-night-border text-left font-body text-body-sm text-ink-primary dark:text-night-text hover:border-primary dark:hover:border-primary-300 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent"
-                    >
+                    <Button variant="outline" size="sm" textCase="text" onClick={() => onOpen(id)}>
                       <span className="font-mono text-label text-ink-secondary dark:text-night-muted mr-1.5">{id}</span>{s.name}
-                    </button>
+                    </Button>
                   </li>
                 )
               })}

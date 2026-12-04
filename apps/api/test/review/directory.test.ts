@@ -2,7 +2,7 @@
 // search is fuzzy, so only the person with exactly that address counts.
 import { describe, expect, test } from 'bun:test';
 import { DirectoryUnavailableError, GooglePeopleDirectory } from '../../src/external/googleDirectory';
-import { currentTerm } from '../../src/features/review/service';
+import { currentTerm } from '../../src/lib/academicTerm';
 
 const respond = (status: number, body: unknown, seen: string[] = []) =>
   (async (url: string | URL | Request, init?: RequestInit) => {

@@ -100,15 +100,16 @@ describe("summary and grouping", () => {
     expect(v.summary.countByState).toEqual({ IN_PROGRESS: 0, FINAL_PENDING: 0, PASSED: 1, AVAILABLE: 2, BLOCKED: 1 });
   });
 
-  test("curricular subjects go in year/term columns (no term means term 1), the rest by section with unnamed last", () => {
+  test("curricular subjects go in year/term columns (no term means term 1), the rest by section in plan order with unnamed last", () => {
     const plan = [
       entry("A", 1, 2), entry("B", 1, null), entry("C", 2, 1),
       entry("X", 0, 0, [], { section: "Electivas" }), entry("Y", null, null, [], { section: null }), entry("W", 0, 0, [], { section: "Asignaturas extra" }),
+      entry("V", 0, 0, [], { section: "Electivas" }),
     ];
     const v = computeCareerView(plan, [], [], TODAY);
     expect(v.columns.map((c) => [c.key, c.ids])).toEqual([["1.1", ["B"]], ["1.2", ["A"]], ["2.1", ["C"]]]);
     expect(v.electiveSections).toEqual([
-      { section: "Asignaturas extra", ids: ["W"] }, { section: "Electivas", ids: ["X"] }, { section: "", ids: ["Y"] },
+      { section: "Electivas", ids: ["X", "V"] }, { section: "Asignaturas extra", ids: ["W"] }, { section: "", ids: ["Y"] },
     ]);
   });
 

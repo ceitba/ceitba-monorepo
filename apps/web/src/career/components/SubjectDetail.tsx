@@ -9,7 +9,7 @@ import { STATE_TONE } from '../utils/states'
 
 type Choice = ProgressStatus | 'NONE'
 
-// One subject: credits, what it needs and what it unlocks (each one opens its own detail), why it is blocked, and the control to set its state
+// The detail of one subject shows its credits, what it needs and what it unlocks (each one opens its own detail), why it is blocked, and the control to set its state
 export default function SubjectDetail({ subject: s, view, showStates, signedIn, planId, onOpen, onSetStatus, onClose }: {
   subject: CareerSubject
   view: CareerView

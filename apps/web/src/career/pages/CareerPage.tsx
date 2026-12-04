@@ -8,8 +8,9 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { patchCachedSession } from '@/store/authStore'
 import PlanPicker from '../components/PlanPicker'
 import PlanView from '../components/PlanView'
+import { CAREER_BASE } from '../paths'
 
-// /carrera. The plan comes from ?plan=, else the signed-in student's profile, else the picker
+// The /carrera page. The plan comes from ?plan=, else the signed-in student's profile, else the picker
 export default function CareerPage() {
   const { t } = useTranslation()
   useDocumentTitle(t('documentTitle'))
@@ -65,7 +66,7 @@ export default function CareerPage() {
         )}
       </header>
 
-      {careersFailed && <ErrorState message={t('careersFailed')} onRetry={() => setCareersTick((n) => n + 1)} backTo="/" />}
+      {careersFailed && <ErrorState message={t('careersFailed')} onRetry={() => { setCareersFailed(false); setCareersTick((n) => n + 1) }} backTo="/" />}
       {!careersFailed && (!careers || authLoading) && (
         <LoadingRegion>
           <Skeleton className="h-[50vh] rounded-card!" />
@@ -75,7 +76,7 @@ export default function CareerPage() {
         <p className="font-body text-body text-ink-secondary dark:text-night-muted">{t('picker.intro')}</p>
       )}
       {careers && !authLoading && planId && !owner && (
-        <ErrorState title={t('unknownPlan.title')} message={t('unknownPlan.body', { plan: planId })} />
+        <ErrorState title={t('unknownPlan.title')} message={t('unknownPlan.body', { plan: planId })} backTo={CAREER_BASE} backLabel={t('unknownPlan.back')} />
       )}
       {careers && !authLoading && planId && owner && (
         <PlanView key={planId} planId={planId} signedIn={!!profile} />
