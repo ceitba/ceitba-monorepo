@@ -305,9 +305,15 @@ html, body {
 }
 
 /* Keep focused elements, anchor targets and "skip to content" out from
-   under the sticky navbar (its height: the `navbar` spacing token). */
-html {
-  scroll-padding-top: 68px;
+   under the sticky navbar (its height: the `navbar` spacing token). A
+   scroll-margin on the content, not scroll-padding on html: with
+   scroll-padding the navbar's own links sit inside the padded band, so
+   tabbing through them (or closing the account menu with Escape) scrolled
+   the page. :where() keeps it at zero specificity, so scroll-mt-* wins. */
+@layer base {
+  :where(#main-content, #main-content *) {
+    scroll-margin-top: 68px;
+  }
 }
 
 main {
