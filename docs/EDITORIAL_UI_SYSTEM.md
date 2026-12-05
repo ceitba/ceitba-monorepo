@@ -968,7 +968,11 @@ export default {
   `html` and `body` turns `body` into a scroll container and silently breaks every `position: sticky` (the navbar).
 - The base layer gives `cursor: pointer` back to enabled buttons, `[role=button]`, `summary`, `select` and labels
   wrapping an enabled checkbox or radio (Tailwind v4's preflight removes it). Don't remove it.
-- Modals lock scroll with `overflow: hidden` on `<html>`, never on `<body>` (same sticky breakage).
+- Modals lock scroll with `overflow: hidden` on `<html>`, never on `<body>` (same sticky breakage). The lock is
+  counted across open modals: the first saves the overflow, the last restores it.
+- `html` has `scroll-padding-top: 68px` (the navbar's height) so focus, anchors and "skip to content" land below
+  the sticky navbar. Don't add a navbar-sized `scroll-mt-*` on top of it; a small one (`scroll-mt-4`) is fine.
+- Sticky sidebars taller than the viewport need `max-h-[calc(100vh-7rem)] overflow-y-auto` (see `WikiArticle`).
 
 ---
 

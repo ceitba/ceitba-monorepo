@@ -304,6 +304,12 @@ html, body {
   padding: 0;
 }
 
+/* Keep focused elements, anchor targets and "skip to content" out from
+   under the sticky navbar (its height: the `navbar` spacing token). */
+html {
+  scroll-padding-top: 68px;
+}
+
 main {
   min-height: 100vh;
   width: 100%;

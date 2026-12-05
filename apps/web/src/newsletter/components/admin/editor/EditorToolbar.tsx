@@ -103,7 +103,7 @@ export default function EditorToolbar({ editor, mode, onToggleMode, canUpload, u
   }
 
   return (
-    // Sticks under the site navbar (4rem).
+    // Sticks under the site navbar (`top-navbar`, its 68px height).
     <div className="sticky top-navbar z-10 bg-white dark:bg-night-surface border-b border-border dark:border-night-border rounded-t-card">
       <div className="flex flex-wrap items-center gap-1 px-2 sm:px-3 py-2" role="toolbar" aria-label={t('editor.toolbar')}>
         {visual && (
