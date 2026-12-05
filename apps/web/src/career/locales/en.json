@@ -73,7 +73,8 @@
     "zoomOut": "Zoom out",
     "fit": "Fit",
     "reset": "100%",
-    "label": "Plan map"
+    "label": "Plan map",
+    "creditsRequiredShort": "≥ {{count}} cr."
   },
   "groups": {
     "yearN": "Year {{year}}",
