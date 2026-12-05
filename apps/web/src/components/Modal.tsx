@@ -34,6 +34,13 @@ export interface ModalProps {
 // The site's one modal shell (every dialog, in every section, uses it):
 // role=dialog + aria-modal + aria-labelledby, Escape and backdrop dismiss,
 // initial focus, a Tab focus trap, focus restore on close and scroll lock.
+// Open modals share one scroll lock: the first to open saves <html>'s
+// overflow and the last to close restores it. Per-modal save/restore broke
+// when modals overlap (a dialog mounting before another unmounts saved
+// `hidden` and restored it last, leaving the page unscrollable).
+let openLocks = 0
+let savedOverflow = ''
+
 export default function Modal({ title, children, footer, onClose, busy = false, size = 'md', initialFocusRef }: ModalProps) {
   const titleId = useId()
   const dialogRef = useRef<HTMLDivElement>(null)
@@ -53,8 +60,12 @@ export default function Modal({ title, children, footer, onClose, busy = false, 
     const target = initialFocusRef?.current ?? dialog?.querySelector<HTMLElement>(FOCUSABLE) ?? dialog
     target?.focus()
 
-    const prevOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    // Lock scroll on <html>, not <body>: overflow on body makes it a scroll
+    // container, which breaks position: sticky (the navbar jumps off screen).
+    const root = document.documentElement
+    if (openLocks === 0) savedOverflow = root.style.overflow
+    openLocks += 1
+    root.style.overflow = 'hidden'
 
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === 'Escape') {
@@ -88,7 +99,8 @@ export default function Modal({ title, children, footer, onClose, busy = false, 
     document.addEventListener('keydown', onKeyDown)
     return () => {
       document.removeEventListener('keydown', onKeyDown)
-      document.body.style.overflow = prevOverflow
+      openLocks -= 1
+      if (openLocks === 0) root.style.overflow = savedOverflow
       previouslyFocused?.focus?.()
     }
     // Mount-only by design: initialFocusRef is only read for the initial focus;

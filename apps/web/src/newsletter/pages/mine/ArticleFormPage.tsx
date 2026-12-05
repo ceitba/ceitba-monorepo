@@ -566,7 +566,7 @@ export default function ArticleFormPage() {
         </div>
 
         {/* Settings */}
-        <aside className="lg:w-80 shrink-0 flex flex-col gap-4 lg:sticky lg:top-24">
+        <aside className="lg:w-80 shrink-0 flex flex-col gap-4 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
           <SidebarCard title={t('admin.articleForm.publication')}>
             <p className="font-body text-body-sm text-ink-secondary dark:text-night-muted leading-relaxed mb-3">
               {statusHelp}

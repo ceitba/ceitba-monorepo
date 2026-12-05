@@ -38,6 +38,9 @@ export default {
         ink: {
           primary:   '#1C1C1E',
           secondary: '#6B7280',
+          // Text on pastel blocks (scheduler subjects), dark in both themes:
+          // index.css remaps text-ink-primary to a light color under .dark.
+          pastel:    '#1C1C1E',
         },
         border: '#E5E7EB',
         // Dark-mode palette (used via dark: variants). Values match the
@@ -88,6 +91,9 @@ export default {
       spacing: {
         section:          '5rem',
         'section-mobile': '3rem',
+        // The sticky navbar's height (3px accent + h-16 row + 1px border):
+        // offset for other sticky bars, e.g. `top-navbar`.
+        navbar:           '68px',
       },
       boxShadow: {
         card:         '0 1px 3px rgba(26,60,110,0.08), 0 4px 16px rgba(26,60,110,0.06)',
