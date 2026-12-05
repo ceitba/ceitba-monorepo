@@ -7,6 +7,7 @@ import { fetchCareersWithPlans, fetchMyProfile, patchMyProfile, type CareerWithP
 import { getSession, patchCachedSession } from '../store/authStore'
 import { safeHttpUrl } from '../utils/url'
 import { ErrorState, Field, Skeleton, SkeletonForm, ToggleGroup, selectClass, toast } from '../components/ui'
+import { initials } from '../utils/initials'
 
 export default function ProfilePage() {
   const { t, i18n } = useTranslation()
@@ -82,7 +83,7 @@ export default function ProfilePage() {
           <img src={avatarUrl} alt="" className="w-16 h-16 rounded-full object-cover" />
         ) : (
           <div className="w-16 h-16 rounded-full bg-primary-100 dark:bg-primary-900 flex items-center justify-center font-display font-bold text-h4 text-primary dark:text-primary-200" aria-hidden="true">
-            {(profile.name ?? profile.email).slice(0, 2).toUpperCase()}
+            {initials(profile.name, profile.email)}
           </div>
         )}
         <div className="min-w-0">

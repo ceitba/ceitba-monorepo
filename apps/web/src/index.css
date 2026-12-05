@@ -21,6 +21,16 @@
   ::file-selector-button {
     border-color: var(--color-gray-200, currentcolor);
   }
+
+  /* Tailwind v4's preflight drops the pointer cursor from buttons: give it
+     back to everything clickable that isn't a link. */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  summary,
+  select,
+  label:has(input:is([type='checkbox'], [type='radio']):not(:disabled)) {
+    cursor: pointer;
+  }
 }
 
 @utility container-content {
@@ -286,16 +296,24 @@ html.dark .skeleton {
   animation: shimmer 1.4s infinite linear;
 }
 
+/* clip, not hidden: `hidden` on both html and body turns body into a scroll
+   container, which silently breaks every position: sticky (the navbar). */
 html, body {
-  overflow-x: hidden;
+  overflow-x: clip;
   margin: 0;
   padding: 0;
+}
+
+/* Keep focused elements, anchor targets and "skip to content" out from
+   under the sticky navbar (its height: the `navbar` spacing token). */
+html {
+  scroll-padding-top: 68px;
 }
 
 main {
   min-height: 100vh;
   width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Subject wiki pages (react-markdown output). Readable ~70ch column in the

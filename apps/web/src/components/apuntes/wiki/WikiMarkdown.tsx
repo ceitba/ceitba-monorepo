@@ -101,7 +101,7 @@ function Heading({ level, children, node }: HeadingProps & { level: 1 | 2 | 3 | 
   const Tag = `h${level}` as const
   const id = idFor(node, children)
   return (
-    <Tag id={id} className="group scroll-mt-24">
+    <Tag id={id} className="group scroll-mt-4">
       {children}
       <a href={`#${id}`} className="heading-anchor" aria-label={t('wiki.anchorAria', { title: textOf(children) })}>#</a>
     </Tag>
@@ -218,7 +218,8 @@ export default function WikiMarkdown({ page }: { page: KbPage }) {
 
   // After the body renders (and on every hash change, including same-page
   // [[#anchor]] links), scroll to the heading and flash it. The headings
-  // carry scroll-margin for the sticky navbar.
+  // clear the sticky navbar via html's scroll-padding-top (index.css), plus
+  // a small scroll-margin.
   useEffect(() => {
     const id = decodeURIComponent(location.hash.replace(/^#/, ''))
     if (!id) return
