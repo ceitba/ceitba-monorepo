@@ -168,6 +168,13 @@ text at weight 700–800 feel commanding. Never use 700 for body copy.
 - Headlines: default (0)
 - Body: default (0)
 
+**Text on zoomable maps** (the wiki graph, the Carrera map): "fit" always shows
+the whole map, however small that makes it. Below the zoom where body text would
+fall under about 9px on screen, hide that text visually (keep it for screen
+readers) and show a short identifier large instead, like the wiki graph's
+`.zoom-low` and the Carrera map's `.is-far` (subject code, state label and
+column labels grow). Never stop "fit" at a zoom floor that cuts part of the map.
+
 **Never use Inter or Roboto.** They are neutral workhorses — appropriate for
 dashboards, wrong for editorial. The moment you set a headline in Fraunces, the
 page has character.
