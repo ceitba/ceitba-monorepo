@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { closure, type CareerColumn, type CareerView } from '@ceitba/career-core'
 import { Button, IconButton, buttonClass, inputClass } from '@/components/ui'
@@ -37,9 +37,11 @@ export default function CareerMap({ view, showStates, zoomState, onZoomChange, o
   const scrollRef = useRef<HTMLDivElement>(null)
   const hasColumns = view.columns.length > 0
 
-  useEffect(() => {
+  // I measure in a layout effect so a fitted map that mounts again, after the list view, never paints one frame at the old zoom
+  useLayoutEffect(() => {
     const box = scrollRef.current
     if (!box) return
+    setBoxW(box.clientWidth)
     const ro = new ResizeObserver(() => setBoxW(box.clientWidth))
     ro.observe(box)
     return () => ro.disconnect()
@@ -147,11 +149,11 @@ export default function CareerMap({ view, showStates, zoomState, onZoomChange, o
           <li className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-xs career-swatch-down" aria-hidden="true" /><span aria-hidden="true">↓</span>{t('map.legendDown')}</li>
         </ul>
         <div role="group" aria-label={t('map.zoomAria')} className="flex items-center gap-1 p-1 rounded-xs border border-border dark:border-night-border bg-white dark:bg-night-surface">
-          <IconButton size="sm" onClick={zoomOut} disabled={zoom <= minZoom} aria-label={t('map.zoomOut')}><span aria-hidden="true">−</span></IconButton>
+          <IconButton size="sm" onClick={zoomOut} aria-label={t('map.zoomOut')}><span aria-hidden="true">−</span></IconButton>
           {/* A step of 0.01 keeps the exact fit zoom on the grid of the slider. With 0.05 the thumb snapped away from it */}
           <input type="range" min={minZoom} max={MAX_Z} step={0.01} value={zoom} onChange={(e) => setManual(Number(e.target.value))} aria-label={t('map.zoom')} aria-valuetext={`${Math.round(zoom * 100)} %`} className="w-24 accent-primary dark:accent-accent" />
-          <IconButton size="sm" onClick={zoomIn} disabled={zoom >= MAX_Z} aria-label={t('map.zoomIn')}><span aria-hidden="true">+</span></IconButton>
-          <button type="button" onClick={() => onZoomChange({ zoom, fitted: true })} aria-pressed={zoomState.fitted} className={buttonClass({ variant: 'ghost', size: 'sm', className: 'px-2!' })}>{t('map.fit')}</button>
+          <IconButton size="sm" onClick={zoomIn} aria-label={t('map.zoomIn')}><span aria-hidden="true">+</span></IconButton>
+          <button type="button" onClick={() => onZoomChange({ zoom: fitZoom ?? zoom, fitted: true })} aria-pressed={zoomState.fitted} className={buttonClass({ variant: 'ghost', size: 'sm', className: 'px-2!' })}>{t('map.fit')}</button>
           <button type="button" onClick={() => setManual(1)} className={buttonClass({ variant: 'ghost', size: 'sm', className: 'px-2!' })}>{t('map.reset')}</button>
         </div>
       </div>
@@ -166,7 +168,7 @@ export default function CareerMap({ view, showStates, zoomState, onZoomChange, o
                 style={{ width: layout.width, height: layout.height, transform: `scale(${zoom})`, transformOrigin: '0 0' }}
               >
                 {view.columns.map((c, ci) => (
-                  <div key={c.key} className="absolute flex flex-col gap-1" style={{ left: layout.columnX[ci], top: 12, width: layout.cardW }}>
+                  <div key={c.key} className="career-col-head absolute flex flex-col gap-1" style={{ left: layout.columnX[ci], top: 12, width: layout.cardW }}>
                     <span className="font-mono text-label uppercase tracking-widest text-ink-secondary dark:text-night-muted">{columnLabel(c)}</span>
                     {onMarkColumn && c.ids.some((id) => view.subjects.get(id)?.state !== 'PASSED') && (
                       <Button size="sm" variant="ghost" className="self-start" onClick={() => onMarkColumn(c)} aria-label={t('groups.markTermAria', { term: columnLabel(c) })}>

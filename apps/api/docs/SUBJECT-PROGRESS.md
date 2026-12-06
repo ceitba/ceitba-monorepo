@@ -117,7 +117,8 @@ with `401 invalid_token` without writing rows.
   unlocks, search, zoom, fit and reset. Fit shrinks the map until every column fits, even below 40 %, and keeps it
   fitted as the window resizes until the student zooms by hand; that fit zoom is also the floor of the slider and zoom
   out. The zoom survives switching to the list and back, and resets with the plan. Under 60 % a card shows its code
-  large and keeps the name for screen readers only. A highlighted card also says "↑ Requisito" or
+  large, a larger state label and a wider state bar, and keeps the name for screen readers only; the column labels grow
+  too. A highlighted card also says "↑ Requisito" or
   "↓ La necesita", so the highlight does not rely on color alone, and the search scroll is instant under
   `prefers-reduced-motion`. The map is
   a named, keyboard-scrollable region. Each card shows its state as a label (and a colored left bar for marked or available states). Electives and
