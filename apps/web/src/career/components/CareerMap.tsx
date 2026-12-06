@@ -11,13 +11,20 @@ import { normalize } from '../utils/search'
 
 const MIN_Z = 0.4
 const MAX_Z = 1.4
+// Below this zoom the subject name is under 9 px on screen, so cards switch to a large code
+const FAR_Z = 0.6
+
+// I keep the zoom in PlanView so it survives the switch to the list and back. Fitted means the student pressed Ajustar and the zoom follows the width of the map until they zoom by hand
+export interface MapZoom { zoom: number; fitted: boolean }
 
 interface Focus { id: string; up: Set<string>; down: Set<string> }
 
 // This draws the plan as a map, one column per year and term, with lines from each prerequisite to the subjects it unlocks. Electives and other sections go below as cards
-export default function CareerMap({ view, showStates, onOpen, onMarkColumn }: {
+export default function CareerMap({ view, showStates, zoomState, onZoomChange, onOpen, onMarkColumn }: {
   view: CareerView
   showStates: boolean
+  zoomState: MapZoom
+  onZoomChange: (z: MapZoom) => void
   onOpen: (id: string) => void
   onMarkColumn?: (c: CareerColumn) => void
 }) {
@@ -26,9 +33,28 @@ export default function CareerMap({ view, showStates, onOpen, onMarkColumn }: {
   const layout = useMemo(() => layoutColumns(view), [view])
   const [focus, setFocus] = useState<Focus | null>(null)
   const [query, setQuery] = useState('')
-  const [zoom, setZoom] = useState(1)
-  const [minZoom, setMinZoom] = useState(MIN_Z)
+  const [boxW, setBoxW] = useState(0)
   const scrollRef = useRef<HTMLDivElement>(null)
+  const hasColumns = view.columns.length > 0
+
+  useEffect(() => {
+    const box = scrollRef.current
+    if (!box) return
+    const ro = new ResizeObserver(() => setBoxW(box.clientWidth))
+    ro.observe(box)
+    return () => ro.disconnect()
+  }, [hasColumns])
+
+  // I first clamped Ajustar to MIN_Z, but a ten-term plan needs less than 40 % and kept its last column cut off. The floor of the slider and of Alejar is now the zoom where every column fits, when that is under MIN_Z
+  // I round the fit zoom down so the scaled width never passes the box by a fraction of a pixel
+  const fitZoom = boxW > 0 ? Math.min(1, Math.floor((boxW / layout.width) * 100) / 100) : null
+  const minZoom = Math.min(MIN_Z, fitZoom ?? MIN_Z)
+  const zoom = zoomState.fitted && fitZoom !== null ? fitZoom : Math.min(MAX_Z, Math.max(minZoom, zoomState.zoom))
+  const far = zoom < FAR_Z
+  const setManual = (z: number) => onZoomChange({ zoom: Math.min(MAX_Z, Math.max(minZoom, +z.toFixed(2))), fitted: false })
+  // Alejar and Acercar land on the 0.1 grid, so after Ajustar at 37 % Acercar goes to 40 % and not 47 %
+  const zoomOut = () => setManual(Math.ceil(zoom * 10 - 1e-6) / 10 - 0.1)
+  const zoomIn = () => setManual(Math.floor(zoom * 10 + 1e-6) / 10 + 0.1)
 
   const focusOn = (id: string | null) => {
     if (!id) { setFocus(null); return }
@@ -87,15 +113,6 @@ export default function CareerMap({ view, showStates, onOpen, onMarkColumn }: {
     return 'is-dim'
   }
 
-  // I first clamped Ajustar to MIN_Z, but a ten-term plan needs less than 40 % and kept its last column cut off. Now Ajustar uses the zoom that fits and lowers the floor of the slider and the zoom-out button below it. I round the zoom down so the scaled width never passes the box by a fraction of a pixel. I keep the floor on the 0.05 grid of the slider, because a range input snaps its value to min + n * step and 100 % showed as 102 %
-  const fit = () => {
-    const w = scrollRef.current?.clientWidth
-    if (!w) return
-    const z = Math.min(1, Math.floor((w / layout.width) * 100) / 100)
-    setMinZoom(Math.min(MIN_Z, Math.floor(z * 20) / 20))
-    setZoom(z)
-  }
-
   const card = (id: string, style?: React.CSSProperties) => {
     const s = view.subjects.get(id)!
     return (
@@ -130,20 +147,22 @@ export default function CareerMap({ view, showStates, onOpen, onMarkColumn }: {
           <li className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-xs career-swatch-down" aria-hidden="true" /><span aria-hidden="true">↓</span>{t('map.legendDown')}</li>
         </ul>
         <div role="group" aria-label={t('map.zoomAria')} className="flex items-center gap-1 p-1 rounded-xs border border-border dark:border-night-border bg-white dark:bg-night-surface">
-          <IconButton size="sm" onClick={() => setZoom((z) => Math.max(minZoom, +(z - 0.1).toFixed(2)))} aria-label={t('map.zoomOut')}><span aria-hidden="true">−</span></IconButton>
-          <input type="range" min={minZoom} max={MAX_Z} step={0.05} value={zoom} onChange={(e) => setZoom(Number(e.target.value))} aria-label={t('map.zoom')} className="w-24 accent-primary dark:accent-accent" />
-          <IconButton size="sm" onClick={() => setZoom((z) => Math.min(MAX_Z, +(z + 0.1).toFixed(2)))} aria-label={t('map.zoomIn')}><span aria-hidden="true">+</span></IconButton>
-          <button type="button" onClick={fit} className={buttonClass({ variant: 'ghost', size: 'sm', className: 'px-2!' })}>{t('map.fit')}</button>
-          <button type="button" onClick={() => setZoom(1)} className={buttonClass({ variant: 'ghost', size: 'sm', className: 'px-2!' })}>{t('map.reset')}</button>
+          <IconButton size="sm" onClick={zoomOut} disabled={zoom <= minZoom} aria-label={t('map.zoomOut')}><span aria-hidden="true">−</span></IconButton>
+          {/* A step of 0.01 keeps the exact fit zoom on the grid of the slider. With 0.05 the thumb snapped away from it */}
+          <input type="range" min={minZoom} max={MAX_Z} step={0.01} value={zoom} onChange={(e) => setManual(Number(e.target.value))} aria-label={t('map.zoom')} aria-valuetext={`${Math.round(zoom * 100)} %`} className="w-24 accent-primary dark:accent-accent" />
+          <IconButton size="sm" onClick={zoomIn} disabled={zoom >= MAX_Z} aria-label={t('map.zoomIn')}><span aria-hidden="true">+</span></IconButton>
+          <button type="button" onClick={() => onZoomChange({ zoom, fitted: true })} aria-pressed={zoomState.fitted} className={buttonClass({ variant: 'ghost', size: 'sm', className: 'px-2!' })}>{t('map.fit')}</button>
+          <button type="button" onClick={() => setManual(1)} className={buttonClass({ variant: 'ghost', size: 'sm', className: 'px-2!' })}>{t('map.reset')}</button>
         </div>
       </div>
 
-      {view.columns.length > 0 && (
+      {hasColumns && (
         <div className="rounded-card border border-border dark:border-night-border bg-page-bg dark:bg-night-bg">
-          <div ref={scrollRef} role="region" aria-label={t('map.label')} tabIndex={0} className="overflow-auto max-h-[75vh] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent">
+          {/* The stable gutter keeps the width the same when the vertical scrollbar comes and goes, so a fitted map does not lose its last 15 px to it */}
+          <div ref={scrollRef} role="region" aria-label={t('map.label')} tabIndex={0} className="overflow-auto max-h-[75vh] [scrollbar-gutter:stable] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent">
             <div style={{ width: layout.width * zoom, height: layout.height * zoom }}>
               <div
-                className={`career-map relative ${focus || matches ? 'has-focus' : ''}`}
+                className={`career-map relative ${far ? 'is-far' : ''} ${focus || matches ? 'has-focus' : ''}`}
                 style={{ width: layout.width, height: layout.height, transform: `scale(${zoom})`, transformOrigin: '0 0' }}
               >
                 {view.columns.map((c, ci) => (

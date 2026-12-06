@@ -505,6 +505,16 @@ html.dark .career-card.career-st-PASSED { border-left-color: #34D399; }
 html.dark .career-card.career-st-FINAL_PENDING { border-left-color: #FBBF24; }
 html.dark .career-card.career-st-IN_PROGRESS { border-left-color: #7FA1D4; }
 html.dark .career-card.career-st-AVAILABLE { border-left-color: #FCD34D; }
+/* Under 60 % zoom the names are too small to read, so the map shows each code large and keeps the name, the cue word and the credits for screen readers. The arrow and the state badge stay in view */
+.career-map.is-far .career-card { justify-content: center; }
+.career-map.is-far .career-card-code { justify-content: center; gap: 0.25em; font-size: 34px; line-height: 1.1; letter-spacing: 0; color: #1C1C1E; }
+html.dark .career-map.is-far .career-card-code { color: #f4f4f5; }
+.career-map.is-far .career-card-foot { margin-top: 0; justify-content: center; }
+.career-map.is-far .career-card-name,
+.career-map.is-far .career-card-cue,
+.career-map.is-far .career-card-foot > :not(.career-card-badge) {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
 .career-edge { fill: none; stroke: var(--career-edge); stroke-width: 1.4; transition: opacity 120ms, stroke 120ms; }
 .career-edge.is-up { stroke: var(--career-up); stroke-width: 2.4; }
 .career-edge.is-down { stroke: var(--career-down); stroke-width: 2.4; }
