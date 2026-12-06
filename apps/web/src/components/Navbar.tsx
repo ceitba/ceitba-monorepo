@@ -41,8 +41,9 @@ function SectionLinks({ className, linkClassName }: { className: string; linkCla
   )
 }
 
-// One header for every section. Only the top row is sticky (sections'
-// sticky elements assume its 4rem height); on phones the section links get
+// One header for every section. Only the top row is sticky (68px with the
+// accent and border: the `navbar` spacing token that other sticky elements
+// and the content's scroll-margin-top use); on phones the section links get
 // their own row below it, which scrolls away.
 export default function Navbar() {
   const { t, i18n } = useTranslation()
