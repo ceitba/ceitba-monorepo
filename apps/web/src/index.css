@@ -472,45 +472,59 @@ html.dark {
 
 /* The Carrera map. What a subject needs shows in brand blue, what it unlocks in green, and the rest dims */
 :root {
+  --career-border: theme('colors.border');
+  --career-border-hover: theme('colors.primary.DEFAULT');
   --career-edge: #C9CED6;
-  --career-up: #1A3C6E;
-  --career-up-bg: #EEF3FA;
+  --career-up: theme('colors.primary.DEFAULT');
+  --career-up-bg: theme('colors.primary.50');
   --career-down: #047857;
   --career-down-bg: #ECFDF5;
 }
 html.dark {
+  --career-border: theme('colors.night.border');
+  --career-border-hover: theme('colors.primary.300');
   --career-edge: #52525b;
-  --career-up: #7FA1D4;
+  --career-up: theme('colors.primary.300');
   --career-up-bg: rgba(127, 161, 212, 0.14);
   --career-down: #34D399;
   --career-down-bg: rgba(52, 211, 153, 0.12);
 }
 .career-swatch-up { background: var(--career-up); }
 .career-swatch-down { background: var(--career-down); }
-.career-card { border-color: #E5E7EB; transition: opacity 120ms, border-color 120ms, background-color 120ms; }
-html.dark .career-card { border-color: #3f3f46; }
-.career-card:hover { border-color: #1A3C6E; }
-html.dark .career-card:hover { border-color: #7FA1D4; }
-.career-card.is-focus { border-color: #F5A623; box-shadow: 0 0 0 2px #F5A623; }
-.career-card.is-match { border-color: #F5A623; box-shadow: 0 0 0 2px #F5A623; }
+.career-card { border-color: var(--career-border); transition: opacity 120ms, border-color 120ms, background-color 120ms; }
+.career-card:hover { border-color: var(--career-border-hover); }
+.career-card.is-focus { border-color: theme('colors.accent.DEFAULT'); box-shadow: 0 0 0 2px theme('colors.accent.DEFAULT'); }
+.career-card.is-match { border-color: theme('colors.accent.DEFAULT'); box-shadow: 0 0 0 2px theme('colors.accent.DEFAULT'); }
 .career-card.is-up { border-color: var(--career-up); background: var(--career-up-bg); }
 .career-card.is-down { border-color: var(--career-down); background: var(--career-down-bg); }
 .career-card.is-dim { opacity: 0.32; }
 /* Each state gets a thin left bar with the same hues as its Badge tone. The card also shows the state as a label, so color is never the only cue */
 .career-card.career-st-PASSED { border-left: 4px solid #047857; }
 .career-card.career-st-FINAL_PENDING { border-left: 4px solid #D97706; }
-.career-card.career-st-IN_PROGRESS { border-left: 4px solid #1A3C6E; }
-.career-card.career-st-AVAILABLE { border-left: 4px solid #F5A623; }
+.career-card.career-st-IN_PROGRESS { border-left: 4px solid var(--career-up); }
+.career-card.career-st-AVAILABLE { border-left: 4px solid theme('colors.accent.DEFAULT'); }
 html.dark .career-card.career-st-PASSED { border-left-color: #34D399; }
 html.dark .career-card.career-st-FINAL_PENDING { border-left-color: #FBBF24; }
-html.dark .career-card.career-st-IN_PROGRESS { border-left-color: #7FA1D4; }
 html.dark .career-card.career-st-AVAILABLE { border-left-color: #FCD34D; }
 /* Under 60 % zoom the names are too small to read, so the map shows each code large and keeps the name, the cue word and the credits for screen readers. The arrow, the state badge and the column labels stay in view and grow, and the state bar gets wider */
 .career-map.is-far .career-card { justify-content: center; }
-.career-map.is-far .career-card-code { justify-content: center; gap: 0.25em; font-size: 34px; line-height: 1.1; letter-spacing: 0; color: #1C1C1E; }
-html.dark .career-map.is-far .career-card-code { color: #f4f4f5; }
+.career-map.is-far .career-card-code {
+  @apply text-ink-primary dark:text-night-text;
+  justify-content: center;
+  gap: 0.25em;
+  font-size: clamp(16px, calc(220px / var(--code-len, 6)), 34px);
+  line-height: 1.1;
+  letter-spacing: 0;
+}
+.career-map.is-far .career-card-id {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
 .career-map.is-far .career-card-foot { margin-top: 0; justify-content: center; }
-.career-map.is-far .career-card-badge { font-size: 18px; line-height: 1.3; letter-spacing: 0.02em; }
+.career-map.is-far .career-card-badge { font-size: 17px; line-height: 1.3; letter-spacing: 0.02em; padding-inline: 6px; }
 .career-map.is-far .career-card.career-st-PASSED,
 .career-map.is-far .career-card.career-st-FINAL_PENDING,
 .career-map.is-far .career-card.career-st-IN_PROGRESS,

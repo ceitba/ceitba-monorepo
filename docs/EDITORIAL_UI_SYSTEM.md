@@ -490,11 +490,14 @@ Rules:
   `title` tooltip).
 - Icon-only buttons only for universally understood icons; everything else
   carries a text label.
-- A multi-select of chips (e.g. the professors of a review) is `outline`
-  buttons with `pressed`: the selected ones get a primary border and tint,
-  never the filled `primary`, and keep a ✓ so selection isn't colour alone.
-  `textCase="text"` sets the label in body type when it is content (a name)
-  rather than a command; don't override the kit's typography with `!` classes.
+- `outline` and `ghost` buttons accept `pressed` (`aria-pressed` plus a
+  primary border and tint, never the filled `primary`; unpressed `ghost`
+  toggles keep a transparent border so toggling never shifts width). A
+  multi-select of chips (e.g. the professors of a review) is `outline` with
+  `pressed` and keeps a ✓ so selection isn't colour alone; a toolbar toggle
+  (e.g. "Ajustar" on a map) is `ghost` with `pressed`. `textCase="text"` sets
+  the label in body type when it is content (a name) rather than a command;
+  don't override the kit's typography with `!` classes.
 
 ### Form inputs
 

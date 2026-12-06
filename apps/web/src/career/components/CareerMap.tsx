@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { closure, type CareerColumn, type CareerView } from '@ceitba/career-core'
-import { Button, IconButton, buttonClass, inputClass } from '@/components/ui'
+import { Button, IconButton, inputClass } from '@/components/ui'
 import { edgePath, layoutColumns } from '../utils/layout'
 import { useColumnLabel } from './labels'
 import { cardDomId } from '../utils/dom'
@@ -34,8 +34,23 @@ export default function CareerMap({ view, showStates, zoomState, onZoomChange, o
   const [focus, setFocus] = useState<Focus | null>(null)
   const [query, setQuery] = useState('')
   const [boxW, setBoxW] = useState(0)
+  const [lowFloor, setLowFloor] = useState<number | null>(null)
+  const [dragging, setDragging] = useState(false)
   const scrollRef = useRef<HTMLDivElement>(null)
   const hasColumns = view.columns.length > 0
+
+  useEffect(() => {
+    if (!dragging) return
+    const stop = () => setDragging(false)
+    window.addEventListener('pointerup', stop)
+    window.addEventListener('pointercancel', stop)
+    window.addEventListener('blur', stop)
+    return () => {
+      window.removeEventListener('pointerup', stop)
+      window.removeEventListener('pointercancel', stop)
+      window.removeEventListener('blur', stop)
+    }
+  }, [dragging])
 
   // I measure in a layout effect so a fitted map that mounts again, after the list view, never paints one frame at the old zoom
   useLayoutEffect(() => {
@@ -48,15 +63,33 @@ export default function CareerMap({ view, showStates, zoomState, onZoomChange, o
   }, [hasColumns])
 
   // I first clamped Ajustar to MIN_Z, but a ten-term plan needs less than 40 % and kept its last column cut off. The floor of the slider and of Alejar is now the zoom where every column fits, when that is under MIN_Z
-  // I round the fit zoom down so the scaled width never passes the box by a fraction of a pixel
-  const fitZoom = boxW > 0 ? Math.min(1, Math.floor((boxW / layout.width) * 100) / 100) : null
-  const minZoom = Math.min(MIN_Z, fitZoom ?? MIN_Z)
-  const zoom = zoomState.fitted && fitZoom !== null ? fitZoom : Math.min(MAX_Z, Math.max(minZoom, zoomState.zoom))
+  // I round the fit zoom down so the scaled width never passes the box by a fraction of a pixel. While Ajustar is off, a manual zoom below the current fit floor latches its own floor until the student zooms back up to it
+  const fitZoom = boxW > 0 ? Math.max(0.1, Math.min(1, Math.floor((boxW / layout.width) * 100) / 100)) : null
+  const floorZoom = Math.min(MIN_Z, fitZoom ?? MIN_Z)
+  const zoom = zoomState.fitted && fitZoom !== null ? fitZoom : Math.min(MAX_Z, Math.max(0.1, zoomState.zoom))
+  let activeLowFloor = lowFloor
+  if (fitZoom !== null) {
+    if (zoom < floorZoom) {
+      const next = lowFloor === null ? zoom : Math.min(lowFloor, zoom)
+      if (next !== lowFloor) setLowFloor(next)
+      activeLowFloor = next
+    } else if (!dragging && lowFloor !== null) {
+      setLowFloor(null)
+      activeLowFloor = null
+    }
+  }
+  const minZoom = fitZoom === null ? Math.min(floorZoom, zoom) : Math.min(floorZoom, activeLowFloor ?? floorZoom)
   const far = zoom < FAR_Z
   const setManual = (z: number) => onZoomChange({ zoom: Math.min(MAX_Z, Math.max(minZoom, +z.toFixed(2))), fitted: false })
   // Alejar and Acercar land on the 0.1 grid, so after Ajustar at 37 % Acercar goes to 40 % and not 47 %
-  const zoomOut = () => setManual(Math.ceil(zoom * 10 - 1e-6) / 10 - 0.1)
-  const zoomIn = () => setManual(Math.floor(zoom * 10 + 1e-6) / 10 + 0.1)
+  const zoomOut = () => {
+    if (zoom <= minZoom) return
+    setManual(Math.ceil(zoom * 10 - 1e-6) / 10 - 0.1)
+  }
+  const zoomIn = () => {
+    if (zoom >= MAX_Z) return
+    setManual(Math.floor(zoom * 10 + 1e-6) / 10 + 0.1)
+  }
 
   const focusOn = (id: string | null) => {
     if (!id) { setFocus(null); return }
@@ -77,6 +110,11 @@ export default function CareerMap({ view, showStates, zoomState, onZoomChange, o
   const firstAnyMatchId = matches && matches.size > 0 ? [...matches][0]! : null
   const scrollTargetId = firstMapMatchId ?? firstAnyMatchId
 
+  const mapMetricsRef = useRef({ zoom, layout })
+  useEffect(() => {
+    mapMetricsRef.current = { zoom, layout }
+  }, [zoom, layout])
+
   // Scroll only the map region when a curricular card matches (keeps search input in view); fall back to scrollIntoView({ block: 'nearest' }) when only electives match. Depending on scrollTargetId keeps progress saves from re-scrolling
   useEffect(() => {
     if (!scrollTargetId) return
@@ -84,17 +122,17 @@ export default function CareerMap({ view, showStates, zoomState, onZoomChange, o
       const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
       const behavior: ScrollBehavior = reduce ? 'auto' : 'smooth'
       const box = scrollRef.current
-      const p = layout.pos.get(scrollTargetId)
+      const { zoom: curZoom, layout: curLayout } = mapMetricsRef.current
+      const p = curLayout.pos.get(scrollTargetId)
       if (box && p) {
-        const left = Math.max(0, (p.x + layout.cardW / 2) * zoom - box.clientWidth / 2)
-        const top = Math.max(0, (p.y + layout.cardH / 2) * zoom - box.clientHeight / 2)
+        const left = Math.max(0, (p.x + curLayout.cardW / 2) * curZoom - box.clientWidth / 2)
+        const top = Math.max(0, (p.y + curLayout.cardH / 2) * curZoom - box.clientHeight / 2)
         box.scrollTo({ left, top, behavior })
       } else {
         document.getElementById(cardDomId(scrollTargetId))?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior })
       }
     }, 250)
     return () => window.clearTimeout(timer)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scrollTargetId])
 
   const highlight = (id: string): string => {
@@ -148,14 +186,35 @@ export default function CareerMap({ view, showStates, zoomState, onZoomChange, o
           <li className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-xs career-swatch-up" aria-hidden="true" /><span aria-hidden="true">↑</span>{t('map.legendUp')}</li>
           <li className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-xs career-swatch-down" aria-hidden="true" /><span aria-hidden="true">↓</span>{t('map.legendDown')}</li>
         </ul>
-        <div role="group" aria-label={t('map.zoomAria')} className="flex items-center gap-1 p-1 rounded-xs border border-border dark:border-night-border bg-white dark:bg-night-surface">
-          <IconButton size="sm" onClick={zoomOut} aria-label={t('map.zoomOut')}><span aria-hidden="true">−</span></IconButton>
-          {/* A step of 0.01 keeps the exact fit zoom on the grid of the slider. With 0.05 the thumb snapped away from it */}
-          <input type="range" min={minZoom} max={MAX_Z} step={0.01} value={zoom} onChange={(e) => setManual(Number(e.target.value))} aria-label={t('map.zoom')} aria-valuetext={`${Math.round(zoom * 100)} %`} className="w-24 accent-primary dark:accent-accent" />
-          <IconButton size="sm" onClick={zoomIn} aria-label={t('map.zoomIn')}><span aria-hidden="true">+</span></IconButton>
-          <button type="button" onClick={() => onZoomChange({ zoom: fitZoom ?? zoom, fitted: true })} aria-pressed={zoomState.fitted} className={buttonClass({ variant: 'ghost', size: 'sm', className: 'px-2!' })}>{t('map.fit')}</button>
-          <button type="button" onClick={() => setManual(1)} className={buttonClass({ variant: 'ghost', size: 'sm', className: 'px-2!' })}>{t('map.reset')}</button>
-        </div>
+        {hasColumns && (
+          <div role="group" aria-label={t('map.zoomAria')} className="flex items-center gap-1 p-1 rounded-xs border border-border dark:border-night-border bg-white dark:bg-night-surface">
+            <IconButton size="sm" onClick={zoomOut} aria-label={t('map.zoomOut')}><span aria-hidden="true">−</span></IconButton>
+            {/* A step of 0.01 keeps the exact fit zoom on the grid of the slider. With 0.05 the thumb snapped away from it */}
+            <input
+              type="range"
+              min={minZoom}
+              max={MAX_Z}
+              step={0.01}
+              value={zoom}
+              onPointerDown={() => setDragging(true)}
+              onChange={(e) => setManual(Number(e.target.value))}
+              aria-label={t('map.zoom')}
+              aria-valuetext={`${Math.round(zoom * 100)} %`}
+              className="w-24 accent-primary dark:accent-accent"
+            />
+            <IconButton size="sm" onClick={zoomIn} aria-label={t('map.zoomIn')}><span aria-hidden="true">+</span></IconButton>
+            <Button
+              size="sm"
+              variant="ghost"
+              pressed={zoomState.fitted}
+              onClick={() => onZoomChange(zoomState.fitted ? { zoom, fitted: false } : { zoom: fitZoom ?? zoom, fitted: true })}
+              className="px-2!"
+            >
+              {t('map.fit')}
+            </Button>
+            <Button size="sm" variant="ghost" onClick={() => setManual(1)} className="px-2!">{t('map.reset')}</Button>
+          </div>
+        )}
       </div>
 
       {hasColumns && (

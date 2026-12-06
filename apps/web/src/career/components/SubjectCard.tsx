@@ -27,11 +27,15 @@ export default function SubjectCard({ subject: s, highlight, showState, style, o
       className={`career-card ${showState ? `career-st-${s.state}` : ''} ${highlight} overflow-hidden text-left flex flex-col gap-1 pl-3 pr-2 py-2 rounded-card border bg-white dark:bg-night-surface focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent`}
       style={style}
     >
-      <span className="career-card-code shrink-0 flex items-center justify-between gap-1 font-mono text-label text-ink-secondary dark:text-night-muted">
-        {s.id}
+      <span
+        className="career-card-code shrink-0 flex items-center justify-between gap-1 font-mono text-label text-ink-secondary dark:text-night-muted"
+        style={{ '--code-len': Math.max(1, s.id.length) } as CSSProperties}
+      >
+        <span className="career-card-id min-w-0 truncate">{s.id}</span>
         {(highlight === 'is-up' || highlight === 'is-down') && (
-          <span className="whitespace-nowrap text-ink-primary dark:text-night-text">
-            <span aria-hidden="true">{highlight === 'is-up' ? '↑ ' : '↓ '}</span><span className="career-card-cue">{t(highlight === 'is-up' ? 'map.cueUp' : 'map.cueDown')}</span>
+          <span className="shrink-0 whitespace-nowrap text-ink-primary dark:text-night-text">
+            <span aria-hidden="true">{highlight === 'is-up' ? '↑' : '↓'}</span>
+            <span className="career-card-cue">{' '}{t(highlight === 'is-up' ? 'map.cueUp' : 'map.cueDown')}</span>
           </span>
         )}
       </span>
