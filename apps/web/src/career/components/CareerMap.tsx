@@ -87,11 +87,12 @@ export default function CareerMap({ view, showStates, onOpen, onMarkColumn }: {
     return 'is-dim'
   }
 
-  // I first clamped Ajustar to MIN_Z, but a ten-term plan needs less than 40 % and kept its last column cut off. Now Ajustar uses the zoom that fits and lowers the floor of the slider and the zoom-out button to it. I round down so the scaled width never passes the box by a fraction of a pixel
+  // I first clamped Ajustar to MIN_Z, but a ten-term plan needs less than 40 % and kept its last column cut off. Now Ajustar uses the zoom that fits and lowers the floor of the slider and the zoom-out button below it. I round the zoom down so the scaled width never passes the box by a fraction of a pixel. I keep the floor on the 0.05 grid of the slider, because a range input snaps its value to min + n * step and 100 % showed as 102 %
   const fit = () => {
-    const w = scrollRef.current?.clientWidth ?? layout.width
+    const w = scrollRef.current?.clientWidth
+    if (!w) return
     const z = Math.min(1, Math.floor((w / layout.width) * 100) / 100)
-    setMinZoom(Math.min(MIN_Z, z))
+    setMinZoom(Math.min(MIN_Z, Math.floor(z * 20) / 20))
     setZoom(z)
   }
 
