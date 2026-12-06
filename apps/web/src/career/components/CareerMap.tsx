@@ -27,6 +27,7 @@ export default function CareerMap({ view, showStates, onOpen, onMarkColumn }: {
   const [focus, setFocus] = useState<Focus | null>(null)
   const [query, setQuery] = useState('')
   const [zoom, setZoom] = useState(1)
+  const [minZoom, setMinZoom] = useState(MIN_Z)
   const scrollRef = useRef<HTMLDivElement>(null)
 
   const focusOn = (id: string | null) => {
@@ -86,9 +87,12 @@ export default function CareerMap({ view, showStates, onOpen, onMarkColumn }: {
     return 'is-dim'
   }
 
+  // I first clamped Ajustar to MIN_Z, but a ten-term plan needs less than 40 % and kept its last column cut off. Now Ajustar uses the zoom that fits and lowers the floor of the slider and the zoom-out button to it. I round down so the scaled width never passes the box by a fraction of a pixel
   const fit = () => {
     const w = scrollRef.current?.clientWidth ?? layout.width
-    setZoom(Math.max(MIN_Z, Math.min(1, w / layout.width)))
+    const z = Math.min(1, Math.floor((w / layout.width) * 100) / 100)
+    setMinZoom(Math.min(MIN_Z, z))
+    setZoom(z)
   }
 
   const card = (id: string, style?: React.CSSProperties) => {
@@ -125,8 +129,8 @@ export default function CareerMap({ view, showStates, onOpen, onMarkColumn }: {
           <li className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-xs career-swatch-down" aria-hidden="true" /><span aria-hidden="true">↓</span>{t('map.legendDown')}</li>
         </ul>
         <div role="group" aria-label={t('map.zoomAria')} className="flex items-center gap-1 p-1 rounded-xs border border-border dark:border-night-border bg-white dark:bg-night-surface">
-          <IconButton size="sm" onClick={() => setZoom((z) => Math.max(MIN_Z, +(z - 0.1).toFixed(2)))} aria-label={t('map.zoomOut')}><span aria-hidden="true">−</span></IconButton>
-          <input type="range" min={MIN_Z} max={MAX_Z} step={0.05} value={zoom} onChange={(e) => setZoom(Number(e.target.value))} aria-label={t('map.zoom')} className="w-24 accent-primary dark:accent-accent" />
+          <IconButton size="sm" onClick={() => setZoom((z) => Math.max(minZoom, +(z - 0.1).toFixed(2)))} aria-label={t('map.zoomOut')}><span aria-hidden="true">−</span></IconButton>
+          <input type="range" min={minZoom} max={MAX_Z} step={0.05} value={zoom} onChange={(e) => setZoom(Number(e.target.value))} aria-label={t('map.zoom')} className="w-24 accent-primary dark:accent-accent" />
           <IconButton size="sm" onClick={() => setZoom((z) => Math.min(MAX_Z, +(z + 0.1).toFixed(2)))} aria-label={t('map.zoomIn')}><span aria-hidden="true">+</span></IconButton>
           <button type="button" onClick={fit} className={buttonClass({ variant: 'ghost', size: 'sm', className: 'px-2!' })}>{t('map.fit')}</button>
           <button type="button" onClick={() => setZoom(1)} className={buttonClass({ variant: 'ghost', size: 'sm', className: 'px-2!' })}>{t('map.reset')}</button>
