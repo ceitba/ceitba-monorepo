@@ -114,8 +114,16 @@ with `401 invalid_token` without writing rows.
   `/carrera?plan=…` after Google sign-in.
 - **Views.** Map (desktop default) and List (phones always, desktop on demand; the choice is kept in `localStorage`
   under `career.view`). The map keeps the old Apuntes map's hover/focus highlight of what a Subject needs and
-  unlocks, search, zoom, fit and reset. A highlighted card also says "↑ Requisito" or "↓ La necesita", so the
-  highlight does not rely on color alone, and the search scroll is instant under `prefers-reduced-motion`. The map is
+  unlocks, search, and (when the plan has term columns) zoom, fit and reset. Fit shrinks the map until every column
+  fits, even below 40 %, and keeps it fitted (shown pressed) as the window resizes until the student zooms by hand or
+  toggles Fit off; that fit zoom is also the floor of the slider and zoom out, while a lower manual zoom latches its own
+  floor as the window widens until the student zooms back up to the fit floor. The zoom survives switching to the list
+  and back, and resets with the plan. Under 60 % a card shows its code large (scaling down and wrapping for long codes
+  so they stay complete), keeps the `↑` / `↓` arrow, a larger state label and a wider state bar, and keeps the name,
+  the cue word and the required credits for screen readers only; the column labels grow
+  too. A highlighted card also says "↑ Requisito" or
+  "↓ La necesita", so the highlight does not rely on color alone, and the search scroll is instant under
+  `prefers-reduced-motion`. The map is
   a named, keyboard-scrollable region. Each card shows its state as a label (and a colored left bar for marked or available states). Electives and
   other sections go below, in both views, each folded with its count (a map search match opens its section). They
   have their own search by code or name (case and accents ignored) that hides non-matching Subjects and empty

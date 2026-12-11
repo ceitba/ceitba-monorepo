@@ -10,7 +10,7 @@ import { careerPlanPath } from '../paths'
 import { useIsPhone, useViewChoice } from '../hooks/useViewChoice'
 import { todayInArgentina } from '../utils/today'
 import CareerList from './CareerList'
-import CareerMap from './CareerMap'
+import CareerMap, { type MapZoom } from './CareerMap'
 import OutsidePlan from './OutsidePlan'
 import RolloverBanner from './RolloverBanner'
 import SubjectDetail from './SubjectDetail'
@@ -30,6 +30,7 @@ export default function PlanView({ planId, signedIn, progress }: { planId: strin
   const [tick, setTick] = useState(0)
   const phone = useIsPhone()
   const [choice, setChoice] = useViewChoice()
+  const [mapZoom, setMapZoom] = useState<MapZoom>({ zoom: 1, fitted: false })
   const viewMode = phone ? 'list' : choice
   const [openId, setOpenId] = useState<string | null>(null)
   // Outside-plan subjects may have left every plan (so PUT cannot restore them): snapshot the row so ConfirmDialog stays open with busy/error while saving
@@ -196,7 +197,7 @@ export default function PlanView({ planId, signedIn, progress }: { planId: strin
           />
         )}
         {viewMode === 'map'
-          ? <CareerMap view={view} showStates={showStates} onOpen={setOpenId} onMarkColumn={showStates ? (c) => { void markColumn(c) } : undefined} />
+          ? <CareerMap view={view} showStates={showStates} zoomState={mapZoom} onZoomChange={setMapZoom} onOpen={setOpenId} onMarkColumn={showStates ? (c) => { void markColumn(c) } : undefined} />
           : <CareerList view={view} showStates={showStates} onOpen={setOpenId} onMarkColumn={showStates ? (c) => { void markColumn(c) } : undefined} />}
         {showStates && view.outsidePlan.length > 0 && (
           <OutsidePlan

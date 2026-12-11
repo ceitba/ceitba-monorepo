@@ -8,7 +8,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   // Shows `loadingLabel` (or "…") and disables the button while an action runs.
   loading?: boolean
   loadingLabel?: string
-  // A toggle button: sets aria-pressed and, on `outline`, the selected chip look.
+  // A toggle button: sets aria-pressed and, on `outline` or `ghost`, the selected look.
   pressed?: boolean
   // `text` for labels that are content (names), not commands; default `label`.
   textCase?: ButtonTextCase

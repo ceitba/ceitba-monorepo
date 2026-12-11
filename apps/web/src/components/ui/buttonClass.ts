@@ -43,17 +43,17 @@ const VARIANTS: Record<ButtonVariant, string> = {
   accent: 'bg-accent text-ink-primary hover:bg-accent-300',
 }
 
-// A selected toggle chip (`pressed` on an outline button, e.g. a multi-select
-// of professors): marked in primary without being a filled `primary`, which
-// stays the view's one main action.
-const OUTLINE_PRESSED =
-  'border border-primary dark:border-primary-300 bg-primary-50 dark:bg-night-raised text-primary dark:text-primary-300 hover:bg-primary-100 dark:hover:bg-night-raised'
+// A selected toggle (`pressed` on an outline or ghost button, e.g. a
+// multi-select of professors or a toolbar toggle): marked in primary without
+// being a filled `primary`, which stays the view's one main action.
+const PRESSED =
+  'border border-primary dark:border-primary-300 bg-primary-50 dark:bg-night-raised text-primary dark:text-primary-300 hover:bg-primary-100 dark:hover:bg-night-navy'
 
 export function buttonClass({
   variant = 'primary',
   size = 'md',
   block = false,
-  pressed = false,
+  pressed,
   textCase = 'label',
   className = '',
 }: {
@@ -64,7 +64,12 @@ export function buttonClass({
   textCase?: ButtonTextCase
   className?: string
 } = {}) {
-  const look = pressed && variant === 'outline' ? OUTLINE_PRESSED : VARIANTS[variant]
+  const look =
+    pressed && (variant === 'outline' || variant === 'ghost')
+      ? PRESSED
+      : pressed === false && variant === 'ghost'
+        ? `border border-transparent ${VARIANTS.ghost}`
+        : VARIANTS[variant]
   return [BASE, TEXT_CASES[textCase], SIZES[size], look, block ? 'w-full' : '', className].filter(Boolean).join(' ')
 }
 
