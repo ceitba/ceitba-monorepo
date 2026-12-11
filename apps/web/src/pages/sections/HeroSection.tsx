@@ -1,11 +1,15 @@
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
+import { buttonClass } from '../../components/ui'
+import { newsletterPath } from '../../newsletter/paths'
+import { schedulerPath } from '../../scheduler/paths'
 
 export default function HeroSection() {
   const { t } = useTranslation()
 
   return (
     <section
-      className="relative overflow-hidden bg-primary-50 dark:bg-night-navy py-section-mobile lg:py-section"
+      className="relative overflow-hidden bg-primary-50 dark:bg-night-navy py-12 lg:py-16"
       aria-labelledby="hero-heading"
     >
       {/* Decorative oversized wordmark */}
@@ -34,6 +38,15 @@ export default function HeroSection() {
           <p className="font-body text-body text-ink-secondary dark:text-night-muted">
             {t('hero.description')}
           </p>
+          {/* The scheduler is the most used tool: one click from the top. */}
+          <div className="flex flex-wrap gap-3 mt-6">
+            <Link to={schedulerPath('/')} className={buttonClass()}>
+              {t('hero.ctaScheduler')}
+            </Link>
+            <Link to={newsletterPath('/events')} className={buttonClass({ variant: 'outline' })}>
+              {t('hero.ctaEvents')}
+            </Link>
+          </div>
         </div>
       </div>
     </section>
