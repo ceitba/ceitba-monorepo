@@ -1,7 +1,8 @@
-import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import { buttonClass } from '../../components/ui'
 import { newsletterPath } from '../../newsletter/paths'
+import { schedulerPath } from '../../scheduler/paths'
 
 export default function HeroSection() {
   const { t } = useTranslation()
@@ -39,7 +40,7 @@ export default function HeroSection() {
           </p>
           {/* The scheduler is the most used tool: one click from the top. */}
           <div className="flex flex-wrap gap-3 mt-6">
-            <Link to="/scheduler" className={buttonClass()}>
+            <Link to={schedulerPath('/')} className={buttonClass()}>
               {t('hero.ctaScheduler')}
             </Link>
             <Link to={newsletterPath('/events')} className={buttonClass({ variant: 'outline' })}>

@@ -122,7 +122,7 @@ export default function AppsSection() {
           icon={<SchedulerIcon />}
           colorVar="--dept-color-it"
         />
-        <div className={`grid grid-cols-1 gap-4 mt-4 ${cols}`}>
+        <div className={`grid grid-cols-1 gap-6 mt-6 ${cols}`}>
           <AppCard
             href="/carrera"
             label={t('apps.career.label')}

@@ -92,3 +92,23 @@ export async function fetchAllArticles(
   }
   return [...byId.values()]
 }
+
+// How many of the newest articles (by creation) fetchLatestPublished compares.
+export const LATEST_PUBLISHED_WINDOW = 20
+
+// The most recently published article. The API lists articles by createdAt
+// DESC, so a draft created days ago and published today would sit behind
+// one published yesterday: this reads the newest LATEST_PUBLISHED_WINDOW
+// and picks the latest publishedAt (a calendar date; ties keep the API
+// order, newest created first). It misses an article only if it was
+// created before that many newer ones; sorting by publishedAt in the API
+// would remove that limit.
+export async function fetchLatestPublished(): Promise<Article | null> {
+  const { data } = await fetchArticles({ limit: LATEST_PUBLISHED_WINDOW })
+  let latest: Article | null = null
+  for (const a of data) {
+    if (!a.date) continue
+    if (!latest || a.date > latest.date!) latest = a
+  }
+  return latest
+}
