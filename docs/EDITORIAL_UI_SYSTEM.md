@@ -48,6 +48,7 @@ does the heavy lifting. Color is used for meaning, not decoration.
 | `surface` | `#FAFAF8` | Page background — **not pure white** |
 | `ink-primary` | `#1C1C1E` | All body text, headlines |
 | `ink-secondary` | `#6B7280` | Metadata, captions, secondary labels |
+| `ink-pastel` | `#1C1C1E` | Text on pastel blocks (scheduler subjects); stays dark in dark mode, unlike `ink-primary` |
 | `border` | `#E5E7EB` | All dividers, card borders, input borders |
 
 ### The off-white rule
@@ -241,6 +242,7 @@ fatigue the eye.
 
 ```
 Section vertical padding: py-section-mobile (48px) on mobile, py-section (80px) on desktop
+Sticky bars under the navbar: `top-navbar` (68px, the navbar's height)
 Card gap: gap-6 (24px)
 Sidebar gap: gap-8 to gap-10 (32–40px)
 Form field gap: gap-5 (20px)
@@ -961,6 +963,18 @@ export default {
   }
 }
 ```
+
+- Horizontal-overflow guards on `html`, `body` and `main` use `overflow-x: clip`, never `hidden`: `hidden` on both
+  `html` and `body` turns `body` into a scroll container and silently breaks every `position: sticky` (the navbar).
+- The base layer gives `cursor: pointer` back to enabled buttons, `[role=button]`, `summary`, `select` and labels
+  wrapping an enabled checkbox or radio (Tailwind v4's preflight removes it). Don't remove it.
+- Modals lock scroll with `overflow: hidden` on `<html>`, never on `<body>` (same sticky breakage). The lock is
+  counted across open modals: the first saves the overflow, the last restores it.
+- Everything inside `#main-content` gets `scroll-margin-top: 68px` (the navbar's height) so focus, anchors and
+  "skip to content" land below the sticky navbar. Not `scroll-padding-top` on `html`: the navbar's own links sit in
+  that band and tabbing through them scrolls the page. The rule has zero specificity, so a `scroll-mt-*` utility
+  overrides it (wiki headings use `scroll-mt-24`).
+- Sticky sidebars taller than the viewport need `max-h-[calc(100vh-7rem)] overflow-y-auto` (see `WikiArticle`).
 
 ---
 
