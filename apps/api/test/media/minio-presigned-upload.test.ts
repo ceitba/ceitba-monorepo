@@ -194,6 +194,36 @@ describe.skipIf(!dockerOk)('MinioPresignedUploadIT', () => {
     expect([403, 404]).toContain((await get(signed.publicUrl)).status);
   });
 
+  test('onlyFoundImagesUnderMediaAndOrgsAreCacheable', async () => {
+    const immutable = 'public, max-age=31536000, immutable';
+    const storage = serviceStorage(true);
+    const png = randomBytes(4096);
+    const cacheControl = async (url: string, init?: RequestInit) => {
+      const r = await fetch(url, init);
+      await r.arrayBuffer();
+      return [r.status, r.headers.get('Cache-Control')];
+    };
+    for (const key of ['media/cache.png', 'orgs/x/cache.png']) {
+      const url = storage.publicUrl(key);
+      const missing = await cacheControl(url);
+      expect([403, 404]).toContain(missing[0] as number);
+      expect(missing[1]).toBeNull();
+      const up = await storage.presignPut(key, 'image/png', png.length);
+      expect(await cacheControl(up.uploadUrl, { method: 'PUT', body: png, headers: { 'Content-Type': 'image/png' } })).toEqual([200, null]);
+      expect(await cacheControl(url)).toEqual([200, immutable]);
+      expect(await cacheControl(url, { method: 'HEAD' })).toEqual([200, immutable]);
+      expect(await cacheControl(url, { headers: { Range: 'bytes=0-99' } })).toEqual([206, immutable]);
+      const etag = (await get(url)).headers.get('ETag')!;
+      expect(await cacheControl(url, { headers: { 'If-None-Match': etag } })).toEqual([304, immutable]);
+      expect(await cacheControl(await storage.presignGet(key, 60_000))).toEqual([200, null]);
+    }
+    await storage.put('proposals/cache.png', 'image/png', png);
+    expect(await cacheControl(storage.publicUrl('proposals/cache.png'))).toEqual([200, null]);
+    await storage.put('drive/cache.png', 'image/png', png);
+    expect(await cacheControl(storage.publicUrl('drive/cache.png'))).toEqual([403, null]);
+    expect(await cacheControl(await storage.presignGet('drive/cache.png', 60_000))).toEqual([200, null]);
+  });
+
   test('anonymousCannotListTheBucket', async () => {
     for (const url of [`${proxyBase}/${BUCKET}/`, `${proxyBase}/${BUCKET}/?list-type=2`]) {
       const r = await get(url);
