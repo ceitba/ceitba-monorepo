@@ -1,5 +1,5 @@
 import '../../i18nApuntes'
-import { useEffect, useRef, useState } from 'react'
+import { startTransition, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom'
 import { ApiError } from '../../api/client'
@@ -8,6 +8,7 @@ import { apuntesErrorCopy } from '../../components/apuntes/errorCopy'
 import { useCapability } from '../../hooks/useCapability'
 import { EmptyState, ErrorState, LoadingRegion, Skeleton, buttonClass } from '../../components/ui'
 import WikiArticle, { PagesPanel } from '../../components/apuntes/wiki/WikiArticle'
+import { preloadWikiMarkdown } from '../../components/apuntes/wiki/loadWikiMarkdown'
 
 // /apuntes/:subjectId/wiki/:slug — one wiki page with its sources,
 // backlinks and the subject's other pages.
@@ -28,15 +29,20 @@ export default function WikiPage() {
     const id = ++reqRef.current
     setLoading(true); setError(null); setNotFound(false)
     fetchKbPage(subjectId, slug)
-      .then((res) => { if (reqRef.current === id) setPage(res) })
+      .then((res) => {
+        // A transition, so a renderer that is already here shows without its
+        // skeleton (React keeps one up for 300 ms once shown).
+        if (reqRef.current === id) startTransition(() => { setPage(res); setLoading(false) })
+      })
       .catch((e) => {
         if (reqRef.current !== id) return
-        setPage(null)
+        setPage(null); setLoading(false)
         if (e instanceof ApiError && e.status === 404) setNotFound(true)
         else setError(apuntesErrorCopy(e, t))
       })
-      .finally(() => { if (reqRef.current === id) setLoading(false) })
   }, [subjectId, slug, tick, t])
+
+  useEffect(preloadWikiMarkdown, [])
 
   // The sibling list only changes per subject.
   useEffect(() => {

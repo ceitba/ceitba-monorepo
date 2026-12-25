@@ -1,11 +1,12 @@
 import '../../i18nApuntes'
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, startTransition, Suspense, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { fetchSubjectFiles, type FileSummary, type SubjectFiles } from '../../api/drive'
 import YearBadge from '../../components/apuntes/YearBadge'
 import { fetchSubjectKb, type SubjectKb } from '../../api/kb'
 import WikiArticle, { PagesPanel } from '../../components/apuntes/wiki/WikiArticle'
+import { preloadWikiMarkdown } from '../../components/apuntes/wiki/loadWikiMarkdown'
 import RelatedPanel from '../../components/apuntes/wiki/RelatedPanel'
 import PinButton from '../../components/apuntes/PinButton'
 import PinNotice from '../../components/apuntes/PinNotice'
@@ -59,9 +60,9 @@ export default function SubjectFilesPage() {
     setKb(null); setKbLoaded(false)
     // No wiki (404) or a failure both mean "files only".
     fetchSubjectKb(subjectId)
-      .then((res) => { if (!cancelled) setKb(res) })
-      .catch(() => { if (!cancelled) setKb(null) })
-      .finally(() => { if (!cancelled) setKbLoaded(true) })
+      // A transition for the same reason as in WikiPage.
+      .then((res) => { if (!cancelled) startTransition(() => { setKb(res); setKbLoaded(true) }) })
+      .catch(() => { if (!cancelled) setKbLoaded(true) })
     return () => { cancelled = true }
   }, [subjectId])
 
@@ -69,6 +70,14 @@ export default function SubjectFilesPage() {
   const tab: Tab | null = requested === 'wiki' || requested === 'archivos' || requested === 'opiniones'
     ? requested
     : kbLoaded ? (kb?.index ? 'wiki' : 'archivos') : null
+
+  // Only when the link asked for the wiki: many subjects have none, and the
+  // renderer is heavy.
+  useEffect(() => {
+    if (requested === 'wiki') preloadWikiMarkdown()
+    // Only on arrival; a tab click comes after /kb has said if there is a wiki.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   function selectTab(next: Tab) {
     const qs = new URLSearchParams(params)
