@@ -6,8 +6,8 @@ name: CI
 #     suite, route coverage and an image build, on PRs and in the merge queue
 #     (the merged result, before it reaches main). Testcontainers starts
 #     Postgres (pgvector) and MinIO through the runner's Docker.
-#   - web (the site, scheduler, Carrera and newsletter, one app): lint and production
-#     build side by side, plus the typecheck and bun tests of packages/career-core (its pure logic).
+#   - web (the site, scheduler, Carrera and newsletter, one app): lint + production
+#     build, plus the typecheck and bun tests of packages/career-core (its pure logic).
 #   - mcp (apps/mcp + packages/scheduler-core): typecheck + bun test + image build.
 #   - ci-ok: the one required check of the main ruleset (merge queue). It passes
 #     when every job above passed or was skipped, so path-filtered jobs never
