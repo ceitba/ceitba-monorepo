@@ -109,8 +109,8 @@ describe.skipIf(TARGET === 'java')('RequestBodySize (TS hardening)', () => {
     expect((await res.json()).error).toBe('PayloadTooLarge');
   });
 
-  // Bun's graceful stop waited on the connection of a half-read upload (up to 60 s of a deploy); the harness kills
-  // a server that has not exited after 10 s.
+  // Bun's stop(false) waits on the connection of a half-read upload (src/main.ts requestsFinished); the harness
+  // kills a server that has not exited after 10 s.
   test('aRefusedUploadDoesNotHoldUpShutdown', async () => {
     const server = await startServer({ shareDatabaseWith: () => api });
     let stopMs = Infinity;

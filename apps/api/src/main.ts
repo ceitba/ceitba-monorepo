@@ -41,6 +41,19 @@ export async function runMigrations(config: Config, log = createLogger(config)):
   }
 }
 
+/**
+ * Resolves once no request has been in flight for `quietMs`. `server.stop(false)` alone can wait for a connection
+ * that has none: after a chunked upload refused half-read (413), Bun keeps it open. `pendingRequests` counts a
+ * request until its whole response is sent, so a slow download still finishes.
+ */
+export async function requestsFinished(server: { pendingRequests: number }, quietMs = 500): Promise<void> {
+  let quietSince = performance.now();
+  while (performance.now() - quietSince < quietMs) {
+    await Bun.sleep(50);
+    if (server.pendingRequests > 0) quietSince = performance.now();
+  }
+}
+
 export async function start(opts: { env?: Record<string, string | undefined>; overrides?: DepsOverrides; jobs?: boolean } = {}): Promise<RunningServer> {
   const config = await loadConfig(opts.env ?? process.env);
   const log = opts.overrides?.log ?? createLogger(config);
@@ -85,7 +98,7 @@ export async function start(opts: { env?: Record<string, string | undefined>; ov
         await Bun.sleep(drain);
       }
       log.info(`Stopping (${reason}): waiting for in-flight requests`);
-      await Promise.race([server.stop(false), Bun.sleep(config.server.shutdownTimeoutMs)]);
+      await Promise.race([server.stop(false), requestsFinished(server), Bun.sleep(config.server.shutdownTimeoutMs)]);
       server.stop(true);
       await scheduler.stop(config.server.jobsShutdownTimeoutMs);
       await runShutdownHooks(deps, lifecycle.shutdown, 'executors', config.server.tasksShutdownTimeoutMs);
