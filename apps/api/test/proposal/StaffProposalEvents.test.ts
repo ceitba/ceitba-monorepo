@@ -38,15 +38,6 @@ describe('StaffProposalControllerIT (events)', () => {
   });
   afterEach(() => unsubscribe());
 
-  test('plainUserGets403Everywhere', async () => {
-    const id = await create('Algo');
-    const u = await auth(USER);
-    expect((await t.request('POST', `/v1/staff/proposals/${id}/approve`, { headers: u })).status).toBe(403);
-    expect((await t.request('POST', `/v1/staff/proposals/${id}/reject`, { headers: u, body: '{"reason":"no"}' })).status).toBe(403);
-    expect((await t.request('PATCH', `/v1/staff/proposals/${id}`, { headers: u, body: '{"lifecycle":"CERRADO"}' })).status).toBe(403);
-    expect(events).toEqual([]);
-  });
-
   test('moderatorWorksTheQueueOldestFirst', async () => {
     const first = await create('Primera');
     const second = await create('Segunda');

@@ -235,6 +235,7 @@ describe('KbRunEngine restart-loop guard', () => {
     expect(await color().registerResume(id)).toBe(false);
     expect((await state(id)).status).toBe('FAILED');
     expect((await a.get(id)).error).toContain('detenida tras reinicios repetidos');
+    expect(await a.kb().engine.activeRunIds()).not.toContain(id);
   });
 
   // (c) After a clean blue/green handoff the new color crash-loops: the old color's

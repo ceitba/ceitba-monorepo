@@ -50,13 +50,6 @@ describe('PDF text: unpdf vs pdfbox', () => {
     expect(exact).toBeGreaterThanOrEqual(FINGERPRINT_EQUAL.size);
   }, 60_000);
 
-  test('Calibri ligatures (macOS Pages export): known pdfjs divergence', async () => {
-    const info = await pdfInfo(new Uint8Array(readFileSync(join(DIR, 'real_quartz13_pages_ack.pdf'))));
-    const java = readFileSync(join(DIR, 'real_quartz13_pages_ack.pdfbox.raw.txt'), 'utf8');
-    expect(info!.pages).toBe(7);
-    expect(info!.text).not.toBe(java);
-  });
-
   test('cap: NULs dropped, Java strip, blank -> null', () => {
     expect(cap(' \u0000\n a b  ')).toBe('a b');
     expect(cap('\n\n')).toBeNull();

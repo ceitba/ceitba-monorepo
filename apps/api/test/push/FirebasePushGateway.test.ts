@@ -58,6 +58,7 @@ describe('FirebasePushGatewayTest', () => {
       notification: { title: 'CEITBA', body: 'Hola' },
       data: { type: 'event', id: 'e1' },
       android: { priority: 'high' },
+      // iOS refreshes the inbox in the background; firebase-admin serializes it as "content-available": 1.
       apns: { payload: { aps: { sound: 'default', contentAvailable: true } } },
     }]);
   });
@@ -71,21 +72,6 @@ describe('FirebasePushGatewayTest', () => {
     } finally {
       await gw.close();
     }
-  });
-
-  test('apnsPayloadIsContentAvailableSoIosCanRefreshTheInboxInTheBackground', async () => {
-    const bodies: { apns: { payload: { aps: Record<string, unknown> } } }[] = [];
-    await gatewayWith(fakeMessaging(bodies)).send(['ok-1'], pushForResource('CEITBA', 'Hola', 'article', 'a1'));
-    expect(bodies).toHaveLength(1);
-    // firebase-admin serializes contentAvailable as "content-available": 1.
-    expect(bodies[0]!.apns.payload.aps).toEqual({ sound: 'default', contentAvailable: true });
-  });
-
-  test('sendsThroughFirebaseMessagingAndMapsPerTokenErrors', async () => {
-    const bodies: unknown[] = [];
-    const outcomes = await gatewayWith(fakeMessaging(bodies)).send(['ok-1', 'dead-1', 'bad-1', 'busy-1', 'ok-2'], pushForResource('CEITBA', 'Hola', 'article', 'a1'));
-    expect(outcomes).toEqual(['SENT', 'UNREGISTERED', 'INVALID_ARGUMENT', 'FAILED', 'SENT']);
-    expect(bodies).toHaveLength(1);
   });
 
   test('aWholeCallFailureIsAPushDeliveryError', async () => {

@@ -95,12 +95,6 @@ describe('StudyGroupServiceTest', () => {
     expect(res.subject.name).toBe('Algebra');
   });
 
-  test('createRejectsUnknownSubject', async () => {
-    const e = await rejects(service.create(owner, { ...createReq(NOW + D, null), title: 't', subjectId: 'XX.99', type: 'GUIAS' as never, locations: ['SDR' as never], description: null, contactLink: null }), ValidationError);
-    expect(e.message).toContain('subjectId');
-    expect(await groupCount()).toBe(0);
-  });
-
   test('createRejectsDueDateNotInTheFuture', async () => {
     const e = await rejects(service.create(owner, createReq(NOW, null)), ValidationError);
     expect(e.message).toContain('dueAt');

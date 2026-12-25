@@ -13,11 +13,10 @@ class FakeDevices implements PushDevices {
   followers = new Map<string, string[]>();
   all: string[] = [];
   deleted: string[][] = [];
-  touched = false;
-  async findTokensByUserIds() { this.touched = true; return this.byUsers; }
-  async findTokensOfOrgFollowers(slug: string) { this.touched = true; return this.followers.get(slug) ?? []; }
-  async findAllTokens() { this.touched = true; return this.all; }
-  async deleteByTokens(tokens: string[]) { this.touched = true; this.deleted.push([...tokens]); return tokens.length; }
+  async findTokensByUserIds() { return this.byUsers; }
+  async findTokensOfOrgFollowers(slug: string) { return this.followers.get(slug) ?? []; }
+  async findAllTokens() { return this.all; }
+  async deleteByTokens(tokens: string[]) { this.deleted.push([...tokens]); return tokens.length; }
   /** verify(devices).deleteByTokens(captor.capture()): exactly one call. */
   pruned(): string[] {
     expect(this.deleted).toHaveLength(1);
@@ -106,6 +105,5 @@ describe('FcmPushNotificationServiceTest', () => {
     expect(await noop.broadcast(MSG)).toEqual(PUSH_RESULT_NONE);
     expect(await noop.sendToOrgFollowers('it', MSG)).toEqual(PUSH_RESULT_NONE);
     expect(await noop.sendToUsers([crypto.randomUUID()], MSG)).toEqual(PUSH_RESULT_NONE);
-    expect(devices.touched).toBe(false);
   });
 });

@@ -54,7 +54,6 @@ describe('MailTrackingIT', () => {
     const px = await api.get('/v1/mail/o/AbCdEfGhIjKlMnOpQrStUv.gif', stale);
     expect(px.status).toBe(200);
     expect(px.headers.get('content-type')).toBe('image/gif');
-    expect(px.headers.get('cache-control')).toContain('no-store');
     expect(px.headers.get('cache-control')).toBe('no-store, must-revalidate, private');
     expect(px.headers.get('pragma')).toBe('no-cache');
     expect(px.headers.get('expires')).toBe('0');
@@ -179,7 +178,6 @@ describe('MailTrackingIT (sending worker)', () => {
     const no = await worker.post(`/v1/digests/${id}/test`, { as: await staff() });
     expect(no.status).toBe(429);
     expect(no.json.error).toBe('MAIL_QUOTA_EXHAUSTED');
-    expect(no.json.resumeAt).not.toBeNull();
     expect(no.json.resumeAt).toMatch(/-03:00$/);
     expect(Object.keys(no.json)).toEqual(['error', 'message', 'path', 'timestamp', 'resumeAt']);
     expect(no.json.message).toStartWith('The daily sending limit of ceitba@itba.edu.ar is used up; sending resumes at ');
@@ -187,7 +185,6 @@ describe('MailTrackingIT (sending worker)', () => {
 
     const after = await worker.get('/v1/digests/quota', { as: await staff() });
     expect(after.json.remaining).toBe(0);
-    expect(after.json.nextCapacityAt).not.toBeNull();
     expect(after.json.nextCapacityAt).toMatch(/-03:00$/);
     const kinds = (await worker.db`SELECT kind FROM public.mail_send_log ORDER BY id`).map((r) => r.kind);
     expect(kinds).toEqual(['digest', 'digest', 'test']);

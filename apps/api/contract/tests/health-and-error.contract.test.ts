@@ -1,11 +1,10 @@
 // Ports apps/api/src/test/java/org/ceitba/api/web/HealthAndErrorIT.java and
 // web/health/HealthProbesIT.java.
 import { beforeAll, describe, expect, test } from 'bun:test';
-import { bearer, mintJwt, seedStaff, supports, TARGET, useServer } from '../support';
+import { bearer, mintJwt, seedStaff, TARGET, useServer } from '../support';
 
 const api = useServer();
 let staff: ReturnType<typeof bearer>;
-const hasArticles = await supports('GET /v1/articles');
 
 beforeAll(async () => {
   await seedStaff(api.db, 'boss@itba.edu.ar');
@@ -58,21 +57,7 @@ describe('HealthAndErrorIT', () => {
     expect(ui.text).toContain('/api/docs.json');
   });
 
-  test.skipIf(!hasArticles)('wrongMethodReturns405', async () => {
-    const r = await api.put('/v1/articles', { as: staff });
-    expect(r.status).toBe(405);
-    expect(r.headers.get('Allow')).not.toBeNull();
-    expect(r.json.error).toBe('MethodNotAllowed');
-    expect(r.json.path).toBe('/api/v1/articles');
-  });
-
-  test.skipIf(!hasArticles)('wrongContentTypeReturns415', async () => {
-    const r = await api.post('/v1/articles', { as: staff, body: 'hello', contentType: 'text/plain' });
-    expect(r.status).toBe(415);
-    expect(r.json.error).toBe('UnsupportedMediaType');
-  });
-
-  // Same two rules on a route every target has (careers), so they run on ts before news is ported.
+  // The same two rules on /v1/articles: news-article-errors.contract.test.ts.
   test('wrongMethodReturns405 (careers)', async () => {
     const r = await api.patch('/v1/careers/S', { as: staff });
     expect(r.status).toBe(405);
