@@ -70,6 +70,21 @@ ceitba.org.ar {
         request_body {
             max_size 12MB
         }
+        # Images under media/ and orgs/ get a new UUID on every upload, so
+        # browsers keep them for a year. Only found ones (an upload may still
+        # be on its way), and only plain URLs (no query string).
+        @immutable {
+            method GET HEAD
+            path /ceitba-media/media/* /ceitba-media/orgs/*
+            expression `{http.request.uri.query} == ""`
+        }
+        reverse_proxy @immutable ceitba-minio:9000 {
+            @ok status 200 206 304
+            handle_response @ok {
+                header Cache-Control "public, max-age=31536000, immutable"
+                copy_response
+            }
+        }
         reverse_proxy ceitba-minio:9000
     }
 
