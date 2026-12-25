@@ -19,6 +19,10 @@ applies pending migrations (`src/db/migrate.ts`, Flyway-compatible).
 
 ### The deploy, step by step
 
+The image is built while the tests run. `api-image` pushes it as `untested-<sha>`, and once `api-test` passed
+`api-promote` gives that digest its release tags: `latest` (what the VPS pulls), `main` and `main-<sha>`. A failing
+test leaves only the `untested-` tag, so a `main-<sha>` tag always passed the tests. Never deploy an `untested-` one.
+
 `deploy.yml` (`api-deploy` job) copies `infra/caddy/{docker-compose.yml,Caddyfile}` to `~/infra/` and
 `apps/api/docker-compose.yml` + `infra/scripts/deploy-api.sh` to `~/CEITBA-API/`, then on the VPS:
 
@@ -189,8 +193,8 @@ Before merging the cutover, run `bun src/db/migrate.ts validate` against product
 
 ## Rollback
 
-Every `main` build is pushed to GHCR as `ghcr.io/ceitba/ceitba-api:main-<short sha>` (plus `main` and `latest`;
-`deploy.yml`, `docker/metadata-action`). Tags are kept until someone deletes them. To go back to an earlier image,
+Every `main` build that passed the tests is in GHCR as `ghcr.io/ceitba/ceitba-api:main-<short sha>` (plus `main` and
+`latest`; `deploy.yml`, `api-promote`). Tags are kept until someone deletes them. To go back to an earlier image,
 including the last Java one:
 
 1. Find the tag. Only pushes that change the API build an image, so not every `main` commit has one: the last
