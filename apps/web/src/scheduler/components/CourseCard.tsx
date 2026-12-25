@@ -19,10 +19,11 @@ const CourseCard: React.FC<CourseCardProps> = ({ course, isSelected, onClick }) 
       type="button"
       onClick={() => onClick(course)}
       aria-pressed={isSelected}
-      // Off-screen cards skip layout and paint; the sizes are the exact content
-      // heights (without and with the badge), so the scroll position holds.
+      // Off-screen cards skip layout and paint; the sizes are their usual
+      // content heights (with and without the badge) and keep the scroll position
+      // steady. Text that wraps on very narrow cards makes them taller.
       className={`w-full min-h-[44px] flex items-center justify-between p-3 rounded-card border text-left transition-shadow duration-200 group [content-visibility:auto] ${
-        course.past_term ? '[contain-intrinsic-size:auto_65.4px]' : '[contain-intrinsic-size:auto_40.6px]'
+        course.past_term ? '[contain-intrinsic-size:auto_4.0875rem]' : '[contain-intrinsic-size:auto_2.5375rem]'
       } ${
         isSelected
           ? 'border-primary bg-primary-50 dark:border-primary-400 dark:bg-primary-900'
@@ -41,7 +42,13 @@ const CourseCard: React.FC<CourseCardProps> = ({ course, isSelected, onClick }) 
             {t('courses.creditCount', { count: course.credits })}
           </span>
           {course.past_term && (
-            <Badge tone="warning" className="self-start mt-1" title={t('courses.pastTermHint')}>
+            <Badge
+              tone="warning"
+              // Under 390 px it starts below the code to fit the card in one line;
+              // it only wraps with large text.
+              className="self-start mt-1 max-[24.375rem]:ml-[calc(-7ch-0.5rem)] max-[24.375rem]:w-max max-[24.375rem]:max-w-[calc(100vw-7.625rem)] max-[24.375rem]:tracking-normal max-[24.375rem]:whitespace-normal!"
+              title={t('courses.pastTermHint')}
+            >
               {t('courses.pastTerm')}
             </Badge>
           )}
