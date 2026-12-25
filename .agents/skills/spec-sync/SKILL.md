@@ -13,7 +13,9 @@ issues are snapshots (`docs/adr/0002-living-docs-are-the-specs.md`). A merged PR
 1. **List the change**: `git diff --name-only origin/main...HEAD` (plus uncommitted files).
 2. **Find the docs**: match each changed path against `docs/agents/spec-map.json`. Also grep `docs/` and
    `apps/*/docs/` for the class, endpoint, env var or table names you touched: docs often cite code
-   ("Code: `service/correction/…`").
+   ("Code: `service/correction/…`"). When you change a value, limit or name, grep the whole repo for the old one too
+   (`git grep -nw <old value> -- <the areas you touched>`): the same number is often repeated in code comments, route
+   summaries, UI copy, the client's own constant and a second doc.
 3. **Update each doc** where the change alters what it says: rules, status codes, endpoints, env vars, defaults,
    limits, code pointers, migration numbers. Edit in place in the doc's existing style; a doc describes current
    behaviour, not history. Bug fixes: if the code now matches the doc, nothing to edit; if the doc described the
