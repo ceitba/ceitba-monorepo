@@ -3,6 +3,8 @@
 // error (auth, unknown model, wrong vector length) ends the sweep at once.
 // Mockito mocks become an in-memory store and a scripted client.
 import { beforeEach, describe, expect, test } from 'bun:test';
+import { TEST_JWT_SECRET } from '../../contract/support/env';
+import { loadConfig } from '../../src/config';
 import { LlmApiError, type EmbeddingClient } from '../../src/external/llm';
 import { EmbeddingUnreachableError } from '../../src/external/llm/embedding';
 import { KbEmbeddingProperties } from '../../src/features/kb-reader/embeddingProps';
@@ -54,7 +56,7 @@ describe('KbEmbeddingServiceTest', () => {
     };
     const r = await service.embedPending();
     expect(r.failed).toBe(1);
-    expect(embedCalls).toBe(2);
+    expect(embedCalls).toBe(3);   // the first page's failed request, then one per chunk of the second
   });
 
   test('anUnknownModelStopsTheSweepAfterOneRequest', async () => {
@@ -70,6 +72,15 @@ describe('KbEmbeddingServiceTest', () => {
     expect((await service.embedPending()).failed).toBe(1);
     expect(embedCalls).toBe(1);
     expect(inserts).toBe(0);
+  });
+
+  test('byDefaultASweepSendsOneChunkPerRequest', async () => {
+    const config = await loadConfig({ AUTH_JWT_SECRET: TEST_JWT_SECRET });
+    service = new KbEmbeddingService(client, KbEmbeddingProperties.of(config), noTx, quiet);
+    const sizes: number[] = [];
+    answer = (inputs) => { sizes.push(inputs.length); return inputs.map(() => new Float32Array(768)); };
+    expect((await service.embedPending()).embedded).toBe(2);
+    expect(sizes).toEqual([1, 1, 1, 1]);   // two pages of two chunks
   });
 
   test('aPageLevelErrorSkipsOnlyThatPage', async () => {
@@ -102,7 +113,7 @@ describe('KbEmbeddingService helpers', () => {
     const p = new KbEmbeddingProperties({ baseUrl: ' http://e/v1// ', model: '  ', queryTemplate: '', documentTemplate: ' ', batchSize: 0, requestTimeoutMs: 0 });
     expect(p.baseUrl).toBe('http://e/v1');
     expect(p.model).toBe('embeddinggemma-2');
-    expect(p.batchSize).toBe(16);
+    expect(p.batchSize).toBe(1);
     expect(p.requestTimeoutMs).toBe(120_000);
     expect(p.query('a $& b')).toBe('task: search result | query: a $& b');
     expect(p.document('T {text}', '$$x$$')).toBe('title: T $$x$$ | text: $$x$$');

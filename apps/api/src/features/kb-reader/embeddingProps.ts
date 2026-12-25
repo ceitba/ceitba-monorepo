@@ -28,7 +28,7 @@ export class KbEmbeddingProperties {
     this.queryTemplate = raw.queryTemplate == null || javaIsBlank(raw.queryTemplate) ? GEMMA_QUERY : raw.queryTemplate;
     this.documentTemplate = raw.documentTemplate == null || javaIsBlank(raw.documentTemplate) ? GEMMA_DOCUMENT : raw.documentTemplate;
     this.useFake = raw.useFake ?? false;
-    this.batchSize = raw.batchSize == null || raw.batchSize < 1 ? 16 : raw.batchSize;
+    this.batchSize = raw.batchSize == null || raw.batchSize < 1 ? 1 : raw.batchSize;
     this.requestTimeoutMs = raw.requestTimeoutMs == null || raw.requestTimeoutMs <= 0 ? 120_000 : raw.requestTimeoutMs;
   }
 
