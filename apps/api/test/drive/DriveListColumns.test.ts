@@ -151,3 +151,63 @@ test('anOlderEditDoesNotMixItsCopyWithOneStoredMeanwhile', async () => {
   expect((await t.sql`SELECT name, content_fingerprint, pdf_key, html_content, text_content FROM wiki.drive_file WHERE id = ${DOC}`)[0])
     .toEqual({ name: 'Editado', content_fingerprint: 'new', pdf_key: 'new.pdf', html_content: 'new', text_content: 'new' });
 });
+
+describe('content copied between rows of the same Drive file', () => {
+  const OTHER_SOURCE = crypto.randomUUID();
+  const OTHER = crypto.randomUUID();
+  const image = (id: string) => `<p>MRU</p><img src="/api/v1/wiki/files/${id}/assets/image1.png">`;
+  const row = async (id: string) => (await t.sql`SELECT source_id, content_fingerprint, pdf_key, html_content, text_content
+    FROM wiki.drive_file WHERE id = ${id}`)[0];
+
+  // OTHER, in another source of the student, holds a copy; DOC has none.
+  beforeEach(async () => {
+    await t.sql`INSERT INTO wiki.drive_source (id, user_id, root_folder_id, root_name, status, anonymous, consent_version, consented_at, approved_at)
+      SELECT ${OTHER_SOURCE}, user_id, 'root2', 'Otra', 'ACTIVE', false, '2026-10', now(), now() FROM wiki.drive_source WHERE id = ${SOURCE}`;
+    await t.sql`UPDATE wiki.drive_file SET html_content = NULL, text_content = NULL, created_at = now() - interval '1 day' WHERE id = ${DOC}`;
+    await t.sql`INSERT INTO wiki.drive_file (id, source_id, drive_id, name, mime_type, kind, owned_by_sharer, hidden, publication, report_count,
+        content_fingerprint, pdf_key, html_content, text_content, asset_names, metadata_only, created_at, updated_at)
+      VALUES (${OTHER}, ${OTHER_SOURCE}, 'd-doc', 'Resumen', 'x/y', 'DOC', true, false, 'PRIVATE', 0,
+        'A', 'a.pdf', ${image(OTHER)}, 'texto A', '[]', false, now(), now())`;
+  });
+
+  const storeExisting = () => driveServices(t.deps).store.storeContent(SOURCE, DOC, 'd-doc', { version: 1, fingerprint: 'A', html: null, text: null,
+    pdfKey: null, originalKey: null, originalContentType: null, assetPrefix: null, assetNames: [], metadataOnly: false, existing: true,
+    byReference: false, exportBlocked: false }, null);
+  const walkWithoutDoc = async () => {
+    const { store } = driveServices(t.deps);
+    const { generation } = await store.startWalk(SOURCE, 'root', []);
+    expect(await store.applyWalk(SOURCE, 'Apuntes', { walked: [], frontier: [], incomplete: false, warning: null, skippedShortcuts: 0 }, generation)).toBe(true);
+  };
+  /** Another sync stores version B right after OTHER's row was read. */
+  const storeBAfterTheRowIsRead = () => {
+    const original = Session.prototype.contentOfCopy;
+    return spyOn(Session.prototype, 'contentOfCopy').mockImplementation(async function (this: Session, f) {
+      await t.sql`UPDATE wiki.drive_file SET content_fingerprint = 'B', pdf_key = 'b.pdf', html_content = 'B', text_content = 'B' WHERE id = ${OTHER}`;
+      return original.call(this, f);
+    });
+  };
+
+  test('aReusedCopyBringsItsTextAndHtmlWithItsOwnImageUrls', async () => {
+    expect(await storeExisting()).toBe(true);
+    expect(await row(DOC)).toEqual({ source_id: SOURCE, content_fingerprint: 'A', pdf_key: 'a.pdf', html_content: image(DOC), text_content: 'texto A' });
+    expect((await row(OTHER))!.text_content).toBe('texto A');
+  });
+
+  test('aFileThatMovedToAnotherSourceTakesTheCopyFoundThere', async () => {
+    await walkWithoutDoc();
+    expect(await row(DOC)).toEqual({ source_id: OTHER_SOURCE, content_fingerprint: 'A', pdf_key: 'a.pdf', html_content: image(DOC), text_content: 'texto A' });
+    expect(await row(OTHER)).toBeUndefined();
+  });
+
+  test('aCopyReplacedMeanwhileIsNotTaken', async () => {
+    const spy = storeBAfterTheRowIsRead();
+    try {
+      expect(await storeExisting()).toBe(true);
+      expect(await row(DOC)).toMatchObject({ content_fingerprint: null, pdf_key: null, text_content: null });
+      expect((await t.sql`SELECT content_modified_at FROM wiki.drive_file WHERE id = ${DOC}`)[0]!.content_modified_at).toBeNull(); // fetched next time
+      await t.sql`UPDATE wiki.drive_file SET content_fingerprint = 'A' WHERE id = ${OTHER}`;
+      await walkWithoutDoc();
+      expect(await row(DOC)).toMatchObject({ source_id: OTHER_SOURCE, content_fingerprint: null, pdf_key: null, text_content: null });
+    } finally { spy.mockRestore(); }
+  });
+});

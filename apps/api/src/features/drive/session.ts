@@ -120,6 +120,17 @@ export class Session {
     return { html: (r?.html_content as string) ?? null, text: (r?.text_content as string) ?? null };
   }
 
+  /**
+   * The content that goes with f's fingerprint and object keys; null when another sync stored a newer copy after f
+   * was read. For code that takes f's copy as a whole.
+   */
+  async contentOfCopy(f: DriveFile): Promise<FileContent | null> {
+    if (f.newContent) return f.newContent;
+    const [r] = await this.rows(sql`SELECT html_content, text_content FROM wiki.drive_file
+      WHERE id = ${f.id} AND content_fingerprint IS NOT DISTINCT FROM ${f.contentFingerprint}`);
+    return r ? { html: (r.html_content as string) ?? null, text: (r.text_content as string) ?? null } : null;
+  }
+
   /** Files to read, with whether they have HTML. Not managed: changes to them are not stored. */
   async listFiles(where: SQL, tail: SQL = sql``): Promise<ListedDriveFile[]> {
     const rs = await this.rows(sql`SELECT ${LIST_COLUMNS}, f.html_content IS NOT NULL AS has_html FROM wiki.drive_file f WHERE ${where} ${tail}`);

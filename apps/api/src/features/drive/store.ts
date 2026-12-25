@@ -245,7 +245,8 @@ export class DriveSyncStore {
     f.driveCreatedAt = live.driveCreatedAt;
     applyHiddenDefault(f);
     if (f.subjectId == null) f.subjectId = live.subjectId;
-    if (!hasContent(f) && hasContent(live)) copyContent(live, await s.contentOf(live), f);
+    const content = !hasContent(f) && hasContent(live) ? await s.contentOfCopy(live) : null;
+    if (content) copyContent(live, content, f); // else the next sync fetches it
     const dropped = refOf(live);
     const droppedId = live.id;
     await kbTakedown(this.deps).forgetFiles(s, this.janitor, [droppedId]);
@@ -291,7 +292,8 @@ export class DriveSyncStore {
   previousContent(fileId: string): Promise<PreviousContent | null> {
     return inSession(this.db, async (s) => {
       const f = await s.fileById(fileId);
-      return f ? { fingerprint: f.contentFingerprint, text: (await s.contentOf(f)).text, byReference: f.byReference } : null;
+      const content = f && (await s.contentOfCopy(f));
+      return content ? { fingerprint: f.contentFingerprint, text: content.text, byReference: f.byReference } : null;
     }, { readOnly: true });
   }
 
@@ -311,9 +313,10 @@ export class DriveSyncStore {
   /** Shares another row's stored copy of the same content; false when no row holds it. */
   private async reuseContent(s: Session, f: DriveFile, fingerprint: string): Promise<boolean> {
     const holder = (await this.contentHolders(s, f.driveId, fingerprint, f.id))[0];
-    if (!holder) return false;
+    const content = holder && (await s.contentOfCopy(holder));
+    if (!content) return false;
     const old = refOf(f);
-    copyContent(holder, await s.contentOf(holder), f);
+    copyContent(holder, content, f);
     if (old.fingerprint !== fingerprint) this.janitor.deleteAfterCommit(s, await releasable(s, [old], []));
     return true;
   }
