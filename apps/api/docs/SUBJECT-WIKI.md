@@ -134,8 +134,10 @@ embedding call; `501` when no embedding server is configured). It returns
 - **Indexing** (`KbEmbeddingJob#run` in `src/features/kb-reader/jobs.ts`, every `KB_EMBEDDING_INTERVAL`, default 5 min; one process at a time via
   `JobLock`, `DEPLOY.md`): a page is pending when it has no chunks for its current `revision` and the configured
   model. Imports and pipeline runs only bump `revision`; the
-  next sweep re-embeds the page and replaces its rows in one transaction (the HTTP call runs outside it, and a page
-  edited meanwhile is left for the next sweep). Rows of `HIDDEN`/`REMOVED` pages stay; searches only return
+  next sweep sends only the chunks whose text (`content`) has no row for that page and model to the embedding server,
+  copies the stored vectors of the rest, and replaces the page's rows in one transaction (the HTTP call runs
+  outside it, and a page edited meanwhile is left for the next sweep). A new wikilink that leaves the text as it was
+  therefore costs no embedding call. Rows of `HIDDEN`/`REMOVED` pages stay; searches only return
   `PUBLISHED` pages, and a restored page needs no new vectors. Until the sweep reaches an edited page, searches
   still return its previous chunks (slightly stale rather than missing). A failing page is skipped until the next sweep; an
   endpoint problem (server unreachable, 401/403/404, wrong vector length) ends the sweep at once.
@@ -160,6 +162,13 @@ embedding call; `501` when no embedding server is configured). It returns
 - **Changing the model**: rows record their model, so a new `KB_EMBEDDING_MODEL` re-embeds every page on the next
   sweeps (old rows are replaced page by page; until then searches only see pages already re-embedded). The column is
   `vector(768)`: a model with another length needs a migration (and `DIMENSIONS` in `src/features/kb-reader/embeddingService.ts`).
+- **Changing the document prompt, or the weights behind the same model name**: rows do not record
+  `KB_EMBEDDING_DOCUMENT_TEMPLATE`, the GGUF or the server, so nothing is re-embedded by itself, and a new revision
+  re-embeds only the chunks whose text changed: old and new vectors stay mixed, even within a page. After such a
+  change, once the new config is running (and no sweep of the old one is), force a full re-embed on the API database:
+  `DELETE FROM wiki.kb_page_chunk;`. Every `PUBLISHED` page is then pending and the next sweeps embed it again; until
+  they reach a page, searches do not return it (add `WHERE page_id IN (SELECT id FROM wiki.kb_page WHERE subject_id =
+  '…')` to go subject by subject). The query prompt is not stored in any vector and needs nothing.
 - **Database image**: `pgvector/pgvector:0.8.6-pg16-bookworm` (Debian) replaced `postgres:16-alpine` in
   `docker-compose.yml` and in the tests (`PG_IMAGE` in `contract/support/pg.ts`). The existing volume works as is (same PG16 format; the
   entrypoint re-chowns the data directory), but musl and glibc sort `en_US.utf8` text differently, so text indexes

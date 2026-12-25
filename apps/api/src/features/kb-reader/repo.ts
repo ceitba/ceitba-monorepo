@@ -336,6 +336,13 @@ export async function countPagesToEmbed(db: Db, model: string): Promise<number> 
   return Number([...rows][0]?.n ?? 0);
 }
 
+/** The page's stored vectors of `model`, by chunk text. `::text` prints the shortest digits that read back to the same float4. */
+export async function chunkVectors(db: Db, pageId: string, model: string): Promise<Map<string, string>> {
+  const rows = await db.execute<{ content: string; embedding: string }>(sql`
+    SELECT content, embedding::text AS embedding FROM wiki.kb_page_chunk WHERE page_id = ${pageId} AND model = ${model}`);
+  return new Map([...rows].map((r) => [r.content, r.embedding]));
+}
+
 export async function deleteChunks(db: Db, pageId: string): Promise<void> {
   await db.execute(sql`DELETE FROM wiki.kb_page_chunk WHERE page_id = ${pageId}`);
 }
