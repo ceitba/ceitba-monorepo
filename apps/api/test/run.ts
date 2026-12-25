@@ -4,7 +4,7 @@
 //
 //   bun test/run.ts                        # every file, one worker per CPU
 //   bun test/run.ts --shard 1/2            # half of the files (CI runs each half on its own runner)
-//   bun test/run.ts --workers 2 kb-admin   # other arguments go to `bun test` in place of ./test
+//   bun test/run.ts ./test/kb-admin        # only those files; flags also go to `bun test`
 //
 // Env: CONTRACT_PG_URL (reuse a server).
 
@@ -23,7 +23,7 @@ const workers = Number(opt('--workers') ?? availableParallelism());
 const pgUrl = await pgServerUrl();
 const template = await templateDatabase();
 const p = Bun.spawn([
-  process.execPath, 'test', `--parallel=${workers}`, ...(shard ? [`--shard=${shard}`] : []), ...(args.length ? args : ['./test']),
+  process.execPath, 'test', `--parallel=${workers}`, ...(shard ? [`--shard=${shard}`] : []), ...args, ...(args.some((a) => !a.startsWith('-')) ? [] : ['./test']),
 ], {
   cwd: join(import.meta.dir, '..'),
   env: { ...process.env, CONTRACT_PG_URL: pgUrl, CONTRACT_TEMPLATE_DB: template },

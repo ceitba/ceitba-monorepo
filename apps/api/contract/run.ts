@@ -33,6 +33,10 @@ const opt = (name: string) => {
 };
 const targetArg = opt('--target') ?? process.env.CONTRACT_TARGET ?? 'ts';
 const workers = Number(opt('--workers') ?? process.env.CONTRACT_PARALLEL ?? Math.max(1, Math.min(6, Math.floor(availableParallelism() / 2))));
+if (!Number.isInteger(workers) || workers < 1) {
+  console.error('--workers (or CONTRACT_PARALLEL) takes a positive integer');
+  process.exit(2);
+}
 const [shardIndex, shardCount] = (opt('--shard') ?? '1/1').split('/').map(Number) as [number, number];
 if (!(Number.isInteger(shardIndex) && Number.isInteger(shardCount) && shardIndex >= 1 && shardIndex <= shardCount)) {
   console.error('--shard takes <index>/<count>, e.g. 1/3');
@@ -71,7 +75,8 @@ for (const d of ['.hits', '.logs']) {
 }
 
 // Each worker's servers get their own ports, below the ephemeral range (support/server.ts freePort).
-const PORT_BASE = 20_000;
+// Overlapping runs on one machine usually get different bases (room for 10 workers each).
+const PORT_BASE = 10_000 + (process.pid % 4) * 5_000;
 const PORTS_PER_WORKER = 500;
 
 let failed = false;
@@ -109,6 +114,10 @@ for (const target of targets) {
     ? readFileSync(join(logDir, `boot-${target}.jsonl`), 'utf8').trim().split('\n').map((l) => JSON.parse(l).bootMs as number)
     : [];
   const avg = boots.length ? Math.round(boots.reduce((a, b) => a + b, 0) / boots.length) : 0;
+  if (results.length !== files.length) {
+    failed = true;
+    console.error(`Only ${results.length} of ${files.length} files ran`);
+  }
   const slowest = results.toSorted((a, b) => b.ms - a.ms).slice(0, 5).map((r) => `${r.file.replace('.contract.test.ts', '')} ${(r.ms / 1000).toFixed(1)}s`);
   console.log(`Slowest files: ${slowest.join(', ')}`);
   console.log(`[${target}] ${pass} pass, ${fail} fail, ${skip} skip in ${Math.round(performance.now() - started)} ms`
