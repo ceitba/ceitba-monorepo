@@ -5,7 +5,8 @@ name: Deploy
 # MCP server image + compose (~/CEITBA-MCP), the web app (/var/www/main; it
 # serves the site, /scheduler and /newsletter).
 # The API ships first; MCP and web deploys wait for it, so nothing goes live
-# ahead of the API it depends on.
+# ahead of the API it depends on. The API image and the web build don't wait:
+# they are built while the API tests run, and go live only after them.
 # Deploy credentials live only in the `production` environment.
 #
 # Run it by hand ("Run workflow" on main) to redeploy every app regardless of
@@ -127,7 +128,7 @@ jobs:
           cache-to: type=gha,mode=max,scope=mcp
 
   mcp-deploy:
-    needs: [changes, api-test, api-image, api-deploy, mcp-image]
+    needs: [changes, api-test, api-image, api-promote, api-deploy, mcp-image]
     if: >-
       always() && !cancelled()
       && needs.mcp-image.result == 'success'
@@ -192,9 +193,14 @@ jobs:
           include-hidden-files: true
           if-no-files-found: ignore
 
+  # Builds while api-test runs. It pushes only the commit's own tag, which nothing
+  # deploys: api-promote moves `latest` (what the VPS pulls) once the tests passed.
   api-image:
-    needs: api-test
+    needs: changes
+    if: needs.changes.outputs.api == 'true'
     runs-on: ubuntu-latest
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
     permissions:
       contents: read
       packages: write
@@ -210,11 +216,10 @@ jobs:
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ghcr.io/ceitba/ceitba-api
-          tags: |
-            type=ref,event=branch
-            type=sha,prefix={{branch}}-
-            type=raw,value=latest,enable={{is_default_branch}}
-      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+          flavor: latest=false
+          tags: type=sha,prefix={{branch}}-
+      - id: push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           # The Bun image builds from the repo root (the workspace's bun.lock).
           context: .
@@ -225,8 +230,26 @@ jobs:
           cache-from: type=gha,scope=api
           cache-to: type=gha,mode=max,scope=api
 
+  # The gate between a tested image and production: only here do `latest` and `main` move.
+  api-promote:
+    needs: [api-test, api-image]
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    steps:
+      - uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6 # v4.7.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Tag the tested image as latest
+        env:
+          IMAGE: ghcr.io/ceitba/ceitba-api
+          DIGEST: ${{ needs.api-image.outputs.digest }}
+        run: docker buildx imagetools create --tag "$IMAGE:latest" --tag "$IMAGE:main" "$IMAGE@$DIGEST"
+
   api-deploy:
-    needs: api-image
+    needs: api-promote
     runs-on: ubuntu-latest
     environment: production
     permissions:
@@ -302,22 +325,17 @@ jobs:
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  spa-deploy:
-    needs: [changes, api-test, api-image, api-deploy]
-    # Runs when the API was untouched (its jobs are skipped) or deployed fine;
-    # never after an API failure.
-    if: >-
-      always() && !cancelled()
-      && needs.changes.result == 'success'
-      && needs.changes.outputs.spas != '[]'
-      && !contains(needs.*.result, 'failure')
+  # Builds while the API is tested and deployed, without the production environment:
+  # no deploy credential is around when the dependencies' code runs.
+  spa-build:
+    needs: changes
+    if: needs.changes.outputs.spas != '[]'
     runs-on: ubuntu-latest
-    environment: production
     strategy:
       fail-fast: false
       matrix:
         include: ${{ fromJSON(needs.changes.outputs.spas) }}
-    name: deploy (${{ matrix.app }})
+    name: build (${{ matrix.app }})
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -327,13 +345,48 @@ jobs:
         with:
           bun-version-file: package.json # packageManager: the bun that writes bun.lock
       - run: bun install --frozen-lockfile
-      - run: bun run --filter '${{ matrix.package }}' lint
       - name: Production env
         env:
           APP_ENV: ${{ toJSON(matrix.env) }}
         run: jq -r 'to_entries[] | "\(.key)=\(.value)"' <<< "$APP_ENV" >> "$GITHUB_ENV"
-      - run: bun run --filter '${{ matrix.package }}' build
+      - name: Lint and build, side by side
+        run: |
+          bun run --filter '${{ matrix.package }}' lint > "$RUNNER_TEMP/lint.log" 2>&1 & lint=$!
+          bun run --filter '${{ matrix.package }}' build && build=0 || build=$?
+          wait "$lint" && lint=0 || lint=$?
+          cat "$RUNNER_TEMP/lint.log"
+          echo "lint exit code: $lint, build exit code: $build"
+          [ "$lint" = 0 ] && [ "$build" = 0 ]
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist-${{ matrix.app }}
+          path: ${{ matrix.dir }}/dist/
+          # dist/.well-known (app links): the deploy's `rsync --delete` would drop it from the site.
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
 
+  spa-deploy:
+    needs: [changes, spa-build, api-test, api-image, api-promote, api-deploy]
+    # Runs when the API was untouched (its jobs are skipped) or deployed fine;
+    # never after an API failure.
+    if: >-
+      always() && !cancelled()
+      && needs.changes.result == 'success'
+      && needs.spa-build.result == 'success'
+      && !contains(needs.*.result, 'failure')
+    runs-on: ubuntu-latest
+    environment: production
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.changes.outputs.spas) }}
+    name: deploy (${{ matrix.app }})
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist-${{ matrix.app }}
+          path: ${{ matrix.dir }}/dist/
       - name: Upload dist to VPS staging
         uses: appleboy/scp-action@ff85246acaad7bdce478db94a363cd2bf7c90345 # v1.0.0
         with:

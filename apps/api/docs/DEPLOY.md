@@ -19,6 +19,10 @@ applies pending migrations (`src/db/migrate.ts`, Flyway-compatible).
 
 ### The deploy, step by step
 
+The image is built while the tests run. `api-image` pushes it under the commit's tag only (`main-<sha>`), and
+`api-promote` moves `latest` and `main` to that digest once `api-test` passed. A failing test therefore leaves an
+unused tag in the registry and `latest`, which the VPS pulls, still on the previous release.
+
 `deploy.yml` (`api-deploy` job) copies `infra/caddy/{docker-compose.yml,Caddyfile}` to `~/infra/` and
 `apps/api/docker-compose.yml` + `infra/scripts/deploy-api.sh` to `~/CEITBA-API/`, then on the VPS:
 
