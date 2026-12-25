@@ -131,8 +131,9 @@ bun --env-file=.env src/db/migrate.ts migrate     # or just start the app
 
 ## Deployment (VPS)
 
-Pushes to `main` that change the API run `.github/workflows/deploy.yml`: tests, then the image
-`ghcr.io/ceitba/ceitba-api` (tags `main-<sha>`, `main`, `latest`), then `api-deploy`, which copies
+Pushes to `main` that change the API run `.github/workflows/deploy.yml`: the tests and,
+beside them, the image `ghcr.io/ceitba/ceitba-api` (as `untested-<sha>`), then `api-promote` (tags `main-<sha>`, `main`,
+`latest`, only if the tests passed), then `api-deploy`, which copies
 `docker-compose.yml` and `infra/scripts/deploy-api.sh` to `~/CEITBA-API/` and `infra/caddy/{docker-compose.yml,Caddyfile}`
 to `~/infra/` (never `.env`), checks that `~/CEITBA-API/.env` satisfies the compose file, reloads Caddy and runs
 `deploy-api.sh`: a blue/green switch with no downtime (the new color must be healthy before the old one stops).

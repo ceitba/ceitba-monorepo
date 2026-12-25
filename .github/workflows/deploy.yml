@@ -193,8 +193,8 @@ jobs:
           include-hidden-files: true
           if-no-files-found: ignore
 
-  # Builds while api-test runs. It pushes only the commit's own tag, which nothing
-  # deploys: api-promote moves `latest` (what the VPS pulls) once the tests passed.
+  # Builds while api-test runs, so its tag says `untested-`. api-promote adds the release
+  # tags once the tests passed: `latest` (what the VPS pulls) and `main-<sha>` (rollbacks).
   api-image:
     needs: changes
     if: needs.changes.outputs.api == 'true'
@@ -217,7 +217,7 @@ jobs:
         with:
           images: ghcr.io/ceitba/ceitba-api
           flavor: latest=false
-          tags: type=sha,prefix={{branch}}-
+          tags: type=sha,prefix=untested-
       - id: push
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
@@ -230,7 +230,7 @@ jobs:
           cache-from: type=gha,scope=api
           cache-to: type=gha,mode=max,scope=api
 
-  # The gate between a tested image and production: only here do `latest` and `main` move.
+  # The gate between a tested image and production: the release tags are written only here.
   api-promote:
     needs: [api-test, api-image]
     runs-on: ubuntu-latest
@@ -242,11 +242,11 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Tag the tested image as latest
+      - name: Give the tested image its release tags
         env:
           IMAGE: ghcr.io/ceitba/ceitba-api
           DIGEST: ${{ needs.api-image.outputs.digest }}
-        run: docker buildx imagetools create --tag "$IMAGE:latest" --tag "$IMAGE:main" "$IMAGE@$DIGEST"
+        run: docker buildx imagetools create --tag "$IMAGE:latest" --tag "$IMAGE:main" --tag "$IMAGE:main-${GITHUB_SHA::7}" "$IMAGE@$DIGEST"
 
   api-deploy:
     needs: api-promote
@@ -364,7 +364,8 @@ jobs:
           # dist/.well-known (app links): the deploy's `rsync --delete` would drop it from the site.
           include-hidden-files: true
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 7 # re-running a failed deploy needs it
+          overwrite: true
 
   spa-deploy:
     needs: [changes, spa-build, api-test, api-image, api-promote, api-deploy]
