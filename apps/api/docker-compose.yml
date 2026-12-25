@@ -177,6 +177,12 @@ x-api: &api
       condition: service_completed_successfully
   # A crash or an OOM kill exits the process: unless-stopped brings it back.
   restart: unless-stopped
+  # Docker never rotates json-file logs by default: keep at most 3 x 10 MB.
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
   # The Bun server idles at ~100 MB (the JVM needed a 2G limit for its
   # heap); 1G leaves room for the Drive sync and wiki pipeline peaks (PDF text
   # extraction, LLM payloads) and keeps both colors within the VPS during a
