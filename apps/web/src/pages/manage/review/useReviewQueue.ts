@@ -144,7 +144,8 @@ export function useReviewQueue(): ReviewQueue {
     if (Date.now() - loadedAt.current > REVALIDATE_AFTER_MS) reload()
   }, [reload])
 
-  useEffect(() => { reload() }, [reload])
+  // Not reload(): AreaLayout's effect runs first and has usually just loaded it.
+  useEffect(() => { revalidate() }, [revalidate])
 
   // Another tab or staff member may have decided meanwhile.
   useEffect(() => {
