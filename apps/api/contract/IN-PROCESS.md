@@ -39,7 +39,7 @@ with the fakes swapped in, `app.request()`), so it runs against TS only.
 | `ClassroomAvailabilityIT.anonymousGetsFreeRoomsForNowInArt` | `test/classroom/availability-clock.test.ts` | Day/time defaults come from the clock |
 | `OrganizedSubjectsIT.externalItbaCallRunsOutsideAnyTransaction` | `test/subject/organized-subjects-tx.test.ts` | Fake client inspects `pg_stat_activity` during the call |
 | `HighlightsIT` exact `startsAt`/`endsAt == now` boundaries | `test/highlight/highlights-clock.test.ts` | Needs a fixed clock; a black-box copy also exists |
-| `DataSyncServiceIT` plan entries and requirements | `test/sync/DataSyncServiceIT.test.ts` | Stages an ITBA client that fails or returns rejected rows; everything else is black-box in `contract/tests/sync-data-sync.contract.test.ts` |
+| `DataSyncServiceIT` plan entries and requirements | `test/sync/DataSyncServiceIT.test.ts` | Stages the ITBA client's plan rows, valid and rejected, and reads the plan tables; everything else is black-box in `contract/tests/sync-data-sync.contract.test.ts` |
 | `FirestoreImportServiceTest`, `ProposalFirestoreImporterTest`, `DataSyncJob` | `test/sync/*.test.ts` | Unit/component tests |
 | `DriveSyncIT` (8 of 10) | `test/drive/DriveSyncIT.test.ts` | Mutates the injected FakeDriveClient, inspects InMemoryObjectStorage and calls the sync service directly. Black-box, for all 10: `contract/tests/drive-sync.contract.test.ts` (demo folders + S3 mock) |
 | `DriveSourceServiceTest` | `test/drive/DriveSourceService.test.ts` | The Java test mocks repositories |
@@ -53,7 +53,7 @@ with the fakes swapped in, `app.request()`), so it runs against TS only.
 | `ShutdownDrainTest` | `test/http/shutdown.test.ts` | Starts `src/main.ts`'s server and shuts it down |
 | `RateLimitFilterTest` | `test/http/ratelimit-filter.test.ts` | The limiter with the test's own rule and a manual clock; the 429 shape through the app |
 | `GlobalExceptionHandlerTest` | `test/http/global-exception-handler.test.ts` | A throwaway route throws each exception through the real app |
-| Unit tests `ReviewLoginServiceTest`, `OAuthStateServiceTest`, `UserMeServiceTest`, `JwksGoogleIdTokenVerifierTest`, `ApiKeyScopeTest`, `UserRateLimiterTest`, `PushConfigTest`, `StorageEnvFallbackTest`, `MobileAppPropertiesTest`, `JwtIssuerAudienceEnforcementTest` | `test/auth/*.test.ts`, `test/http/ratelimit.test.ts`, `test/config/properties.test.ts` | Unit tests of services and config |
+| Unit tests `ReviewLoginServiceTest`, `OAuthStateServiceTest`, `UserMeServiceTest`, `JwksGoogleIdTokenVerifierTest`, `ApiKeyScopeTest`, `UserRateLimiterTest`, `PushConfigTest`, `StorageEnvFallbackTest`, `MobileAppPropertiesTest` | `test/auth/*.test.ts`, `test/http/ratelimit.test.ts`, `test/config/properties.test.ts` | Unit tests of services and config |
 
 `bun contract/parity.ts --check` lists every Java test method and fails when one has no TS test of the
 same name in a file that names its Java class (or a row here). The Java tests that have no TS test of their

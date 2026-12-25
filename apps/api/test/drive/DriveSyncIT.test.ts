@@ -1,5 +1,5 @@
 // In-process port of apps/api/src/test/java/org/ceitba/api/web/drive/DriveSyncIT.java,
-// every @Test in full: the FakeDriveClient is mutated (rename/move/edit/remove/
+// 8 of its 10 tests (the other two are only black-box): the FakeDriveClient is mutated (rename/move/edit/remove/
 // revoke, blocked downloads, backdated items), the InMemoryObjectStorage is
 // inspected (keys, put count, fake signed URLs), DriveSyncService.syncSource /
 // runAll are called directly. The black-box half is contract/tests/drive-sync.contract.test.ts.

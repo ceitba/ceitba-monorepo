@@ -39,10 +39,8 @@ describe('SubjectWikiIT (in process, staff side through the services)', () => {
   beforeEach(async () => {
     await t.sql`TRUNCATE wiki.kb_page, wiki.kb_subject_relation, wiki.drive_file, wiki.drive_source,
       public."user", public.plan_subject, public.plan_entry, public.subject, public.plan, public.careers CASCADE`;
-    await t.sql`INSERT INTO public.capability_settings (capability, enabled_for_all) VALUES ('apuntes', true)
-      ON CONFLICT (capability) DO UPDATE SET enabled_for_all = true`;
     await t.sql`INSERT INTO public.subject (id, name, credits, updated_at) VALUES
-      ('61.12', 'Matemática Financiera', 3, now()), ('81.07', 'Contabilidad', 3, now()), ('93.26', 'Análisis Matemático I', 6, now())`;
+      ('61.12', 'Matemática Financiera', 3, now()), ('81.07', 'Contabilidad', 3, now())`;
     await t.sql`INSERT INTO public.careers (id, name, updated_at) VALUES ('X', 'Carrera', now())`;
     await t.sql`INSERT INTO public.plan (id, career_id, name, updated_at) VALUES ('P1', 'X', 'Plan', now())`;
     await t.sql`INSERT INTO public.plan_subject (subject_id, plan_id, section, year, semester, credits_required, dependencies)
