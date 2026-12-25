@@ -9,11 +9,12 @@
 // retries are off (spike 2, docs/plans/api-bun-spikes.md: by default it retries
 // a 429 three times by itself and never a 403 rate limit).
 //
-// files.list / files.get go through the generated googleapis Drive v3 client
-// (only its drive module is loaded, lazily: ~40 ms instead of ~700 ms for the
-// whole package). Media (alt=media, export) is fetched directly with the same
-// credentials, so an error body (whose `reason` tells "cannotExportFile" from
-// "notFound") is read as JSON instead of arriving as an unread stream.
+// files.list / files.get go through Google's generated Drive v3 client, loaded
+// lazily from @googleapis/drive (2.5 MB; `googleapis` ships the same code with
+// 246 MB of other APIs' clients). Media (alt=media, export) is fetched directly
+// with the same credentials, so an error body (whose `reason` tells
+// "cannotExportFile" from "notFound") is read as JSON instead of arriving as an
+// unread stream.
 
 import { javaBase64Decode } from '../../lib/javaCompat';
 import { parseIsoInstant, type Micros } from '../../lib/time';
@@ -23,7 +24,6 @@ import { DRIVE_FIELDS, DriveApiError, FOLDER_MIME } from '../drive';
 const MAX_ATTEMPTS = 4;
 const READ_TIMEOUT_MS = 120_000;
 const SCOPE = 'https://www.googleapis.com/auth/drive.readonly';
-const DRIVE_MODULE = 'googleapis/build/src/apis/drive/index.js';
 
 interface ServiceAccountKey { client_email: string; private_key: string; token_uri?: string }
 
@@ -87,7 +87,7 @@ export class GoogleDriveClient implements DriveClient {
 
   private client() {
     this.drivePromise ??= (async () => {
-      const mod = (await import(DRIVE_MODULE)) as {
+      const mod = (await import('@googleapis/drive')) as unknown as {
         auth: { JWT: new (o: { email: string; key: string; scopes: string[] }) => { getAccessToken(): Promise<{ token?: string | null }> } };
         drive_v3: { Drive: new (o: Record<string, unknown>) => DriveV3 };
       };
