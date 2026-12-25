@@ -35,13 +35,22 @@ function javaBin(): string {
   return home ? join(home, 'bin', 'java') : 'java';
 }
 
-// A port the OS just handed out and released. Another worker can grab it before
-// the server binds it, so startServer retries the spawn when the bind fails.
+// A port nobody listens on right now. Under contract/run.ts each worker takes ports from its own range
+// (CONTRACT_PORT_BASE): with ports handed out by the OS, two workers could get the same one between its
+// release here and the server's bind, and the readiness probe below would accept the other worker's server.
+let nextPort = process.pid % 400;
 async function freePort(): Promise<number> {
-  const s = Bun.serve({ port: 0, fetch: () => new Response() });
-  const p = s.port!;
-  s.stop(true);
-  return p;
+  const base = Number(process.env.CONTRACT_PORT_BASE ?? 0);
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const s = Bun.serve({ port: base && base + (nextPort++ % 500), hostname: '0.0.0.0', fetch: () => new Response() });
+      const p = s.port!;
+      s.stop(true);
+      return p;
+    } catch (e) {
+      if (attempt >= 500) throw e;
+    }
+  }
 }
 
 const PORT_IN_USE = /address already in use|EADDRINUSE|Port \d+ (?:was|is) already in use|Failed to start bean 'webServerStartStop'/i;

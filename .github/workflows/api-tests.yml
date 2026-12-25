@@ -1,0 +1,101 @@
+name: API tests
+
+# The API's test gate, called by ci.yml (PRs, merge queue) and deploy.yml (main), so
+# both run the same thing. Everything runs at once, each suite split over runners:
+#   - typecheck
+#   - unit:     unit + in-process tests (apps/api/test/run.ts)
+#   - contract: the black-box suite against the Bun server (apps/api/contract/run.ts)
+#   - coverage: every OpenAPI operation has a handler and a contract hit, over the
+#               hits of all the contract shards
+# Testcontainers starts Postgres (pgvector) and MinIO through the runner's Docker.
+# Runs with no secrets.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  # The runner is thrown away after the job: no need for Testcontainers' cleanup container.
+  TESTCONTAINERS_RYUK_DISABLED: 'true'
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json # packageManager: the bun that writes bun.lock
+      # --ignore-scripts: ssh2 (Testcontainers) would compile an optional native addon for ~17s.
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - run: bun run --cwd apps/api build
+
+  unit:
+    name: unit (${{ matrix.shard }}/2)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Pull Postgres while the install runs
+        run: &pull-postgres |
+          image=$(sed -n "s/^export const PG_IMAGE = '\(.*\)';$/\1/p" apps/api/contract/support/pg.ts)
+          nohup docker pull --quiet "$image" > /dev/null 2>&1 &
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - run: bun apps/api/test/run.ts --shard ${{ matrix.shard }}/2
+
+  contract:
+    name: contract (${{ matrix.shard }}/3)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Pull Postgres while the install runs
+        run: *pull-postgres
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - run: bun apps/api/contract/run.ts --target ts --workers 3 --shard ${{ matrix.shard }}/3
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: api-contract-hits-${{ matrix.shard }}
+          path: apps/api/contract/.hits/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true # a re-run of this shard
+      - name: Upload server logs on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: api-contract-logs-${{ matrix.shard }}
+          path: apps/api/contract/.logs/
+          include-hidden-files: true
+          if-no-files-found: ignore
+          overwrite: true
+
+  coverage:
+    needs: contract
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: api-contract-hits-*
+          path: apps/api/contract/.hits/
+      - name: Route coverage (every OpenAPI operation has a handler and a contract hit from the shards above)
+        run: bun apps/api/contract/coverage.ts --check --target ts

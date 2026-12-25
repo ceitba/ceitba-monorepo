@@ -53,7 +53,8 @@ included) updates the mapped doc in the same PR, or the PR states "No spec impac
 approved PR, the queue runs `ci.yml` on the PR merged with the latest `main` (the API tests run there when the API
 changed) and merges it with a merge commit only if the single required check, `ci-ok`, passes. `ci-ok` passes when
 every `ci.yml` job passed or was skipped, so path-filtered jobs never block by not reporting; a new `ci.yml` job
-must be added to its `needs`.
+must be added to its `needs`. The API's test gate is `api-tests.yml`, a reusable workflow that `ci.yml` and `deploy.yml`
+both call: typecheck, the unit suite and the contract suite in shards, then route coverage over every shard's hits.
 
 `.github/workflows/ci.yml` runs on PRs and the merge queue; `deploy.yml` runs on `main`. Both use `dorny/paths-filter`
 to run only what a change touches (`packages/**`, the root `package.json`/`bun.lock` and `.github/spa-apps.json`
