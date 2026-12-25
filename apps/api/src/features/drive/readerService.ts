@@ -13,7 +13,7 @@ import type { ApuntesSubjectResponse, ReportFileRequest, SubjectFilesResponse } 
 import { fileNotFound, sourceNotFound } from './errors';
 import { inlineType as mediaInlineType, PDF } from './logic/driveMedia';
 import { normalizeSubjectText } from '../../lib/subjectText';
-import { isFolderFile, isCommunity, type DriveFile, type DriveSource } from './model';
+import { isFolderFile, isCommunity, type DriveFile, type DriveSource, type ListedDriveFile } from './model';
 import { imageType } from './processor';
 import type { DriveSyncProps } from './props';
 import type { DriveRecalculator } from './recalculator';
@@ -124,7 +124,7 @@ export class DriveReaderService {
       if (sourceIds.length) for (const src of await repo.sourcesByIds(s, sourceIds)) sourceById.set(src.id, src);
       const owners = await views.usersById(s, [...sourceById.values()].map((x) => x.userId));
       const folders = await views.foldersBySource(s, sourceIds);
-      const bySource = new Map<string, DriveFile[]>();
+      const bySource = new Map<string, ListedDriveFile[]>();
       for (const f of published) {
         if (!bySource.has(f.sourceId)) bySource.set(f.sourceId, []);
         bySource.get(f.sourceId)!.push(f);

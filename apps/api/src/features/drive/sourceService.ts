@@ -123,7 +123,7 @@ export class DriveSourceService {
     return inSession(this.deps.db, async (s) => {
       this.requireDriveAvailable();
       const source = await this.owned(s, user, sourceId);
-      return { source: await views.source(s, source), items: await views.tree(s, await filesOfSource(s, sourceId), new Set(await planSubjectIds(s, user.id))) };
+      return { source: await views.source(s, source), items: await views.tree(s, await repo.listFilesOfSource(s, sourceId), new Set(await planSubjectIds(s, user.id))) };
     }, { readOnly: true });
   }
 
