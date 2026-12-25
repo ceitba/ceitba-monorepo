@@ -17,9 +17,13 @@ import { articlePath, newsletterPath } from '@/newsletter/paths'
 import type { Article } from '../types'
 
 // react-markdown is heavy and only the body needs it. The import is kept so
-// the page can start it next to the article request.
+// the page can start it next to the article request; a failed one is dropped
+// so a retry fetches it again.
 let articleBodyImport: Promise<typeof import('../components/article/ArticleBody')> | undefined
-const loadArticleBody = () => (articleBodyImport ??= import('../components/article/ArticleBody'))
+const loadArticleBody = () => (articleBodyImport ??= import('../components/article/ArticleBody').catch((err: unknown) => {
+  articleBodyImport = undefined
+  throw err
+}))
 const ArticleBody = lazy(loadArticleBody)
 
 const GEO_BG: Record<string, string> = {
@@ -42,14 +46,14 @@ export default function ArticleDetailPage() {
   const [status, setStatus]   = useState<'loading' | 'success' | 'notFound' | 'error'>('loading')
   const [reloadKey, setReloadKey] = useState(0)
 
-  // A failed import is handled where the body renders (or by main.tsx's reload).
-  useEffect(() => { loadArticleBody().catch(() => {}) }, [])
-
   useEffect(() => {
     let cancelled = false
     setStatus('loading')
     setArticle(null)
     setRelated([])
+
+    // A failed import is handled where the body renders (or by main.tsx's reload).
+    loadArticleBody().catch(() => {})
 
     // The route always defines :id.
     fetchArticleById(id ?? '')
@@ -161,9 +165,11 @@ export default function ArticleDetailPage() {
               {t('articles.meta.readingTime', { time: article.readingTime })}
             </span>
           </div>
+        </div>
 
-          {/* Votes and comments wait with the body, so they don't jump when it lands. */}
-          <Suspense fallback={<LoadingRegion className="mt-8"><SkeletonText lines={6} /></LoadingRegion>}>
+        {/* Everything below waits with the body, so it doesn't jump when that lands. */}
+        <Suspense fallback={<LoadingRegion className="max-w-2xl mt-8"><SkeletonText lines={6} /></LoadingRegion>}>
+          <div className="max-w-2xl">
             <ArticleBody body={article.body?.length ? article.body : [article.excerpt ?? '']} articleId={article.id} className="mt-8" />
 
             {/* Vote bar — counts hidden from public */}
@@ -172,20 +178,20 @@ export default function ArticleDetailPage() {
             </div>
 
             <CommentsSection articleId={article.id} />
-          </Suspense>
-        </div>
+          </div>
 
-        {/* Related */}
-        {related.length > 0 && (
-          <section className="mt-16 pt-10 border-t border-border dark:border-night-border" aria-labelledby="related-heading">
-            <h2 id="related-heading" className="font-display text-h3 font-bold text-ink-primary mb-6">
-              {t('articles.moreFrom', { category: categoryLabel(article.category) })}
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {related.map((a) => <ArticleCard key={a.id} article={a} />)}
-            </div>
-          </section>
-        )}
+          {/* Related */}
+          {related.length > 0 && (
+            <section className="mt-16 pt-10 border-t border-border dark:border-night-border" aria-labelledby="related-heading">
+              <h2 id="related-heading" className="font-display text-h3 font-bold text-ink-primary mb-6">
+                {t('articles.moreFrom', { category: categoryLabel(article.category) })}
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {related.map((a) => <ArticleCard key={a.id} article={a} />)}
+              </div>
+            </section>
+          )}
+        </Suspense>
       </div>
     </article>
   )
