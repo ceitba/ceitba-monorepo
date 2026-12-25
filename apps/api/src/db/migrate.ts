@@ -26,6 +26,9 @@ import { join, relative } from 'node:path';
 import { crc32 } from 'node:zlib';
 import postgres, { type Sql } from 'postgres';
 
+// What a query helper needs: both the pool and a reserved connection have it.
+type Queryable = postgres.ISql;
+
 export const HISTORY_TABLE = 'flyway_schema_history';
 const LOCK_MAGIC_NUM = 77431708279161n;
 
@@ -179,12 +182,12 @@ export function flywayLockNumber(defaultSchema: string): bigint {
 
 const q = (ident: string) => `"${ident.replace(/"/g, '""')}"`;
 
-async function historyExists(sql: Sql, schema: string): Promise<boolean> {
+async function historyExists(sql: Queryable, schema: string): Promise<boolean> {
   const rows = await sql`SELECT to_regclass(${`${q(schema)}.${q(HISTORY_TABLE)}`}) AS t`;
   return rows[0]?.t != null;
 }
 
-export async function readHistory(sql: Sql, schema = 'public'): Promise<AppliedMigration[]> {
+export async function readHistory(sql: Queryable, schema = 'public'): Promise<AppliedMigration[]> {
   if (!(await historyExists(sql, schema))) return [];
   const rows = await sql.unsafe(
     `SELECT installed_rank, version, description, type, script, checksum, installed_by, execution_time, success
@@ -203,7 +206,7 @@ export async function readHistory(sql: Sql, schema = 'public'): Promise<AppliedM
   }));
 }
 
-async function createHistoryTable(sql: Sql, schema: string): Promise<void> {
+async function createHistoryTable(sql: Queryable, schema: string): Promise<void> {
   const t = `${q(schema)}.${q(HISTORY_TABLE)}`;
   // The exact DDL Flyway 10 uses for PostgreSQL (createMetaDataTable.sql).
   await sql.unsafe(`CREATE TABLE ${t} (
@@ -222,7 +225,7 @@ ALTER TABLE ${t} ADD CONSTRAINT "${HISTORY_TABLE}_pk" PRIMARY KEY ("installed_ra
 CREATE INDEX "${HISTORY_TABLE}_s_idx" ON ${t} ("success");`).simple();
 }
 
-async function insertHistory(sql: Sql, schema: string, row: Omit<AppliedMigration, 'installedBy'> & { installedBy?: string }) {
+async function insertHistory(sql: Queryable, schema: string, row: Omit<AppliedMigration, 'installedBy'> & { installedBy?: string }) {
   await sql.unsafe(
     `INSERT INTO ${q(schema)}.${q(HISTORY_TABLE)}
        (installed_rank, version, description, type, script, checksum, installed_by, execution_time, success)
@@ -232,7 +235,7 @@ async function insertHistory(sql: Sql, schema: string, row: Omit<AppliedMigratio
   );
 }
 
-async function schemaIsEmpty(sql: Sql, schemas: string[]): Promise<boolean> {
+async function schemaIsEmpty(sql: Queryable, schemas: string[]): Promise<boolean> {
   const rows = await sql`SELECT count(*)::int AS n FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
                           WHERE n.nspname = ANY(${schemas}) AND c.relkind IN ('r','v','m','S','f','p')`;
   return Number(rows[0]?.n ?? 0) === 0;
@@ -378,7 +381,7 @@ export async function migrate(sql: Sql, opts: MigrateOptions): Promise<MigrateRe
   });
 }
 
-async function placeholderContext(sql: Sql, schema: string, custom: Record<string, string>): Promise<Record<string, string>> {
+async function placeholderContext(sql: Queryable, schema: string, custom: Record<string, string>): Promise<Record<string, string>> {
   const [row] = await sql`SELECT current_user AS u, current_database() AS d`;
   const now = new Date();
   const ts = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;

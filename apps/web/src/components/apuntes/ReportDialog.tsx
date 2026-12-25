@@ -76,7 +76,7 @@ export default function ReportDialog<R extends string = string>({
                 onChange={() => setReason(r)}
                 className="h-4 w-4 accent-primary shrink-0"
               />
-              <span>{t(`apuntes.report.reasons.${r}`)}</span>
+              <span>{t(`apuntes.report.reasons.${String(r)}`)}</span>
             </label>
           ))}
         </fieldset>
