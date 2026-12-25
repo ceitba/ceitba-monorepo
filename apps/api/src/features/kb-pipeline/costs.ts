@@ -16,6 +16,7 @@ import { completed } from '../kb/logic/pipeline/kbRunOutcome';
 import type { KbModelReader } from '../kb/logic/ports';
 import type { KbModel } from '../kb/logic/types';
 import { javaDouble } from '../../lib/json';
+import { msToMicros, zoneOffsetMinutes } from '../../lib/time';
 import { runs, subjects, usage, type UsageRow } from './db/repo';
 import { inTx } from './db/session';
 import { odtJson, type KbCostRowResponse, type KbCostSummaryResponse, type KbQuotaCounter, type KbQuotaResponse } from './dto';
@@ -39,20 +40,12 @@ export function list(csv: string | null): string[] {
 
 /** ISO date of the Monday of the usage's week, Buenos Aires time. */
 export function week(at: Odt): string {
-  const local = at.withOffset(zoneOffset(at)).local();
+  const offsetMinutes = zoneOffsetMinutes(ART_ZONE, msToMicros(at.toEpochMilli()));
+  const local = at.withOffset(offsetMinutes * 60).local();
   const d = new Date(Date.UTC(local.year, local.month - 1, local.day));
   const dow = (d.getUTCDay() + 6) % 7; // Monday = 0
   d.setUTCDate(d.getUTCDate() - dow);
   return d.toISOString().slice(0, 10);
-}
-
-function zoneOffset(at: Odt): number {
-  const fmt = new Intl.DateTimeFormat('en-US', { timeZone: ART_ZONE, timeZoneName: 'longOffset' });
-  const part = fmt.formatToParts(new Date(at.toEpochMilli())).find((p) => p.type === 'timeZoneName')?.value ?? 'GMT';
-  const m = /GMT([+-])(\d{2}):?(\d{2})?/.exec(part);
-  if (!m) return 0;
-  const secs = Number(m[2]) * 3600 + Number(m[3] ?? 0) * 60;
-  return m[1] === '-' ? -secs : secs;
 }
 
 const cmpNullsFirst = (a: string | null, b: string | null): number =>
