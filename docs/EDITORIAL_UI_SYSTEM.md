@@ -562,8 +562,9 @@ and side panels.
 ### Error state
 
 `<ErrorState message onRetry backTo />`. A failed load never looks like an
-empty list, and the user is never left without a way forward: always a retry,
-a way back, or both. Copy is ours, in plain language — never a raw server
+empty list or a missing section (secondary blocks too: use `compact`), and
+the user is never left without a way forward: always a retry, a way back, or
+both. Copy is ours, in plain language — never a raw server
 message or `e.message` (log those to the console instead).
 
 - **Action failed** (save, delete, export): keep the user where they were.
@@ -633,6 +634,35 @@ Every interactive element must be keyboard accessible and screen-reader friendly
 ```
 
 Amber focus rings are both accessible (high contrast) and brand-consistent.
+
+### Focus after an action
+
+When the focused control unmounts or becomes `disabled`, the browser drops
+focus to `<body>`: a keyboard user is sent back to the top of the page. It
+happens whenever an action removes its own button (deleting a row, deciding
+an item of a queue) and with every `loading` button, because `loading`
+disables it. Mouse testing never shows it.
+
+After the update is on screen, put focus on, in this order: the same control
+of the next item, of the previous one, or, when none is left, the list's
+heading or `#main-content` (`tabIndex={-1}`). If the request fails and the
+control was disabled meanwhile, give it the focus back. Move focus only if it
+was on that control or already fell to `<body>`, never away from something
+the user has moved to. `Modal` restores focus only to an element that still
+exists: when a dialog deletes the row that opened it, this rule applies too.
+
+### Undo
+
+"Deshacer" runs seconds later, when things may have changed again. It takes
+back its own change and nothing else:
+
+- A newer change of the same thing retires the older offer: keep the id that
+  `toast.success` returns and `toast.dismiss` it.
+- Before writing, compare the current value (a ref, not the closure's copy)
+  with the one the action left. If it differs, don't write.
+- Send only the field the action changed when the API allows it, not a
+  snapshot of the whole item.
+- Its failure shows with `toast.error`.
 
 ### ARIA patterns
 

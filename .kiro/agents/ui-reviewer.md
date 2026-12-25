@@ -25,6 +25,12 @@ Check every changed component, page, stylesheet and locale file:
    newsletter dates parsed with `src/newsletter/utils/dates.ts`.
 5. Accessibility: semantic elements, labels for inputs, alt text, keyboard reachability and visible focus, sufficient
    contrast with the ink tokens.
+   **Focus after an action (§10)**: list every control in the diff that, once pressed, unmounts (its row, card or
+   section goes away) or becomes `disabled`/`loading`. For each, find the line that moves focus to a control that still
+   exists, for the next item, for the last one and after a failure. No such line is a major finding: focus falls to
+   `<body>`.
+   **Undo (§10)**: for every "Deshacer", walk through action, second change of the same thing, first undo. If the second
+   change is overwritten, it is a major finding.
 6. Patterns: API calls go through the shared `@/api/client` (`credentials: 'include'`), never a per-section client;
    no token handling in JS; absolute links inside a section use `schedulerPath()`/`newsletterPath()`; dark mode uses
    `dark:` with `night-*` tokens (the `.newsletter-scope` remaps stay inside the newsletter).

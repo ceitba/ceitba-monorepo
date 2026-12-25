@@ -44,6 +44,19 @@ One router (a data router, so pages can use `useBlocker`), one shell (`Navbar`, 
 - Lint: the React Compiler rules of `eslint-plugin-react-hooks` 7 are enforced in `src/scheduler/` and `src/career/`
   only so far (`eslint.config.js`). New sections should opt in.
 
+## Before you finish a UI change
+
+Lint and build don't see these, and they are what reviews keep finding. Go through every button you added or changed:
+
+1. **Focus**: after the click, is that button still on the page and enabled? If its row or card goes away, or it is
+   `disabled`/`loading` during a request, focus falls to `<body>`. Move it: same control of the next item, else the
+   previous, else the heading or `#main-content`. This includes removing the last item, and the failure path
+   (`docs/EDITORIAL_UI_SYSTEM.md` §10 "Focus after an action").
+2. **Undo**: do the action twice, then press the *first* toast's "Deshacer". It must not overwrite the second change:
+   dismiss the older toast, or check that the value is still the one you left (§10 "Undo").
+3. **Failure**: every block that fetches, secondary ones too, shows `ErrorState` with `onRetry`; `console.error` alone
+   hides it (§8).
+
 ## i18n
 
 `i18next`/`react-i18next`. Every user-facing string goes through `t()`; Spanish is the primary locale and every
