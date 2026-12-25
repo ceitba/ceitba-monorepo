@@ -392,8 +392,8 @@ dry runs of the earlier Java API died in DIGEST running out of memory when it di
   (`pipelineInputs` in `src/features/kb-pipeline/db/repo.ts`); token estimates come from those lengths, never from the texts.
 - **DIGEST build:** per subject, the files to digest are first sized in SQL; a subject that cannot fit the remaining
   `KB_RUN_TOKEN_BUDGET` is deferred without reading any text. Otherwise texts are read 20 files at a time
-  (`textsOf`, id/name/text columns only, no entities) and each page's requests are saved, flushed and detached
-  (`src/features/kb-pipeline/db/session.ts`)
+  (`textsOf`, id/name/text columns only, no entities) and each page's requests are saved with one flush
+  for the whole page (`Session.persistAll`, `src/features/kb-pipeline/db/session.ts`) and detached
   before the next; if the exact estimate ends up over budget, the subject's saved requests are deleted and it is
   deferred. A stage therefore holds at most one page of raw text plus the run's budget worth of requests.
 - **PLAN/WRITE/RETRY** read file names via a projection; WRITE reads raw text only for the changed files the

@@ -115,6 +115,21 @@ export class Session {
   /** INSERT of every column now (Hibernate inserts all of them), then managed. */
   async persist<E>(mapper: Mapper<E>, e: E): Promise<E> {
     await this.flush();
+    return this.insert(mapper, e);
+  }
+
+  /**
+   * persist() of a list, flushing once for all of it. A flush snapshots every managed entity
+   * (a run subject's jsonb lists hold one entry per file), and nothing is mutated between two
+   * rows of the same list, so one flush per row only repeats the first one's work.
+   */
+  async persistAll<E>(mapper: Mapper<E>, list: readonly E[]): Promise<void> {
+    if (list.length === 0) return;
+    await this.flush();
+    for (const e of list) await this.insert(mapper, e);
+  }
+
+  private async insert<E>(mapper: Mapper<E>, e: E): Promise<E> {
     const cols = Object.entries(mapper.columns);
     const names = sql.raw(cols.map(([c]) => c).join(', '));
     const values = sql.join(cols.map(([, [type, get]]) => bind(type, get(e))), sql`, `);

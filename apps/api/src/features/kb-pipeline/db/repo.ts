@@ -176,11 +176,8 @@ export const requests = {
     return out;
   },
   async saveAll(list: KbRunRequest[]): Promise<void> {
-    const s = session();
-    for (const r of list) {
-      if (r.createdAt == null) r.createdAt = jvmNow();
-      await s.persist(requestMapper, r);
-    }
+    for (const r of list) if (r.createdAt == null) r.createdAt = jvmNow();
+    await session().persistAll(requestMapper, list);
   },
   async detach(list: KbRunRequest[]): Promise<void> {
     const s = session();
