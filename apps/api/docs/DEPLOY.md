@@ -52,7 +52,7 @@ API is reachable only through Caddy (`curl https://ceitba.org.ar/api/actuator/he
 Memory: each color has `limits: 1G` (`API_MEMORY_LIMIT`, 256M reserved); the Bun server idles at ~100 MB and
 peaked at ~320 MB in the load test (`docs/plans/api-bun-baseline.md`). During a deploy both colors run for
 ~10–20s. The VPS has 2 vCPUs and 4 GB of RAM for everything (Postgres, MinIO, Caddy, MCP, `ceitba-embeddings`
-with a 1G limit, and the API), so keep the sum of the limits in mind before raising one.
+with a 1G limit and up to ~600 MB in use, and the API), so keep the sum of the limits in mind before raising one.
 
 ### What triggers an API deploy
 

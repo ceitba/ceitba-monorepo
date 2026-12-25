@@ -344,7 +344,7 @@ services:
   # a Hugging Face commit and checked against its sha256, so a changed upstream file
   # can never be served silently. Re-runs are a no-op while the file checks out.
   ceitba-embeddings-model:
-    image: ghcr.io/ggml-org/llama.cpp:server-b11515@sha256:f8f71e3be397e868cdddfb9c404e3a263d9697f82fd7205f4737ac981feea4b8
+    image: ghcr.io/ggml-org/llama.cpp:server-b11610@sha256:89f180f16f295ee496fe00924ec2118cae2efec519d1a82c605420af09d2a6df
     container_name: ceitba-embeddings-model
     entrypoint: ["/bin/sh", "-c"]
     environment:
@@ -367,12 +367,14 @@ services:
   # Self-hosted text embeddings for the wiki (docs/SUBJECT-WIKI.md "Embeddings"):
   # llama.cpp serving EmbeddingGemma 2 (Q8_0, 768 dimensions, 100+ languages) on
   # the CPU, OpenAI-compatible at http://ceitba-embeddings:8080/v1 inside the
-  # compose network only (never published). ~200 MB RAM; a query takes ~30 ms on
-  # 2 threads. 2 slots x 4096 tokens: a chunk is at most ~2k tokens. Images: add
+  # compose network only (never published). ~130 MB RAM idle, up to ~600 MB in
+  # large batches (never released); a query takes ~30 ms on 2 threads. Not older
+  # than b11584: before it, ~1 MB per token of a batch got it OOM-killed.
+  # 2 slots x 4096 tokens: a chunk is at most ~2k tokens. Images: add
   # the model's mmproj file and `--mmproj` (≈ +500 MB RAM) once the API embeds them;
   # they land in the same vector space as the text.
   ceitba-embeddings:
-    image: ghcr.io/ggml-org/llama.cpp:server-b11515@sha256:f8f71e3be397e868cdddfb9c404e3a263d9697f82fd7205f4737ac981feea4b8
+    image: ghcr.io/ggml-org/llama.cpp:server-b11610@sha256:89f180f16f295ee496fe00924ec2118cae2efec519d1a82c605420af09d2a6df
     container_name: ceitba-embeddings
     command: ["-m", "/models/embeddinggemma-2-Q8_0.gguf", "--embedding", "-np", "2", "-c", "8192",
               "-b", "4096", "-ub", "4096", "-t", "${EMBEDDINGS_THREADS:-2}", "--host", "0.0.0.0", "--port", "8080"]
