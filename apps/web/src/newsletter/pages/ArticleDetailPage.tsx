@@ -1,12 +1,11 @@
-import { useEffect, useState } from 'react'
+import { lazy, startTransition, Suspense, useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { ErrorState, LoadingRegion } from '@/components/ui'
+import { ErrorState, LoadingRegion, SkeletonText } from '@/components/ui'
 import { ApiError } from '@/api/client'
 import CategoryBadge from '../components/CategoryBadge'
 import { useCategoryLabel } from '../hooks/useCategoryLabel'
 import ArticleCard from '../components/ArticleCard'
-import ArticleBody from '../components/article/ArticleBody'
 import VoteButtons from '../components/VoteButtons'
 import CommentsSection from '../components/engagement/CommentsSection'
 import { fetchArticleById, fetchArticles } from '../api/articles'
@@ -16,6 +15,12 @@ import { articleDescription } from '../utils/seo'
 import { useCanonical, useDocumentTitle, useMetaDescription, useNoIndex } from '@/hooks/useDocumentTitle'
 import { articlePath, newsletterPath } from '@/newsletter/paths'
 import type { Article } from '../types'
+
+// react-markdown is heavy and only the body needs it. The import is kept so
+// the page can start it next to the article request.
+let articleBodyImport: Promise<typeof import('../components/article/ArticleBody')> | undefined
+const loadArticleBody = () => (articleBodyImport ??= import('../components/article/ArticleBody'))
+const ArticleBody = lazy(loadArticleBody)
 
 const GEO_BG: Record<string, string> = {
   blue:   'bg-primary-500',
@@ -37,6 +42,9 @@ export default function ArticleDetailPage() {
   const [status, setStatus]   = useState<'loading' | 'success' | 'notFound' | 'error'>('loading')
   const [reloadKey, setReloadKey] = useState(0)
 
+  // A failed import is handled where the body renders (or by main.tsx's reload).
+  useEffect(() => { loadArticleBody().catch(() => {}) }, [])
+
   useEffect(() => {
     let cancelled = false
     setStatus('loading')
@@ -47,8 +55,12 @@ export default function ArticleDetailPage() {
     fetchArticleById(id ?? '')
       .then((a) => {
         if (cancelled) return
-        setArticle(a)
-        setStatus('success')
+        // A transition, so a body chunk that is already here renders without
+        // flashing its skeleton.
+        startTransition(() => {
+          setArticle(a)
+          setStatus('success')
+        })
         // Track view with category for analytics aggregation
         trackEvent('article_view', { articleId: a.id, category: a.category })
         // "More from…" is secondary: if it fails the section just stays hidden.
@@ -150,15 +162,17 @@ export default function ArticleDetailPage() {
             </span>
           </div>
 
-          {/* Body */}
-          <ArticleBody body={article.body?.length ? article.body : [article.excerpt ?? '']} articleId={article.id} className="mt-8" />
+          {/* Votes and comments wait with the body, so they don't jump when it lands. */}
+          <Suspense fallback={<LoadingRegion className="mt-8"><SkeletonText lines={6} /></LoadingRegion>}>
+            <ArticleBody body={article.body?.length ? article.body : [article.excerpt ?? '']} articleId={article.id} className="mt-8" />
 
-          {/* Vote bar — counts hidden from public */}
-          <div className="mt-10 pt-6 border-t border-border dark:border-night-border">
-            <VoteButtons articleId={article.id} />
-          </div>
+            {/* Vote bar — counts hidden from public */}
+            <div className="mt-10 pt-6 border-t border-border dark:border-night-border">
+              <VoteButtons articleId={article.id} />
+            </div>
 
-          <CommentsSection articleId={article.id} />
+            <CommentsSection articleId={article.id} />
+          </Suspense>
         </div>
 
         {/* Related */}
