@@ -1,0 +1,8 @@
+{
+  "name": "evals-graders",
+  "private": true,
+  "description": "What the hidden screen tests need. Not a workspace of the monorepo: run.py installs it in its cache.",
+  "dependencies": {
+    "@happy-dom/global-registrator": "20.0.10"
+  }
+}
