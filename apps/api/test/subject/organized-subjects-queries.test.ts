@@ -1,12 +1,17 @@
 // The commission tables keep every term ever synced, so GET /v1/subjects?plan=
 // must read class times only for the commissions it shows.
 import { afterAll, beforeAll, expect, test } from 'bun:test';
+import { seedCareer, seedPlan } from '../../contract/support/identity';
 import { FakeItbaApiClient } from '../../src/external/itba';
 import { testApp, type TestApp } from '../support/app';
 
 const fake = new FakeItbaApiClient(null);
 let t: TestApp;
-beforeAll(async () => { t = await testApp({ overrides: { itba: fake } }); }, 60_000);
+beforeAll(async () => {
+  t = await testApp({ overrides: { itba: fake } });
+  await seedCareer(t.sql, 'S', 'Informática');
+  await seedPlan(t.sql, 'S10-Rev23', 'S', 'Plan 2023');
+}, 60_000);
 afterAll(async () => { await t?.close(); });
 
 test('classTimesAreReadOnlyForTheTermShown', async () => {

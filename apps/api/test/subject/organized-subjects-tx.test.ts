@@ -4,6 +4,7 @@
 // inside a DB transaction. The recording fake checks, during the call, that no
 // session of the app's database is `idle in transaction`.
 import { afterAll, beforeAll, expect, test } from 'bun:test';
+import { seedCareer, seedPlan } from '../../contract/support/identity';
 import { FakeItbaApiClient, type PlanProjection } from '../../src/external/itba';
 import { testApp, type TestApp } from '../support/app';
 
@@ -20,6 +21,8 @@ const fake = new RecordingFakeItbaApiClient();
 let t: TestApp;
 beforeAll(async () => {
   t = await testApp({ overrides: { itba: fake } });
+  await seedCareer(t.sql, 'S', 'Informática');
+  await seedPlan(t.sql, 'S10-Rev23', 'S', 'Plan 2023');
   fake.probe = async () => {
     const [row] = await t.sql`SELECT count(*)::int AS n FROM pg_stat_activity
       WHERE datname = current_database() AND pid <> pg_backend_pid() AND state LIKE 'idle in transaction%'`;
