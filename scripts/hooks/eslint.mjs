@@ -19,6 +19,7 @@ try {
 const files = process.argv.slice(2);
 if (!files.length) process.exit(0);
 const r = spawnSync(process.execPath,
-  [bin, '--report-unused-disable-directives', '--max-warnings', '0', '--no-warn-ignored', ...files],
+  [bin, '--report-unused-disable-directives', '--max-warnings', '0', '--no-warn-ignored',
+    '--cache', '--cache-strategy', 'content', '--cache-location', 'node_modules/.cache/eslint/', ...files],
   { cwd: WEB, stdio: 'inherit' });
 process.exit(r.status ?? 1);
