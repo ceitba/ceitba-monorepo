@@ -126,6 +126,9 @@ export async function getSession(opts: { force?: boolean } = {}): Promise<UserPr
   if (_hydrated && !opts.force) return _profile
   if (_hydratePromise) return _hydratePromise
   _hydratePromise = (async () => {
+    // JS can't tell whether there's a session, so ask alongside /me instead of
+    // after its 401. Forced refreshes follow a sign-in, so they don't.
+    const publicCapabilities = opts.force ? null : fetchPublicCapabilities()
     try {
       const res = await apiRequest('GET', '/auth/me')
       const prevId = _profile?.id
@@ -133,7 +136,7 @@ export async function getSession(opts: { force?: boolean } = {}): Promise<UserPr
       if (_profile?.id !== prevId) _denied.clear()
       // A fresh /me that lists a capability means it was granted (again).
       _profile?.capabilities?.forEach((key) => _denied.delete(key))
-      if (!_profile) _publicCapabilities = await fetchPublicCapabilities()
+      if (!_profile) _publicCapabilities = await (publicCapabilities ?? fetchPublicCapabilities())
     } catch {
       _profile = null
     } finally {
