@@ -176,11 +176,13 @@ export class Session {
     for (const [, m] of this.walks) if (m.snap !== null && !m.deleted && snapshot(m.e) !== m.snap) await upsertWalk(tx, m, now);
     for (const [, m] of this.files) if (m.snap !== null && !m.deleted && snapshot(m.e) !== m.snap) await updateFile(tx, m, now);
     // deletes
+    const gone: string[] = [];
     for (const [id, m] of this.files) {
       if (!m.deleted) continue;
-      if (m.snap !== null) await tx.execute(sql`DELETE FROM wiki.drive_file WHERE id = ${id}`);
+      if (m.snap !== null) gone.push(id);
       this.files.delete(id);
     }
+    if (gone.length) await tx.execute(sql`DELETE FROM wiki.drive_file WHERE id = ANY(${`{${gone.join(',')}}`}::uuid[])`);
     for (const [id, m] of this.walks) {
       if (!m.deleted) continue;
       if (m.snap !== null) await tx.execute(sql`DELETE FROM wiki.drive_source_walk WHERE source_id = ${id}`);
