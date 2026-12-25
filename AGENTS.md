@@ -102,6 +102,8 @@ bun run agents:sync                          # regenerate per-tool subagent file
 ```
 
 The bun version is pinned once, in `packageManager` of the root `package.json`; CI reads it from there.
+Install scripts run only for the packages in that file's `trustedDependencies` (lefthook, for the git hooks). `ssh2`
+and `cpu-features` (Testcontainers) stay out on purpose: they compile an optional native addon on every install.
 
 ## Agent skills
 
