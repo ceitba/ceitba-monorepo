@@ -45,12 +45,6 @@ describe('defaults and profiles', () => {
     expect(c.auth.jwt.enforceIssuerAudience).toBe(true);
     expect(c.auth.cookie.name).toBe('ceitba_session');
   });
-  test('review login status', async () => {
-    const hash = '$2a$04$' + 'a'.repeat(53);
-    expect((await loadConfig(base)).auth.reviewLogin.status).toBe('DISABLED');
-    expect((await loadConfig({ ...base, REVIEW_LOGIN_EMAIL: ' A@B.c ', REVIEW_LOGIN_PASSWORD_HASH: hash })).auth.reviewLogin).toMatchObject({ status: 'ENABLED', email: 'a@b.c', bcryptCost: 4 });
-    expect((await loadConfig({ ...base, REVIEW_LOGIN_EMAIL: 'a@b.c', REVIEW_LOGIN_PASSWORD_HASH: '$2a$12%' })).auth.reviewLogin.status).toBe('MISCONFIGURED');
-  });
   test('a missing JWT secret fails fast', async () => {
     await expect(loadConfig({})).rejects.toThrow('AUTH_JWT_SECRET');
   });

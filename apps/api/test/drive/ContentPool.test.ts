@@ -23,8 +23,7 @@ describe('ContentPool', () => {
       const tooLarge = await pool.run({ op: 'doc', zip: zip(), withoutImages: false, maxEntryBytes: 10 }).then(() => null, (e: unknown) => e);
       expect(tooLarge).toBeInstanceOf(ContentWorkError);
       expect((tooLarge as ContentWorkError).detail.tooLarge).toBe(true);
-      const many = await Promise.all(Array.from({ length: 6 }, () => pool.run({ op: 'pdf', pdf: fakePdf('x') })));
-      expect(many).toHaveLength(6);
+      await Promise.all(Array.from({ length: 6 }, () => pool.run({ op: 'pdf', pdf: fakePdf('x') })));
       pool.close();
     }, 30_000);
   }

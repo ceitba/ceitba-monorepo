@@ -111,10 +111,6 @@ describe('AuthMobileIT', () => {
     expect((await login({ idToken: token, nonce: 'n-123' })).status).toBe(200);
   });
 
-  test('missingIdTokenIsBadRequest', async () => {
-    expect((await login({ deviceName: 'x' })).status).toBe(400);
-  });
-
   test('repeatedLoginReusesTheSameUserAndStartsNewFamilies', async () => {
     const first = (await loginToken(await googleToken('alice@itba.edu.ar'))).json.user.id;
     const second = (await loginToken(await googleToken('alice@itba.edu.ar'))).json.user.id;

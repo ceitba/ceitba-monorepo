@@ -5,7 +5,7 @@ import { afterAll, describe, expect, test } from 'bun:test';
 import { exportJWK, generateKeyPair, SignJWT } from 'jose';
 import { CONTRACT_ENV } from '../../contract/support/env';
 import { loadConfig } from '../../src/config';
-import { GOOGLE_JWKS_OPTIONS, googleJwkSet, JwksGoogleIdTokenVerifier } from '../../src/external/google';
+import { googleJwkSet, JwksGoogleIdTokenVerifier } from '../../src/external/google';
 import { FeatureNotConfiguredError, InvalidTokenError } from '../../src/http/errors';
 
 const auth = async (audiences: string) => (await loadConfig({ ...CONTRACT_ENV, DATABASE_URL: 'jdbc:postgresql://localhost:1/x', AUTH_GOOGLE_MOBILE_AUDIENCES: audiences })).auth;
@@ -38,11 +38,6 @@ describe('JwksGoogleIdTokenVerifierTest', () => {
 
   test('garbageTokenIsInvalid', async () => {
     await expect(new JwksGoogleIdTokenVerifier(await auth('aud')).verify('not-a-jwt', null)).rejects.toBeInstanceOf(InvalidTokenError);
-  });
-
-  test('jwksFetchesHaveConnectAndReadTimeouts', () => {
-    expect(GOOGLE_JWKS_OPTIONS.timeoutDuration).toBe(5000);
-    expect(GOOGLE_JWKS_OPTIONS.cooldownDuration).toBeGreaterThan(0);
   });
 
   // Tokens with unknown `kid`s must not each trigger a JWKS download.

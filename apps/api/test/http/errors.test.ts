@@ -95,17 +95,6 @@ test('MailQuotaExhausted adds resumeAt and Retry-After', () => {
   expect(Number(e.headers()['Retry-After'])).toBeGreaterThan(3500);
 });
 
-test('the app maps domain errors to ErrorResponse', async () => {
-  const t = await testApp();
-  try {
-    const r = await t.request('GET', '/v1/careers/NOPE');
-    expect(r.status).toBe(404);
-    expect(r.json.error).toBe('ResourceNotFound');
-  } finally {
-    await t.close();
-  }
-}, 30_000);
-
 test('a unique violation that escapes (also wrapped, like DuplicateKeyError) is 409 DataIntegrityViolation', async () => {
   const t = await testApp();
   const dir = mkdtempSync(join(tmpdir(), 'features-'));

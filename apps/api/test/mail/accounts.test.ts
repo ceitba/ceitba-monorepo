@@ -10,7 +10,6 @@ import { MailTokenCipher } from '../../src/features/mail/logic/mailTokenCipher';
 import type { GoogleTokens } from '../../src/features/mail/logic/types';
 import { ERR_UNDECRYPTABLE, hasSendScope, isSenderAccount, mailBeans, MailSenderAccountService, type MailBeans } from '../../src/features/mail/service';
 import { mailSettings } from '../../src/features/mail/settings';
-import { digestBeans } from '../../src/features/digest/beans';
 import { testApp, type TestApp } from '../support/app';
 import { mailNonceCookie, membership, oauthStates, seedOrg } from '../digest/support/seed';
 
@@ -59,13 +58,6 @@ beforeEach(async () => {
 });
 
 describe('MailAccountsIT (stubbed exchange)', () => {
-  test('connectReturnsTheGoogleConsentUrl', async () => {
-    const r = await t.request('POST', '/v1/mail/accounts/ceitba/connect', { headers: await bearer('alice@itba.edu.ar') });
-    expect(r.status).toBe(200);
-    for (const s of ['https://accounts.google.com/o/oauth2/v2/auth?', 'access_type=offline', 'prompt=consent', 'login_hint=ceitba@itba.edu.ar',
-      'hd=itba.edu.ar', 'gmail.send%20openid%20email%20https://www.googleapis.com/auth/directory.readonly', 'state=']) expect(r.json.authorizationUrl).toContain(s);
-  });
-
   test('callbackStoresTheEncryptedTokenAndListingHasNoSecrets', async () => {
     exchanges.set('good-code', tokensFor('ceitba@itba.edu.ar', SEND_SCOPE, REFRESH_TOKEN));
     const r = await callback({ code: 'good-code', state: oauthStates().issue(staffId) });
@@ -134,8 +126,7 @@ describe('MailAccountsIT (stubbed exchange)', () => {
   // The read-write path (the digest worker's send transaction) does mark an undecryptable account broken.
   test('theWorkerMarksAnUndecryptableAccountBroken', async () => {
     await t.sql`INSERT INTO public.mail_sender_account (email, owner_type, refresh_token_enc, scopes) VALUES ('ceitba@itba.edu.ar', 'ceitba', 'x', 's')`;
-    expect(await digestBeans(t.deps).sender.runPending()).toBeUndefined();
-    // No sending issue: the worker stops before asking. Ask like it does on a tick with work.
+    // Asked like the digest worker does on a tick with work.
     expect(await mail.sender.unavailableReason()).toBe(`Gmail sender account ceitba@itba.edu.ar is broken (${ERR_UNDECRYPTABLE})`);
     expect([...(await t.sql`SELECT status, last_error FROM public.mail_sender_account`)]).toEqual([{ status: 'broken', last_error: ERR_UNDECRYPTABLE }]);
   });

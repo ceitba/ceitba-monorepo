@@ -1,5 +1,21 @@
 {
+  "ArticleEndpointsIT#publicListIgnoresDraftStatusParam": "Same request as anonymousStatusAllOrDraftGetsPublishedOnly (news-drafts-and-categories.contract.test.ts), which also checks the total and the exact ids.",
+  "ArticleEndpointsIT#staffListWithNullStatusDefaultsToPublished": "Same request as staffWithoutStatusStillGetsPublishedOnly (news-drafts-and-categories.contract.test.ts), which counts more articles.",
+  "AuthMeIT#meRoleIsUserWithoutActiveCeitbaStaffRow": "One field of meReturnsUserProfile (auth-me.contract.test.ts), for the same user in the same state.",
   "CeitbaApiApplicationTests#contextLoadsPlaceholder": "An empty placeholder method (no assertions). App boot is covered by every contract file (useServer) and test/jobs/lifecycle.test.ts.",
+  "FirebasePushGatewayTest#apnsPayloadIsContentAvailableSoIosCanRefreshTheInboxInTheBackground": "buildsAMulticastMessage (test/push/FirebasePushGateway.test.ts) compares the whole message, the apns payload included.",
+  "FirebasePushGatewayTest#sendsThroughFirebaseMessagingAndMapsPerTokenErrors": "Repeated mapsFcmErrorCodesToOutcomes and buildsAMulticastMessage (test/push/FirebasePushGateway.test.ts).",
+  "GlobalExceptionHandlerTest#missingRequestHeaderMapsTo400": "The TS route threw the coded error itself, the same path as unreadableBodyMapsTo400WithoutEchoingParserDetails (test/http/global-exception-handler.test.ts).",
+  "JwksGoogleIdTokenVerifierTest#jwksFetchesHaveConnectAndReadTimeouts": "Compared a constant with the same literals. The JWKS cooldown behaviour is unknownKeyIdsDoNotRefetchTheJwksOnEveryRequest (test/auth/jwks-google-verifier.test.ts).",
+  "JwtIssuerAudienceEnforcementTest#enforcementIsOnWhenUnset": "The default is in test/config/config.test.ts (unset and empty). What enforcing and phase-in do is defaultDecoderRejectsTokensWithoutIssAndAud and explicitPhaseInStillAcceptsLegacyTokens (jwt-issuer-audience.contract.test.ts).",
   "ListStringMappingOrderIT#schemaValidatesRegardlessOfEntityOrder": "Hibernate 6.5 internals (entity processing order leaking a JSON type into ARRAY columns). TS has no ORM type resolution; the equivalent schema check is test/db/migrate.test.ts (productionMigrationsApplyCleanly, everyRepositoryReachesAnEmptyTable: every drizzle table/column exists).",
+  "MediaUploadServiceTest#publicUrl_isTheBucketUrlOfTheKey": "The method only forwards to the storage, a fake in this test. createIsPendingWithAuthorAliasAndOnlyOwnAttachmentKeys (test/proposal/ProposalService.test.ts) checks the URLs a user gets.",
+  "ProposalFirestoreImporterTest#isAlwaysAvailable": "The method returns the constant true.",
+  "PushMessageTest#forResourceCarriesTypeAndId": "buildsAMulticastMessage (test/push/FirebasePushGateway.test.ts) builds its message with pushForResource and compares the same data.",
+  "PushTriggerIT#theFcmServiceIsWiredWhenAGatewayExists": "Checked the fake gateway the TS test itself passes in. Every other test in test/news/push-trigger.test.ts fails when it is not used.",
+  "ReviewLoginServiceTest#productionConstructorUsesTheConfiguredCostForTheDummyHash": "The TS service has one constructor: unknownEmailStillRunsExactlyOneBcryptCheckOfTheSameCost and correctCredentialsProvisionTheReviewUser (test/auth/review-login-service.test.ts) use it.",
+  "ShutdownDrainTest#stopsBeforeTheGracefulWebServerShutdown": "readinessGoesDownDuringTheDrainThenTheServerStops (test/http/shutdown.test.ts) sees the same order on a real server.",
+  "StudyGroupServiceTest#createRejectsUnknownSubject": "createValidatesInput (studygroup-controller.contract.test.ts) sends an unknown subjectId and checks the 400, its message and that no group is stored.",
+  "SyncPipelineIT#resumeLoopGuardFailsTheRunAfterRepeatedRestarts": "uncleanRestartsStillFailTheRun (test/kb-pipeline/ResumeGuard.test.ts) runs the same crash loop, and also checks that the run is no longer active.",
   "UserEntityTest#updatesOnlyChangedColumns": "Asserts the @DynamicUpdate annotation on the User entity. The behaviour it guards (a save writes only the changed columns) is tested in test/user/me-profile-dynamic-update.test.ts (MeProfileIT race)."
 }

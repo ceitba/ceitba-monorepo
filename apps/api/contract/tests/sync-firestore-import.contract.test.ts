@@ -177,7 +177,13 @@ describe('FirestoreImportIT', () => {
     expect(comments.json.data[1].replies[0].alias).toBe('AlfaRojo');
     expect(comments.json.data[1].replies[0].isAuthor).toBe(true);
 
-    expect(await count(`SELECT count(*)::int AS n FROM public.proposal_alias WHERE proposal_id = '${p1}'`)).toBe(2);
+    const aliases = await api.db`SELECT u.firebase_uid, a.alias FROM public.proposal_alias a JOIN public."user" u ON u.id = a.user_id WHERE a.proposal_id = ${p1} ORDER BY 1`;
+    expect(aliases.map((a) => `${a.firebase_uid}=${a.alias}`)).toEqual(['uid-alumno-1=AlfaRojo', 'uid-mod-1=BetaAzul']);
+    // Comment ids are keyed on the HMAC secret: both servers derive the same ids from the same export.
+    const ids = await api.db`SELECT id::text AS id, body, parent_id::text AS parent FROM public.proposal_comment WHERE proposal_id = ${p1} ORDER BY created_at`;
+    expect(ids.map((c) => c.body)).toEqual(['Buena idea', 'Gracias', 'Comentario sin usuario']);
+    expect(ids[1]!.parent).toBe(ids[0]!.id);
+    expect(ids.map((c) => c.id)).toEqual(EXPECTED_COMMENT_IDS);
     const p2 = proposal('prop-2');
     const [r2] = await api.db`SELECT status, lifecycle, topic, author_id, moderated_by FROM public.proposal WHERE id = ${p2}`;
     expect(r2).toEqual({ status: 'PENDING', lifecycle: 'ABIERTO', topic: 'CEITBA', author_id: (await user('uid-ingreso-1')).id, moderated_by: null });
@@ -186,25 +192,6 @@ describe('FirestoreImportIT', () => {
     const [r3] = await api.db`SELECT status, topic, author_id, rejection_reason FROM public.proposal WHERE id = ${proposal('prop-3')}`;
     expect(r3).toEqual({ status: 'REJECTED', topic: 'OTROS', author_id: null, rejection_reason: 'Duplicada' });
     expect(await count(`SELECT count(*)::int AS n FROM public.proposal WHERE id = '${proposal('prop-invalida')}'`)).toBe(0);
-  });
-
-  // The same database assertions as importsLegacyProposalsIntoTheBoard, without the /v1/proposals reads (run on both targets).
-  test('importsLegacyProposalsIntoTheTables', async () => {
-    const r = await runImport(false);
-    expect(r.status).toBe(200);
-    const alumno = await user('uid-alumno-1');
-    const mod = await user('uid-mod-1');
-    const p1 = proposal('prop-1');
-    const [row] = await api.db`SELECT * FROM public.proposal WHERE id = ${p1}`;
-    expect(row).toMatchObject({ author_id: alumno.id, status: 'APPROVED', lifecycle: 'ACEPTADO', topic: 'VIDA_UNIVERSITARIA', rejection_reason: null,
-      moderated_by: mod.id, up_count: 1, down_count: 1, comment_count: 3 });
-    const aliases = await api.db`SELECT u.firebase_uid, a.alias FROM public.proposal_alias a JOIN public."user" u ON u.id = a.user_id WHERE a.proposal_id = ${p1} ORDER BY 1`;
-    expect(aliases.map((a) => `${a.firebase_uid}=${a.alias}`)).toEqual(['uid-alumno-1=AlfaRojo', 'uid-mod-1=BetaAzul']);
-    // Comment ids are keyed on the HMAC secret: both servers derive the same ids from the same export.
-    const ids = await api.db`SELECT id::text AS id, body, parent_id::text AS parent FROM public.proposal_comment WHERE proposal_id = ${p1} ORDER BY created_at`;
-    expect(ids.map((c) => c.body)).toEqual(['Buena idea', 'Gracias', 'Comentario sin usuario']);
-    expect(ids[1]!.parent).toBe(ids[0]!.id);
-    expect(ids.map((c) => c.id)).toEqual(EXPECTED_COMMENT_IDS);
   });
 
   test.skipIf(!hasProposals)('proposalRerunAddsOnlyWhatIsMissingAndKeepsNewActivity', async () => {
@@ -226,21 +213,6 @@ describe('FirestoreImportIT', () => {
     const [c] = await api.db`SELECT up_count, down_count, comment_count FROM public.proposal WHERE id = ${p1}`;
     expect(c).toEqual({ up_count: 2, down_count: 1, comment_count: 5 });
     expect(await count(`SELECT count(*)::int AS n FROM public.proposal_comment WHERE proposal_id = '${p1}' AND body = 'Otro más'`)).toBe(1);
-    expect((await runImport(false)).json.propuestas.skipped).toBe(3);
-  });
-
-  // The rerun half that needs no proposal endpoint: one more legacy comment is the only change.
-  test('proposalRerunAddsOnlyTheMissingComment', async () => {
-    expect((await runImport(false)).status).toBe(200);
-    const exp = JSON.parse(FIXTURE);
-    for (const doc of exp.propuestas) {
-      if (doc.id === 'prop-1') doc.comments.push({ author: 'uid-mod-1', comment: 'Otro más', dateTime: '2024-05-05T10:00:00.000Z' });
-    }
-    fixture = JSON.stringify(exp);
-    const r = await runImport(false);
-    expect(r.json.propuestas).toEqual({ created: 0, updated: 1, skipped: 2, errors: 1 });
-    const [c] = await api.db`SELECT up_count, down_count, comment_count FROM public.proposal WHERE id = ${proposal('prop-1')}`;
-    expect(c).toEqual({ up_count: 1, down_count: 1, comment_count: 4 });
     expect((await runImport(false)).json.propuestas.skipped).toBe(3);
   });
 

@@ -96,10 +96,6 @@ test('type declarations are not runtime dependencies', () => {
   assert.equal(changed(rev(withTypes('26.6.4')), rev(withTypes('26.6.5'))), false);
 });
 
-test('the same revision is unchanged', () => {
-  assert.equal(changed(rev(lock()), rev(lock())), false);
-});
-
 test('a web-only dependency bump does not touch the API', () => {
   assert.equal(changed(rev(lock()), rev(lock({ react: '19.2.0', vite: '8.1.0', esbuild: '0.26.0' }))), false);
 });

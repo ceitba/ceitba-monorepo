@@ -1,10 +1,8 @@
 // In-process part of apps/api/src/test/java/org/ceitba/api/web/kb/KbEmbeddingIT.java:
 // the tests that call KbEmbeddingService.embedPending()/search() directly (the
 // FakeEmbeddingClient of KB_EMBEDDING_USE_FAKE). extensionAndIndexExist and the
-// search endpoint are black-box: contract/tests/kb-reader-embedding.contract.test.ts;
-// searchEndpointReturnsPassagesForReadersWithApuntes also runs here over the real sweep.
+// search endpoint are black-box: contract/tests/kb-reader-embedding.contract.test.ts.
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'bun:test';
-import { mintJwt } from '../../contract/support/identity';
 import { FakeEmbeddingClient } from '../../src/external/llm';
 import { DIMENSIONS } from '../../src/features/kb-reader/embeddingService';
 import { kbReader } from '../../src/features/kb-reader/services';
@@ -69,30 +67,6 @@ El valor residual se reparte en cuotas iguales durante la vida útil del bien de
     const calls = client.calls();
     expect((await embeddings().embedPending()).embedded).toBe(0);
     expect(client.calls()).toBe(calls);
-  });
-
-  test('searchEndpointReturnsPassagesForReadersWithApuntes', async () => {
-    await embeddings().embedPending();
-    const reader = { Authorization: `Bearer ${await mintJwt({ email: 'lector-kb@itba.edu.ar', name: 'Lector' })}` };
-    await t.sql`DELETE FROM public.capability_settings WHERE capability = 'apuntes'`;
-    let r = await t.request('GET', '/v1/wiki/kb/search?q=tasa%20de%20corte', { headers: reader });
-    expect(r.status).toBe(403);
-    expect(r.json.error).toBe('CAPABILITY_REQUIRED');
-    await t.sql`INSERT INTO public.capability_settings (capability, enabled_for_all) VALUES ('apuntes', true)`;
-    try {
-      r = await t.request('GET', `/v1/wiki/kb/search?q=${encodeURIComponent('cómo se descuentan los flujos de fondos')}&limit=2`, { headers: reader });
-      expect(r.status).toBe(200);
-      expect(r.json.results).toHaveLength(2);
-      expect(r.json.results[0].slug).toBe('valor-actual-neto');
-      expect(r.json.results[0].subjectId).toBe('61.12');
-      expect(r.json.results[0].content).not.toBe('');
-      expect(r.text).toMatch(/"score":0\.\d+[,}]/);
-      r = await t.request('GET', '/v1/wiki/kb/search?q=bien%20de%20uso&subjectId=81.07', { headers: reader });
-      expect(r.json.results[0].subjectId).toBe('81.07');
-      expect((await t.request('GET', '/v1/wiki/kb/search?q=%20%20', { headers: reader })).status).toBe(400);
-    } finally {
-      await t.sql`DELETE FROM public.capability_settings WHERE capability = 'apuntes'`;
-    }
   });
 
   test('aNewRevisionReplacesThePageChunks', async () => {

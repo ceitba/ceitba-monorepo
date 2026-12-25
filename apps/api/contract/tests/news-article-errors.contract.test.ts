@@ -1,7 +1,5 @@
 // The /v1/articles cases of apps/api/src/test/java/org/ceitba/api/web/HealthAndErrorIT.java
-// (wrongMethodReturns405, wrongContentTypeReturns415). The foundation copy in
-// health-and-error.contract.test.ts is gated on supports('PUT /v1/articles'), which no
-// target ever has, so it is always skipped on ts; these run on both.
+// (wrongMethodReturns405, wrongContentTypeReturns415).
 import { beforeAll, describe, expect, test } from 'bun:test';
 import { bearer, mintJwt, seedStaff, useServer, type As } from '../support';
 
