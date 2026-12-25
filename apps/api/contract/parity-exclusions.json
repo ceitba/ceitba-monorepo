@@ -14,7 +14,6 @@
   "PushMessageTest#forResourceCarriesTypeAndId": "buildsAMulticastMessage (test/push/FirebasePushGateway.test.ts) builds its message with pushForResource and compares the same data.",
   "PushTriggerIT#theFcmServiceIsWiredWhenAGatewayExists": "Checked the fake gateway the TS test itself passes in. Every other test in test/news/push-trigger.test.ts fails when it is not used.",
   "ReviewLoginServiceTest#productionConstructorUsesTheConfiguredCostForTheDummyHash": "The TS service has one constructor: unknownEmailStillRunsExactlyOneBcryptCheckOfTheSameCost and correctCredentialsProvisionTheReviewUser (test/auth/review-login-service.test.ts) use it.",
-  "ShutdownDrainTest#stopsBeforeTheGracefulWebServerShutdown": "readinessGoesDownDuringTheDrainThenTheServerStops (test/http/shutdown.test.ts) sees the same order on a real server.",
   "StudyGroupServiceTest#createRejectsUnknownSubject": "createValidatesInput (studygroup-controller.contract.test.ts) sends an unknown subjectId and checks the 400, its message and that no group is stored.",
   "SyncPipelineIT#resumeLoopGuardFailsTheRunAfterRepeatedRestarts": "uncleanRestartsStillFailTheRun (test/kb-pipeline/ResumeGuard.test.ts) runs the same crash loop, and also checks that the run is no longer active.",
   "UserEntityTest#updatesOnlyChangedColumns": "Asserts the @DynamicUpdate annotation on the User entity. The behaviour it guards (a save writes only the changed columns) is tested in test/user/me-profile-dynamic-update.test.ts (MeProfileIT race)."

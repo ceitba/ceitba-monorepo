@@ -55,3 +55,16 @@ test('waitsTheDrainWhenStopping', async () => {
     await drop();
   }
 }, 30_000);
+
+test('stopsBeforeTheGracefulWebServerShutdown', async () => {
+  const { s, drop } = await startWithDrain('PT0.3S');
+  try {
+    const stopping = s.shutdown('test');
+    // Still serving during the drain: the web server's graceful stop comes after it.
+    expect((await fetch(`${s.url}/api/v1/careers`)).status).toBe(200);
+    await stopping;
+    await expect(fetch(`${s.url}/api/v1/careers`)).rejects.toThrow();
+  } finally {
+    await drop();
+  }
+}, 30_000);
