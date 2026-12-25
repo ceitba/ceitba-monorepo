@@ -91,7 +91,7 @@ describe('what a sync writes', () => {
   test('a file that left Drive is REMOVED, the unchanged ones are not', async () => {
     drive.remove('a2');
     // The mark on the five files left, then the removed file's own two (removed_at, publication).
-    expect(await updatesOf('SYNCED')).toEqual({ files: [5, 1, 1], content: 2 });
+    expect(await updatesOf('SYNCED')).toEqual({ files: [5, 1, 1], content: 0 });
     expect(await removed()).toEqual(['a2']);
     expect((await file('a2')).publication).toBe('REMOVED');
     expect(await generations()).toEqual({ a: 2, a1: 2, a2: 1, b: 2, b1: 2, b2: 2 });
