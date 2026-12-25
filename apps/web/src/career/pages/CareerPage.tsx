@@ -8,6 +8,7 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { patchCachedSession } from '@/store/authStore'
 import PlanPicker from '../components/PlanPicker'
 import PlanView from '../components/PlanView'
+import { usePlanLoad } from '../hooks/usePlanLoad'
 import { useProgress } from '../hooks/useProgress'
 import { CAREER_BASE } from '../paths'
 
@@ -35,6 +36,7 @@ export default function CareerPage() {
   }, [careersTick])
 
   const urlPlanId = params.get('plan') || null
+  const loadPlan = usePlanLoad(urlPlanId)
   const planId = urlPlanId ?? profile?.plan ?? null
   const [prevPlanId, setPrevPlanId] = useState<string | null>(planId)
   if (planId !== prevPlanId) {
@@ -120,7 +122,7 @@ export default function CareerPage() {
         />
       )}
       {careers && !authLoading && planId && owner && (
-        <PlanView key={planId} planId={planId} signedIn={!!profile} progress={progress} />
+        <PlanView key={planId} planId={planId} loadPlan={loadPlan} signedIn={!!profile} progress={progress} />
       )}
     </main>
   )
