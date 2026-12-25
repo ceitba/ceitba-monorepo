@@ -6,7 +6,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'bun:tes
 import { odtFromMicros } from '../../src/features/kb/logic/odt';
 import { MAX_RESUMES } from '../../src/features/kb-pipeline/engine';
 import { inTx } from '../../src/features/kb-pipeline/db/session';
-import { runs } from '../../src/features/kb-pipeline/db/repo';
+import { runSubjectMapper } from '../../src/features/kb-pipeline/db/entities';
+import { runs, runSubjects } from '../../src/features/kb-pipeline/db/repo';
 import { systemNowMicros } from '../../src/lib/time';
 import { acceptanceTests } from './acceptance';
 import { Acceptance, CONT, FIN } from './support';
@@ -45,6 +46,33 @@ describe('SyncPipelineIT', () => {
     const [log] = await a.sql`SELECT stage_log::text AS l FROM wiki.kb_run WHERE id = ${run.id}::uuid`;
     expect(String(log!.l)).toContain('DIGEST');
     expect(String(log!.l)).toContain('finishedAt');
+  });
+
+  // The admin page polls progress every few seconds: subjects are counted in SQL, their rows
+  // (drafts, inputs) never loaded, and changes pending in the transaction are counted.
+  test('progressCountsSubjectsWithoutLoadingThem', async () => {
+    const id = crypto.randomUUID();
+    await a.sql`INSERT INTO wiki.kb_run (id, status, trigger, stage, stage_log, started_at, updated_at)
+      VALUES (${id}, 'RUNNING', 'MANUAL', 'PUBLISH', '{}', now(), now())`;
+    const counts = () => inTx(a.t.deps.db, async (s) => {
+      const p = await a.kb().progress.state((await runs.findById(id))!);
+      const loaded = s.find(runSubjectMapper, `${id}|PUBLISHED1`) !== undefined;
+      return [p.expectedPlan, p.publishTotal, p.publishDone, p.publishFailed, loaded];
+    });
+    expect(await counts()).toEqual([0, 0, 0, 0, false]); // no subjects yet
+
+    const seeded = { PENDING: 1, DEFERRED: 2, FAILED: 3, PUBLISHED: 4, DRY: 5, CANCELLED: 6 };
+    for (const [status, n] of Object.entries(seeded)) {
+      await a.sql`INSERT INTO wiki.kb_run_subject (run_id, subject_id, status, model, inputs)
+        SELECT ${id}, ${status} || i, ${status}, 'm', '[]' FROM generate_series(1, ${n}::int) i`;
+    }
+    expect(await counts()).toEqual([19, 14, 4, 3, false]); // all but DEFERRED; all but DEFERRED and DRY
+
+    await inTx(a.t.deps.db, async () => {
+      (await runSubjects.findById(id, 'PENDING1'))!.status = 'PUBLISHED';
+      const p = await a.kb().progress.state((await runs.findById(id))!);
+      expect([p.expectedPlan, p.publishTotal, p.publishDone, p.publishFailed]).toEqual([19, 14, 5, 3]);
+    });
   });
 
   // One advancer per run: a second lease is refused until released or expired.
