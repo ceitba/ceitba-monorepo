@@ -1,3 +1,13 @@
+{
+    # The active health checker logs every failed check, and the color that
+    # isn't running fails 4 checks (one per use of api_upstreams) every 2s.
+    # This also drops its "host is up" lines. Requests that
+    # find no upstream are logged by another logger (http.log.error).
+    log default {
+        exclude http.handlers.reverse_proxy.health_checker.active
+    }
+}
+
 # The API runs as two colors (blue/green, apps/api/docs/DEPLOY.md): a deploy
 # starts the idle one, waits for it to be healthy and stops the other. Caddy
 # checks each upstream's readiness every 2s and sends traffic only to the
@@ -7,12 +17,8 @@
 # aggregate /actuator/health: it turns 503 as soon as an instance starts
 # shutting down (ShutdownDrain), and a db or disk problem shared by both
 # colors must not take the whole API out of rotation.
-#
-# 127.0.0.1:8082 is the pre-blue/green ceitba-api container (see the site
-# below): the fallback for the first blue/green deploy, while blue boots next
-# to it. Remove it and that site in the next release (expand/contract).
 (api_upstreams) {
-    to ceitba-api-blue:8080 ceitba-api-green:8080 127.0.0.1:8082
+    to ceitba-api-blue:8080 ceitba-api-green:8080
     lb_policy first
     lb_try_duration 15s
     lb_try_interval 250ms
@@ -133,16 +139,5 @@ http://:8081 {
     }
     handle {
         respond 404
-    }
-}
-
-# Pre-blue/green adapter (remove in the next release): the old ceitba-api
-# container has no readiness probe, so its health check is answered by its
-# /actuator/health. Loopback only.
-http://127.0.0.1:8082 {
-    bind 127.0.0.1
-    rewrite /api/actuator/health/readiness /api/actuator/health
-    reverse_proxy ceitba-api:8080 {
-        header_up X-Forwarded-For {http.request.header.X-Forwarded-For}
     }
 }
