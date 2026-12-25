@@ -113,8 +113,21 @@ ceitba.org.ar {
         # CEITBApp's Universal Links (iOS): the file has no extension, so
         # Caddy can't infer the JSON type Apple expects.
         header /.well-known/apple-app-site-association Content-Type application/json
-        file_server
-        try_files {path} /index.html
+
+        # Vite puts a content hash in every name under /assets, so browsers
+        # keep them for a year. A missing one is a 404, not index.html.
+        handle /assets/* {
+            @exists file
+            header @exists Cache-Control "public, max-age=31536000, immutable"
+            file_server
+        }
+        # The rest keeps its name across deploys: revalidate on every use, or
+        # a stale index.html points to scripts the deploy deleted.
+        handle {
+            header Cache-Control no-cache
+            try_files {path} /index.html
+            file_server
+        }
     }
 }
 
