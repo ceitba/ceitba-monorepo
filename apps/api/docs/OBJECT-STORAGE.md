@@ -29,6 +29,13 @@ phone ── GET https://ceitba.org.ar/ceitba-media/<key> (anonymous) ───�
   the client's `Host: ceitba.org.ar` unchanged (its `reverse_proxy` default),
   and MinIO verifies against it. Never add `header_up Host …` to that route,
   and do not set `MINIO_DOMAIN` (that turns on virtual-host bucket lookup).
+- **Only signed URLs may have a query string.** Caddy drops it from any request
+  without `X-Amz-Credential`, so a public object is always served with the type
+  it was stored with. S3 parameters (`response-content-type`…) work only in
+  URLs the API signed; MinIO refuses a false signature.
+- **An upload cannot copy another object.** Upload URLs do not sign
+  `X-Amz-Copy-Source`, and MinIO would run the copy with the API's own access,
+  so Caddy removes the header.
 - `Content-Type` and `Content-Length` are signed too: the client must send
   exactly the `headers` returned by the sign endpoint.
 - **Caching.** Caddy adds `Cache-Control: public, max-age=31536000, immutable` to images served from `media/`

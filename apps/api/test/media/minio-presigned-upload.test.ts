@@ -215,7 +215,7 @@ describe.skipIf(!dockerOk)('MinioPresignedUploadIT', () => {
       expect(await cacheControl(url, { headers: { Range: 'bytes=0-99' } })).toEqual([206, immutable]);
       const etag = (await get(url)).headers.get('ETag')!;
       expect(await cacheControl(url, { headers: { 'If-None-Match': etag } })).toEqual([304, immutable]);
-      expect(await cacheControl(`${url}?v=1`)).toEqual([200, null]);
+      expect(await cacheControl(`${url}?v=1`)).toEqual([200, immutable]);
       expect(await cacheControl(await storage.presignGet(key, 60_000))).toEqual([200, null]);
     }
     await storage.put('proposals/cache.png', 'image/png', png);
@@ -223,6 +223,58 @@ describe.skipIf(!dockerOk)('MinioPresignedUploadIT', () => {
     await storage.put('drive/cache.png', 'image/png', png);
     expect(await cacheControl(storage.publicUrl('drive/cache.png'))).toEqual([403, null]);
     expect(await cacheControl(await storage.presignGet('drive/cache.png', 60_000))).toEqual([200, null]);
+  });
+
+  test('unsignedRequestsCannotChangeTheResponseHeaders', async () => {
+    const storage = serviceStorage(true);
+    const body = new TextEncoder().encode('<script>1</script>');
+    for (const [key, type] of [['media/q.png', 'image/png'], ['orgs/x/q.webp', 'image/webp'], ['proposals/q.pdf', 'application/pdf']] as const) {
+      await storage.put(key, type, body);
+      const url = storage.publicUrl(key);
+      for (const q of [
+        'response-content-type=text/html', 'Response-Content-Type=text/html', 'RESPONSE-CONTENT-TYPE=text/html',
+        'response%2Dcontent%2Dtype=text/html', '%72esponse-content-type=text%2Fhtml', 'v=1&response-content-type=text/html',
+        'a;b&response-content-type=text/html', '%zz&response-content-type=text/html', '?response-content-type=text/html',
+        'response-content-type=text/html&X-Amz-Signature=x', 'response-content-type=text/html&X-Amz-Algorithm=AWS4-HMAC-SHA256',
+        'response-content-type=text/html&x-amz-credential=x', 'response-content-type=text/html&AWSAccessKeyId=x&Signature=x&Expires=9999999999',
+        'response-content-disposition=attachment&response-cache-control=x', 'v=1', '',
+      ]) {
+        const r = await get(`${url}?${q}`);
+        expect([q, r.status, r.headers.get('Content-Type'), r.headers.get('Content-Disposition'), r.headers.get('Cache-Control') === 'x']).toEqual([q, 200, type, null, false]);
+        expect(new Uint8Array(await r.arrayBuffer())).toEqual(body);
+      }
+      // Claims a signature it does not have: MinIO checks it and refuses.
+      for (const q of ['X-Amz-Credential=', 'X-Amz-Credential=x', 'X%2DAmz-Credential=x', 'X-Amz-Credential=x&X-Amz-Signature=x&X-Amz-Algorithm=AWS4-HMAC-SHA256']) {
+        const r = await get(`${url}?response-content-type=text/html&${q}`);
+        expect([q, r.status >= 400, r.headers.get('Content-Type')]).toEqual([q, true, 'application/xml']);
+      }
+      // A signed URL keeps its own parameters, and nobody can add to them.
+      const signed = await storage.presignGet(key, 60_000, { filename: 'Apunte ñ.pdf', inline: true, contentType: 'application/pdf' });
+      const ok = await get(signed);
+      expect([ok.status, ok.headers.get('Content-Type')]).toEqual([200, 'application/pdf']);
+      expect(ok.headers.get('Content-Disposition')).toContain("filename*=UTF-8''Apunte%20%C3%B1.pdf");
+      expect((await get(signed.replace('application%2Fpdf', 'text%2Fhtml'))).status).toBe(403);
+      expect((await get(`${await storage.presignGet(key, 60_000)}&response-content-type=text/html`)).status).toBe(403);
+    }
+  });
+
+  test('signedUploadCannotCopyAnotherObject', async () => {
+    const storage = serviceStorage(true);
+    const secret = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"/>');
+    await storage.put('drive/copy/original.svg', 'image/svg+xml', secret);
+    const png = randomBytes(1024);
+    const attempts: Record<string, string>[] = [
+      { 'X-Amz-Copy-Source': `/${BUCKET}/drive/copy/original.svg` },
+      { 'x-amz-copy-source': `${BUCKET}/drive/copy/original.svg`, 'X-Amz-Metadata-Directive': 'REPLACE' },
+      { 'X-Amz-Copy-Source': `/${BUCKET}/drive/copy/original.svg`, 'X-Amz-Copy-Source-Range': 'bytes=0-9' },
+    ];
+    for (const extra of attempts) {
+      const signed = await sign('/v1/media/sign-upload', 'image/png', png.length, 'boss@itba.edu.ar');
+      expect((await fetch(signed.uploadUrl, { method: 'PUT', body: png, headers: { 'Content-Type': 'image/png', ...extra } })).status).toBe(200);
+      const got = await get(signed.publicUrl);
+      expect([got.status, got.headers.get('Content-Type')]).toEqual([200, 'image/png']);
+      expect(new Uint8Array(await got.arrayBuffer())).toEqual(png);
+    }
   });
 
   test('anonymousCannotListTheBucket', async () => {
