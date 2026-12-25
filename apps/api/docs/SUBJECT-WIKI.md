@@ -149,11 +149,14 @@ embedding call; `501` when no embedding server is configured). It returns
   Oct 2026): 740M parameters (270M text + vision/audio encoders), 100+ languages, 768 dimensions, 8k-token context.
   It is multimodal: text, images, audio and video share one vector space, so image embeddings (e.g. scanned Apuntes)
   can be added later next to the existing text vectors without re-embedding anything.
-- **Serving**: the `ceitba-embeddings` compose service, llama.cpp's server (`ghcr.io/ggml-org/llama.cpp:server-b11515`,
+- **Serving**: the `ceitba-embeddings` compose service, llama.cpp's server (`ghcr.io/ggml-org/llama.cpp:server-b11610`,
   pinned by digest) on the CPU with the `Q8_0` GGUF (310 MB), reachable only inside the compose network at
   `http://ceitba-embeddings:8080/v1`. `ceitba-embeddings-model` downloads the GGUF once into the `embedding_models`
-  volume, pinned to a Hugging Face commit and checked against its sha256. Measured (2 threads): ~220 MB RAM, ~30 ms per
-  query. Text only for now: images need the model's `mmproj` file and `--mmproj` (~+500 MB RAM) and a call to
+  volume, pinned to a Hugging Face commit and checked against its sha256. Measured (2 threads): ~130 MB RAM idle and
+  up to ~600 MB after large batches (it keeps what it allocated), under a 1 GB limit; ~30 ms per query. Do not go
+  below `b11584`: older servers also allocate ~1 MB per token of a batch
+  ([#30255](https://github.com/ggml-org/llama.cpp/pull/30255)), so a 4,000-character section got them OOM-killed and
+  ended the sweep. Text only for now: images need the model's `mmproj` file and `--mmproj` (~+500 MB RAM) and a call to
   llama.cpp's native `/embedding` (the media marker comes from `GET /props`); tried by hand, a Spanish text query
   ranked the right image first in 4/4 cases.
 - **Other servers**: any OpenAI-compatible `/v1/embeddings` works (`KB_EMBEDDING_BASE_URL`, `KB_EMBEDDING_API_KEY`,
