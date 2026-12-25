@@ -5,7 +5,7 @@
 // Bun.serve's own ceiling sits a few MiB above the largest cap (SERVER_MAX_BODY_BYTES), so every body over a
 // route's cap still gets the JSON 413; only a declared length over that ceiling gets Bun's empty 413.
 import { describe, expect, test } from 'bun:test';
-import { bearer, mintJwt, seedStaff, TARGET, useServer } from '../support';
+import { bearer, mintJwt, seedStaff, startServer, TARGET, useServer } from '../support';
 
 const api = useServer();
 const MIB = 1024 * 1024;
@@ -107,6 +107,32 @@ describe.skipIf(TARGET === 'java')('RequestBodySize (TS hardening)', () => {
     } as RequestInit);
     expect(res.status).toBe(413);
     expect((await res.json()).error).toBe('PayloadTooLarge');
+  });
+
+  // Bun's graceful stop waited on the connection of a half-read upload (up to 60 s of a deploy); the harness kills
+  // a server that has not exited after 10 s.
+  test('aRefusedUploadDoesNotHoldUpShutdown', async () => {
+    const server = await startServer({ shareDatabaseWith: () => api });
+    let stopMs = Infinity;
+    try {
+      let sent = 0;
+      const stream = new ReadableStream<Uint8Array>({
+        pull(ctl) {
+          if (sent++ < 3) ctl.enqueue(new Uint8Array(MIB).fill(0x78));
+          else ctl.close();
+        },
+      });
+      const res = await fetch(`${server.url}/api/v1/articles/nope/votes`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: stream, duplex: 'half',
+      } as RequestInit);
+      expect(res.status).toBe(413);
+      await res.text();
+    } finally {
+      const t0 = performance.now();
+      await server.stop();
+      stopMs = performance.now() - t0;
+    }
+    expect(stopMs).toBeLessThan(8_000);
   });
 
   test('aDeclaredBodyOverTheServerCeilingGetsBunsEmpty413', async () => {

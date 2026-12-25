@@ -322,10 +322,13 @@ export class NotAcceptableError extends CodedError {
   }
 }
 
-/** MaxUploadSizeExceededException (Spring MVC ErrorResponse) -> 413 PayloadTooLarge. */
+/**
+ * MaxUploadSizeExceededException (Spring MVC ErrorResponse) -> 413 PayloadTooLarge. `Connection: close` because the
+ * rest of the body is never read: kept alive, that connection held up Bun's graceful stop until its timeout.
+ */
 export class PayloadTooLargeError extends CodedError {
   constructor(maxBytes: number) {
-    super(413, 'PayloadTooLarge', `Maximum upload size exceeded`);
+    super(413, 'PayloadTooLarge', `Maximum upload size exceeded`, { Connection: 'close' });
     void maxBytes;
   }
 }
