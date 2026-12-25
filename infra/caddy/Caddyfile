@@ -67,6 +67,12 @@ ceitba.org.ar {
     # (MediaUploadService); the body limit leaves headroom.
     # Tested by MinioPresignedUploadIT, which runs this exact block.
     handle /ceitba-media/* {
+        # Only signed URLs may carry S3 parameters: without a signature the
+        # query string is dropped and the object is served as it was stored.
+        @unsigned not query X-Amz-Credential=*
+        rewrite @unsigned ?
+        # An upload stores the client's own bytes, never a copy of another object.
+        request_header -X-Amz-Copy-Source*
         request_body {
             max_size 12MB
         }
