@@ -2,7 +2,8 @@
 // transaction, an identity map of the DriveFile / DriveSource /
 // DriveSourceWalk rows loaded in it, dirty checking, and a flush that writes
 // inserts, then updates (every column, @UpdateTimestamp bumped only on rows
-// that changed), then deletes, before every query (FlushMode AUTO) and at
+// that changed; files where only seen_generation changed share one UPDATE of
+// that column), then deletes, before every query (FlushMode AUTO) and at
 // commit. afterCommit() is TransactionSynchronization.afterCommit (janitor
 // deletions, queued syncs): run once the outermost transaction committed.
 //
@@ -17,7 +18,8 @@ import { withTx } from '../../db/client';
 import { parsePgTimestamp, systemNowMicros, toPgTimestamp, type Micros } from '../../lib/time';
 import type { DriveFile, DriveSource, DriveSourceWalk } from './model';
 
-interface Entry<T> { e: T; snap: string | null; deleted: boolean }
+/** `seen`: a file's seen_generation in the database (not part of `snap`). */
+interface Entry<T> { e: T; snap: string | null; deleted: boolean; seen?: number | null }
 
 type Row = Record<string, unknown>;
 
@@ -72,7 +74,7 @@ export function walkFromRow(r: Row): DriveSourceWalk {
   };
 }
 
-const snapshot = (e: object) => JSON.stringify({ ...e, updatedAt: undefined });
+const snapshot = (e: object) => JSON.stringify({ ...e, updatedAt: undefined, seenGeneration: undefined });
 
 export class Session {
   private readonly files = new Map<string, Entry<DriveFile>>();
@@ -96,10 +98,10 @@ export class Session {
 
   // ---- managed loading ----------------------------------------------------------
 
-  private manage<T extends { id?: string; sourceId?: string }>(map: Map<string, Entry<T>>, key: string, fresh: T): T {
+  private manage<T extends { id?: string; sourceId?: string; seenGeneration?: number | null }>(map: Map<string, Entry<T>>, key: string, fresh: T): T {
     const cur = map.get(key);
     if (cur && !cur.deleted) return cur.e;
-    map.set(key, { e: fresh, snap: snapshot(fresh), deleted: false });
+    map.set(key, { e: fresh, snap: snapshot(fresh), deleted: false, seen: fresh.seenGeneration });
     return fresh;
   }
 
@@ -174,7 +176,17 @@ export class Session {
     // updates
     for (const [, m] of this.sources) if (m.snap !== null && !m.deleted && snapshot(m.e) !== m.snap) await updateSource(tx, m, now);
     for (const [, m] of this.walks) if (m.snap !== null && !m.deleted && snapshot(m.e) !== m.snap) await upsertWalk(tx, m, now);
-    for (const [, m] of this.files) if (m.snap !== null && !m.deleted && snapshot(m.e) !== m.snap) await updateFile(tx, m, now);
+    const seenOnly = new Map<number | null, Entry<DriveFile>[]>();
+    for (const [, m] of this.files) {
+      if (m.snap === null || m.deleted) continue;
+      if (snapshot(m.e) !== m.snap) await updateFile(tx, m, now);
+      else if (m.e.seenGeneration !== m.seen) {
+        const same = seenOnly.get(m.e.seenGeneration);
+        if (same) same.push(m);
+        else seenOnly.set(m.e.seenGeneration, [m]);
+      }
+    }
+    for (const [generation, ms] of seenOnly) await updateSeen(tx, ms, generation, now);
     // deletes
     for (const [id, m] of this.files) {
       if (!m.deleted) continue;
@@ -253,6 +265,7 @@ async function insertFile(tx: Tx, m: Entry<DriveFile>, now: Micros) {
   await tx.execute(sql`INSERT INTO wiki.drive_file (id, ${FILE_COLUMNS}, created_at, updated_at)
     VALUES (${f.id}, ${fileValues(f)}, ${pgTs(f.createdAt)}, ${pgTs(f.updatedAt)})`);
   m.snap = snapshot(f);
+  m.seen = f.seenGeneration;
 }
 
 async function updateFile(tx: Tx, m: Entry<DriveFile>, now: Micros) {
@@ -260,6 +273,17 @@ async function updateFile(tx: Tx, m: Entry<DriveFile>, now: Micros) {
   f.updatedAt = now;
   await tx.execute(sql`UPDATE wiki.drive_file SET (${FILE_COLUMNS}, updated_at) = (${fileValues(f)}, ${pgTs(f.updatedAt)}) WHERE id = ${f.id}`);
   m.snap = snapshot(f);
+  m.seen = f.seenGeneration;
+}
+
+/** A walk marks every file it reaches: one statement, so an unchanged file's content is not rewritten. */
+async function updateSeen(tx: Tx, ms: Entry<DriveFile>[], generation: number | null, now: Micros) {
+  const ids = `{${ms.map((m) => m.e.id).join(',')}}`;
+  await tx.execute(sql`UPDATE wiki.drive_file SET seen_generation = ${generation}, updated_at = ${pgTs(now)} WHERE id = ANY(${ids}::uuid[])`);
+  for (const m of ms) {
+    m.seen = generation;
+    m.e.updatedAt = now;
+  }
 }
 
 /**
