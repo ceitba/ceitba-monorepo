@@ -129,7 +129,7 @@ test('releasableAnswersLikeTheOneQueryPerFileCheck', async () => {
   // Both answers were really exercised.
   expect(freed).toBeGreaterThan(500);
   expect(kept).toBeGreaterThan(500);
-});
+}, 30_000); // the per-file reference runs thousands of queries: past bun's 5s default on a CI runner
 
 const SHARED = 'drive/shared/v1/file.pdf';
 /** One of A's files is also in B's folder, as another row on the same stored copy; another has a newer version there. */
