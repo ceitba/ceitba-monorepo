@@ -1,0 +1,3 @@
+docs/EDITORIAL_UI_SYSTEM.md
+.kiro
+.codex
