@@ -1,3 +1,4 @@
+import { memo } from "react"
 import { useTranslation } from "react-i18next"
 import { Badge } from "@/components/ui"
 import { type Subject } from "../hooks/useSubjects"
@@ -5,7 +6,8 @@ import { type Subject } from "../hooks/useSubjects"
 interface CourseCardProps {
   course: Subject
   isSelected: boolean
-  onClick: () => void
+  // Must keep its identity between renders, or every card redraws on each pick.
+  onClick: (course: Subject) => void
 }
 
 // One subject of the catalog. Pressing it adds the subject (or opens the
@@ -15,9 +17,13 @@ const CourseCard: React.FC<CourseCardProps> = ({ course, isSelected, onClick }) 
   return (
     <button
       type="button"
-      onClick={onClick}
+      onClick={() => onClick(course)}
       aria-pressed={isSelected}
-      className={`w-full min-h-[44px] flex items-center justify-between p-3 rounded-card border text-left transition-shadow duration-200 group ${
+      // Off-screen cards skip layout and paint; the sizes are the exact content
+      // heights (without and with the badge), so the scroll position holds.
+      className={`w-full min-h-[44px] flex items-center justify-between p-3 rounded-card border text-left transition-shadow duration-200 group [content-visibility:auto] ${
+        course.past_term ? '[contain-intrinsic-size:auto_65.4px]' : '[contain-intrinsic-size:auto_40.6px]'
+      } ${
         isSelected
           ? 'border-primary bg-primary-50 dark:border-primary-400 dark:bg-primary-900'
           : 'border-border dark:border-night-border bg-white dark:bg-night-surface shadow-card hover:shadow-card-hover'
@@ -66,4 +72,4 @@ const CourseCard: React.FC<CourseCardProps> = ({ course, isSelected, onClick }) 
   )
 }
 
-export default CourseCard
+export default memo(CourseCard)
