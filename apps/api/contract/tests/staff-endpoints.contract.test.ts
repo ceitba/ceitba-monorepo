@@ -24,7 +24,7 @@ const days = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString();
 const isActive = async (id: string) => (await api.db`SELECT 1 FROM public.ceitba_staff WHERE user_id = ${id} AND start <= now() AND "end" >= now()`).length > 0;
 const assign = async (body: string) => api.post('/v1/staff', { as: await staff(), body });
 const ALICE_BODY = `{"email":"alice@itba.edu.ar","branch":"IT","role":"MEMBER",
-             "start":"2026-01-01T00:00:00Z","end":"2027-01-01T00:00:00Z"}`;
+             "start":"2026-01-01T00:00:00Z","end":"2099-01-01T00:00:00Z"}`;
 
 describe('StaffEndpointsIT', () => {
   beforeEach(async () => {
@@ -61,7 +61,7 @@ describe('StaffEndpointsIT', () => {
     const r = await assign(ALICE_BODY);
     expect(r.status).toBe(201);
     // @JsonProperty("user_id") is written last; start/end as Jackson bound them (UTC).
-    expect(r.text).toBe(`{"email":"alice@itba.edu.ar","name":"Alice","branch":"IT","role":"MEMBER","start":"2026-01-01T00:00:00Z","end":"2027-01-01T00:00:00Z","user_id":"${aliceId}"}`);
+    expect(r.text).toBe(`{"email":"alice@itba.edu.ar","name":"Alice","branch":"IT","role":"MEMBER","start":"2026-01-01T00:00:00Z","end":"2099-01-01T00:00:00Z","user_id":"${aliceId}"}`);
 
     const l = await api.get('/v1/staff', { as: await staff() });
     // alice + the boss caller, in user_id order.
@@ -95,7 +95,7 @@ describe('StaffEndpointsIT', () => {
 
   test('revokeEndDatesActiveMembershipSoListingDropsIt', async () => {
     await seedStaffRow(bobId, days(-1), days(365));
-    expect((await assign(ALICE_BODY.replace('2027-01-01', '2030-01-01'))).status).toBe(201);
+    expect((await assign(ALICE_BODY)).status).toBe(201);
     const d = await api.delete(`/v1/staff/${aliceId}`, { as: await staff() });
     expect(d.status).toBe(204);
     expect(d.text).toBe('');
@@ -108,12 +108,12 @@ describe('StaffEndpointsIT', () => {
 
   test('reassigningAfterRevokeGrantsStaffAgain', async () => {
     await seedStaffRow(bobId, days(-1), days(365));
-    expect((await assign(ALICE_BODY.replace('2027-01-01', '2030-01-01'))).status).toBe(201);
+    expect((await assign(ALICE_BODY)).status).toBe(201);
     expect((await api.delete(`/v1/staff/${aliceId}`, { as: await staff() })).status).toBe(204);
 
     const start = new Date(Date.now() - 60_000).toISOString();
     const r = await assign(`{"email":"alice@itba.edu.ar","branch":"DIRECTIVES","role":"MEMBER",
-             "start":"${start}","end":"2031-01-01T00:00:00Z"}`);
+             "start":"${start}","end":"2099-01-01T00:00:00Z"}`);
     expect(r.status).toBe(201);
     expect(r.json.branch).toBe('DIRECTIVES');
     expect(await isActive(aliceId)).toBe(true);
