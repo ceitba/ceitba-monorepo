@@ -55,10 +55,14 @@ export class SubjectService {
 
     const codes = [...new Set(subjectPlans.map((sp) => sp.subjectId).filter((c): c is string => c != null))];
     const today = this.deps.clock.today();
-    const currentBySubject = codes.length === 0
-      ? new Map<string, commissionRepo.Commission[]>()
-      : currentTermBySubject(await withTx(this.deps.db, (tx) => commissionRepo.findBySubjectCodeInWithTimes(tx, codes), { readOnly: true }), today);
-    const overlay = await withTx(this.deps.db, (tx) => organizedCommissions(tx, [...currentBySubject.values()].flat(), viewerId), { readOnly: true });
+    let currentBySubject = new Map<string, commissionRepo.Commission[]>();
+    const overlay = await withTx(this.deps.db, async (tx) => {
+      const current = await commissionRepo.findBySubjectCodeInWithTimes(tx, codes, (all) => {
+        currentBySubject = currentTermBySubject(all, today);
+        return [...currentBySubject.values()].flat();
+      });
+      return organizedCommissions(tx, current, viewerId);
+    }, { readOnly: true });
 
     const organized: OrganizedSubjects = new Map();
     for (const sp of subjectPlans) {
