@@ -15,7 +15,8 @@ bun run dev                                  # Vite dev server, :5173
 bun run build | lint                         # build = tsc (app + workers) + vite build; lint --max-warnings 0
 ```
 
-There is no JS test runner: lint + build is the whole CI gate. Copy `apps/web/.env.example` → `.env.local` and point
+ESLint and tsc keep their caches in `apps/web/node_modules/.cache` and `.tmp`, so a rerun only checks what changed; delete
+them to force a full run. CI always starts cold. There is no JS test runner: lint + build is the whole CI gate. Copy `apps/web/.env.example` → `.env.local` and point
 it at a local API. `VITE_API_URL` **includes** `/api/v1`. Production build env is in `.github/spa-apps.json`.
 
 ## Layout
