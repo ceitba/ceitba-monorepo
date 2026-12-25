@@ -32,8 +32,9 @@ phone ── GET https://ceitba.org.ar/ceitba-media/<key> (anonymous) ───�
 - `Content-Type` and `Content-Length` are signed too: the client must send
   exactly the `headers` returned by the sign endpoint.
 - **Caching.** Caddy adds `Cache-Control: public, max-age=31536000, immutable` to images served from `media/`
-  and `orgs/`: every upload gets a new key. To replace an image, upload a new one; a browser that already loaded
-  one can keep showing it for a year after the object is deleted or overwritten. Nothing else on the route gets it.
+  and `orgs/` at their plain URL (no query string): every upload gets a new key. To replace an image, upload a new
+  one; a browser that already loaded one can keep showing it for a year after the object is deleted or overwritten.
+  Nothing else on the route gets it.
 - `test/media/minio-presigned-upload.test.ts` proves this end to end with the real images, the
   compose `minio-init` script and the Caddyfile's `/ceitba-media/*` block
   (upload through a proxy whose Host differs from MinIO's, anonymous

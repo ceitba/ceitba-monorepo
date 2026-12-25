@@ -72,11 +72,11 @@ ceitba.org.ar {
         }
         # Images under media/ and orgs/ get a new UUID on every upload, so
         # browsers keep them for a year. Only found ones (an upload may still
-        # be on its way), and never signed URLs.
+        # be on its way), and only plain URLs (no query string).
         @immutable {
             method GET HEAD
             path /ceitba-media/media/* /ceitba-media/orgs/*
-            not query X-Amz-Signature=*
+            expression `{http.request.uri.query} == ""`
         }
         reverse_proxy @immutable ceitba-minio:9000 {
             @ok status 200 206 304

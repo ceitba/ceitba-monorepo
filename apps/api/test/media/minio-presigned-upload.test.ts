@@ -215,6 +215,7 @@ describe.skipIf(!dockerOk)('MinioPresignedUploadIT', () => {
       expect(await cacheControl(url, { headers: { Range: 'bytes=0-99' } })).toEqual([206, immutable]);
       const etag = (await get(url)).headers.get('ETag')!;
       expect(await cacheControl(url, { headers: { 'If-None-Match': etag } })).toEqual([304, immutable]);
+      expect(await cacheControl(`${url}?v=1`)).toEqual([200, null]);
       expect(await cacheControl(await storage.presignGet(key, 60_000))).toEqual([200, null]);
     }
     await storage.put('proposals/cache.png', 'image/png', png);
