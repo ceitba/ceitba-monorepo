@@ -72,14 +72,20 @@ async function hydrate(db: Db, commissions: Commission[]): Promise<Commission[]>
   return commissions;
 }
 
-/** findBySubjectCodeInWithTimes: every synced commission (all terms) of the subjects. */
-export async function findBySubjectCodeInWithTimes(db: Db, codes: string[]): Promise<Commission[]> {
+/**
+ * findBySubjectCodeInWithTimes: every synced commission (all terms) of the
+ * subjects, or the ones `pick` keeps. Times are only read for those: the
+ * table grows every term.
+ */
+export async function findBySubjectCodeInWithTimes(
+  db: Db, codes: string[], pick: (all: Commission[]) => Commission[] = (all) => all,
+): Promise<Commission[]> {
   if (codes.length === 0) return [];
   const rows = (await db.execute(sql`
     SELECT ${COLS} FROM public.commission c
     WHERE c.subject_code IN ${sql`(${sql.join(codes.map((i) => sql`${i}`), sql`, `)})`}
     ORDER BY c.subject_code, c.course_start, c.commission_name, c.id`)) as unknown as Row[];
-  return hydrate(db, rows.map(toCommission));
+  return hydrate(db, pick(rows.map(toCommission)));
 }
 
 /** findCurrentByPlanWithTimes: not-ended commissions of the plan's subjects. */
