@@ -144,6 +144,8 @@ export class SubjectService {
   }
 
   private async storeLive(planId: string): Promise<boolean> {
+    // The caller may have read "not synced" just before another request's call stored the plan.
+    if (await withTx(this.deps.db, (tx) => planRepo.syncedFromItba(tx, planId), { readOnly: true })) return true;
     const { subjects } = await this.deps.itba.getSubjectsByPlan(planId);
     // An empty answer is not stored: it would wipe the BACKFILL copy the other readers use.
     if (subjects.length === 0) return false;

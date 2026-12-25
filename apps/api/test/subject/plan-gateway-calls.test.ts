@@ -4,6 +4,7 @@
 import { afterAll, beforeAll, beforeEach, expect, test } from 'bun:test';
 import { seedCareer, seedPlan, seedPlanEntry } from '../../contract/support/identity';
 import { FakeItbaApiClient, type PlanProjection } from '../../src/external/itba';
+import { SubjectService } from '../../src/features/subject/service';
 import { ExternalApiError } from '../../src/http/errors';
 import { MutableClock } from '../../src/infra/clock';
 import { testApp, type TestApp } from '../support/app';
@@ -81,7 +82,10 @@ test('aFailedCallIsNotRepeatedForAMinute', async () => {
 
   itba.failing = false;
   stub('FAILS');
-  clock.advance(60_000);
+  clock.advance(59_999);
+  expect((await get('FAILS')).status).toBe(502);
+  expect(itba.calls).toEqual(['FAILS', 'FAILS-2']);
+  clock.advance(1);
   expect((await get('FAILS')).status).toBe(200);
   expect(itba.calls).toEqual(['FAILS', 'FAILS-2', 'FAILS']);
 });
@@ -110,4 +114,11 @@ test('aPlanTheDatabaseRejectsIsNotAskedForAgainForAMinute', async () => {
   stub('REJECTED', 'x'.repeat(300)); // longer than plan_entry.section
   for (let i = 0; i < 3; i++) expect((await get('REJECTED')).status).toBe(404);
   expect(itba.calls).toEqual(['REJECTED']);
+});
+
+test('aRequestThatReadThePlanJustBeforeItWasStoredDoesNotCallAgain', async () => {
+  const service = new SubjectService(t.deps) as unknown as { fetchAndStore(planId: string): Promise<boolean> };
+  await store('STORED-MEANWHILE', 'ITBA');
+  expect(await service.fetchAndStore('STORED-MEANWHILE')).toBe(true);
+  expect(itba.calls).toEqual([]);
 });
