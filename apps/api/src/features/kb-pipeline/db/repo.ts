@@ -133,6 +133,12 @@ export const runSubjects = {
     return hydrate(await session().query<Row>(sql`SELECT ${RUN_SUBJECT_COLUMNS} FROM wiki.kb_run_subject
       WHERE run_id = ${runId}::uuid ORDER BY priority DESC, subject_id ASC`), runSubjectMapper, runSubjectOf);
   },
+  /** [status, subjects] of a run, without loading the rows (their drafts and inputs are large). */
+  async countsByStatus(runId: string): Promise<[string, number][]> {
+    const rows = await session().query<Row>(sql`SELECT status, count(*) AS n FROM wiki.kb_run_subject
+      WHERE run_id = ${runId}::uuid GROUP BY status`);
+    return rows.map((r) => [String(r.status), num(r.n)]);
+  },
   async findById(runId: string, subjectId: string): Promise<KbRunSubject | null> {
     const s = session();
     const m = s.find(runSubjectMapper, `${runId}|${subjectId}`);
