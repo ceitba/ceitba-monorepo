@@ -35,8 +35,8 @@ bun --env-file=.env src/main.ts       # the app on :8080 (or: bun run dev, with 
 
 ```sh
 bun run build                         # tsc (the typecheck; there is no emit)
-bun run test                          # unit + in-process tests (test/); the DB ones start pgvector with Testcontainers
-bun test/run.ts                       # the same with one shared Postgres and parallel workers, as CI runs it
+bun run test                          # unit + in-process tests (test/), in parallel; needs Docker or CONTRACT_PG_URL
+bun run test ./test/kb-admin          # only those files
 bun contract/run.ts                   # the contract suite: black-box tests against a real server (contract/tests/)
 bun contract/run.ts career auth       # only the files whose name contains "career" or "auth"
 bun contract/coverage.ts              # every OpenAPI operation: has a handler? hit by a contract test?
