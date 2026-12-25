@@ -15,6 +15,7 @@ limits, health) with the test that holds each, and the intentional differences f
 ```
 bun run build                         # tsc (must pass)
 bun run test                          # unit + in-process tests (test/); DB tests need Docker or CONTRACT_PG_URL
+bun test/run.ts                       # the same with one shared Postgres and parallel workers, as CI runs it
 bun contract/run.ts [fragment...]     # contract suite against a real server (contract/tests/)
 bun contract/coverage.ts [--list|--check]   # OpenAPI operations: handler? contract test?
 bun src/main.ts                       # run the server (env: AUTH_JWT_SECRET, DATABASE_URL, ...; .env is loaded)
