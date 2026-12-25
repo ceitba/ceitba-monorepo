@@ -1,0 +1,13 @@
+# Fallback for builders without BuildKit (a Docker CLI with no buildx plugin): they do not read
+# apps/*/Dockerfile.dockerignore, so without this file they send the whole checkout, node_modules and
+# .env files included. BuildKit reads the Dockerfile's own file instead of this one.
+# Keep it to what no image needs: every line must also be in both apps/*/Dockerfile.dockerignore.
+**/node_modules
+**/dist
+**/.env
+**/.env.*
+**/data
+.git
+infra
+docs
+**/*.test.ts
