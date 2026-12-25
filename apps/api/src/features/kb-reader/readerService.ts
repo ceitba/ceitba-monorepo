@@ -12,7 +12,7 @@ import type {
   KbGraphEdge, KbGraphNode, KbGraphResponse, KbPageResponse, KbRelatedResponse, KbReportRequest, KbSubjectResponse,
 } from './dto';
 import * as repo from './repo';
-import type { KbPageRow, KbPageStatus } from './repo';
+import type { KbPageListRow, KbPageStatus } from './repo';
 import { KbViews, sorted, summary, visible, wire } from './views';
 
 export const REPORT_THRESHOLD = 3;
@@ -34,8 +34,9 @@ export class KbReaderService {
       const subject = await repo.findSubject(tx, subjectId);
       if (!subject) throw new ResourceNotFoundError('Subject', subjectId);
       const visiblePages = sorted(await repo.pagesBySubjectAndStatusIn(tx, subjectId, staff ? STAFF_VISIBLE : READER_VISIBLE));
-      const indexPage = visiblePages.find((p) => p.type === 'INDEX');
-      const index = indexPage ? await this.views.page(tx, indexPage, user.id, staff) : null;
+      const indexId = visiblePages.find((p) => p.type === 'INDEX')?.id;
+      const indexPage = indexId ? await repo.pageById(tx, indexId) : null;
+      const index = visible(indexPage, staff) ? await this.views.page(tx, indexPage, user.id, staff) : null;
       return {
         subjectId: subject.id, subjectName: subject.name, index,
         pages: visiblePages.map(summary), related: await this.related(tx, subjectId, visiblePages),
@@ -45,7 +46,7 @@ export class KbReaderService {
 
   // Prerequisites, then dependents (both by number of plans), then subjects
   // this wiki links to or that link to it. One entry per subject.
-  private async related(tx: Db, subjectId: string, visiblePages: KbPageRow[]): Promise<KbRelatedResponse[]> {
+  private async related(tx: Db, subjectId: string, visiblePages: KbPageListRow[]): Promise<KbRelatedResponse[]> {
     const reasonBySubject = new Map<string, string>();
     const putIfAbsent = (k: string, v: string) => { if (!reasonBySubject.has(k)) reasonBySubject.set(k, v); };
     const rows = await repo.relationsOf(tx, subjectId);
@@ -87,7 +88,7 @@ export class KbReaderService {
   graph(user: Caller, subjectId: string, staff: boolean): Promise<KbGraphResponse> {
     return withTx(this.deps.db, async (tx) => {
       if (!(await repo.subjectExists(tx, subjectId))) throw new ResourceNotFoundError('Subject', subjectId);
-      const nodes = new Map<string, KbPageRow>();
+      const nodes = new Map<string, KbPageListRow>();
       const own = sorted(await repo.pagesBySubjectAndStatusIn(tx, subjectId, staff ? STAFF_VISIBLE : READER_VISIBLE));
       for (const p of own) nodes.set(p.id, p);
       if (own.length === 0) return { nodes: [], edges: [] };
@@ -98,7 +99,7 @@ export class KbReaderService {
       const otherIds = new Set<string>();
       for (const l of out) if (l.toPageId != null && !nodes.has(l.toPageId)) otherIds.add(l.toPageId);
       for (const l of incoming) if (!nodes.has(l.fromPageId)) otherIds.add(l.fromPageId);
-      const external = new Map<string, KbPageRow>();
+      const external = new Map<string, KbPageListRow>();
       for (const p of await repo.pagesByIds(tx, otherIds)) if (visible(p, staff)) external.set(p.id, p);
 
       const edges = new Map<string, KbGraphEdge>();
@@ -147,6 +148,6 @@ export class KbReaderService {
   }
 }
 
-function node(p: KbPageRow, external: boolean): KbGraphNode {
+function node(p: KbPageListRow, external: boolean): KbGraphNode {
   return { id: p.id, subjectId: p.subjectId, slug: p.slug, title: p.title, type: wire(p.type), external };
 }

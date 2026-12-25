@@ -4,7 +4,7 @@
 // never leave the services. Spring Data derived queries have no ORDER BY, so
 // neither do these (the services sort like Java).
 
-import { and, asc, count, desc, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, getTableColumns, inArray, sql } from 'drizzle-orm';
 import type { Db } from '../../db/client';
 import { subject } from '../../db/schema/academic';
 import { driveFileInWiki, driveSourceInWiki } from '../../db/schema/drive';
@@ -14,8 +14,12 @@ import {
 } from '../../db/schema/kb';
 
 export type KbPageRow = typeof kbPageInWiki.$inferSelect;
+/** A page without its body, for lists and link targets. */
+export type KbPageListRow = Omit<KbPageRow, 'markdown'>;
 export type KbLinkRow = typeof kbLinkInWiki.$inferSelect;
 export type KbPageStatus = 'PUBLISHED' | 'HIDDEN' | 'REMOVED';
+
+const { markdown: _markdown, ...listColumns } = getTableColumns(kbPageInWiki);
 
 const uniq = <T>(xs: Iterable<T>): T[] => [...new Set(xs)];
 
@@ -44,8 +48,8 @@ export function pagesBySubject(db: Db, subjectId: string): Promise<KbPageRow[]> 
   return db.select().from(kbPageInWiki).where(eq(kbPageInWiki.subjectId, subjectId));
 }
 
-export function pagesBySubjectAndStatusIn(db: Db, subjectId: string, statuses: readonly KbPageStatus[]): Promise<KbPageRow[]> {
-  return db.select().from(kbPageInWiki)
+export function pagesBySubjectAndStatusIn(db: Db, subjectId: string, statuses: readonly KbPageStatus[]): Promise<KbPageListRow[]> {
+  return db.select(listColumns).from(kbPageInWiki)
     .where(and(eq(kbPageInWiki.subjectId, subjectId), inArray(kbPageInWiki.status, [...statuses])));
 }
 
@@ -61,10 +65,10 @@ export async function pageById(db: Db, id: string): Promise<KbPageRow | null> {
 }
 
 /** findAllById (null ids dropped; Hibernate's IN list, no order). */
-export async function pagesByIds(db: Db, ids: Iterable<string | null>): Promise<KbPageRow[]> {
+export async function pagesByIds(db: Db, ids: Iterable<string | null>): Promise<KbPageListRow[]> {
   const wanted = uniq([...ids].filter((x): x is string => x != null));
   if (wanted.length === 0) return [];
-  return db.select().from(kbPageInWiki).where(inArray(kbPageInWiki.id, wanted));
+  return db.select(listColumns).from(kbPageInWiki).where(inArray(kbPageInWiki.id, wanted));
 }
 
 /** select distinct p.subjectId ... where subjectId in :ids and status in :statuses. */
