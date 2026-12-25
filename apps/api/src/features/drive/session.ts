@@ -4,7 +4,10 @@
 // inserts, then updates (every column, @UpdateTimestamp bumped only on rows
 // that changed; files where only seen_generation changed share one UPDATE of
 // that column), then deletes, before every query (FlushMode AUTO) and at
-// commit. afterCommit() is TransactionSynchronization.afterCommit (janitor
+// commit. A file's html_content and text_content stay in the database: a source
+// can have thousands of files, too much text to hold at once. contentOf() reads
+// one file's, and an UPDATE writes them (with the fingerprint and keys of the
+// stored copy) only when setContent() gave new ones. afterCommit() is TransactionSynchronization.afterCommit (janitor
 // deletions, queued syncs): run once the outermost transaction committed.
 //
 // Java mutates loaded entities and lets the flush write them (DriveRecalculator
@@ -16,7 +19,7 @@ import { sql, type SQL } from 'drizzle-orm';
 import type { Database, Db, Tx } from '../../db/client';
 import { withTx } from '../../db/client';
 import { parsePgTimestamp, systemNowMicros, toPgTimestamp, type Micros } from '../../lib/time';
-import type { DriveFile, DriveFileMeta, DriveSource, DriveSourceWalk, ListedDriveFile } from './model';
+import type { DriveFile, DriveSource, DriveSourceWalk, FileContent, ListedDriveFile } from './model';
 
 /** `seen`: a file's seen_generation in the database (not part of `snap`). */
 interface Entry<T> { e: T; snap: string | null; deleted: boolean; seen?: number | null }
@@ -32,7 +35,7 @@ const pgTs = (us: Micros | null) => (us == null ? null : toPgTimestamp(us));
 const num = (v: unknown): number | null => (v == null ? null : Number(v));
 const json = (v: unknown): string[] => (v == null ? [] : typeof v === 'string' ? (JSON.parse(v) as string[]) : (v as string[]));
 
-function metaFromRow(r: Row): DriveFileMeta {
+export function fileFromRow(r: Row): DriveFile {
   return {
     id: r.id as string, sourceId: r.source_id as string, driveId: r.drive_id as string, parentDriveId: (r.parent_drive_id as string) ?? null,
     name: r.name as string, mimeType: r.mime_type as string, kind: r.kind as DriveFile['kind'], ownerEmail: (r.owner_email as string) ?? null,
@@ -52,9 +55,6 @@ function metaFromRow(r: Row): DriveFileMeta {
     purgeAfter: ts(r.purge_after), createdAt: ts(r.created_at), updatedAt: ts(r.updated_at),
   };
 }
-
-export const fileFromRow = (r: Row): DriveFile =>
-  ({ ...metaFromRow(r), htmlContent: (r.html_content as string) ?? null, textContent: (r.text_content as string) ?? null });
 
 export function sourceFromRow(r: Row): DriveSource {
   return {
@@ -77,7 +77,7 @@ export function walkFromRow(r: Row): DriveSourceWalk {
   };
 }
 
-const snapshot = (e: object) => JSON.stringify({ ...e, updatedAt: undefined, seenGeneration: undefined });
+const snapshot = (e: object) => JSON.stringify({ ...e, updatedAt: undefined, seenGeneration: undefined, newContent: undefined });
 
 export class Session {
   private readonly files = new Map<string, Entry<DriveFile>>();
@@ -109,17 +109,21 @@ export class Session {
   }
 
   async queryFiles(where: SQL, tail: SQL = sql``): Promise<DriveFile[]> {
-    const rs = await this.rows(sql`SELECT f.* FROM wiki.drive_file f WHERE ${where} ${tail}`);
+    const rs = await this.rows(sql`SELECT ${LIST_COLUMNS} FROM wiki.drive_file f WHERE ${where} ${tail}`);
     return rs.map((r) => this.manage(this.files, r.id as string, fileFromRow(r)));
   }
 
-  /**
-   * Files to read, without html_content and text_content. Not managed: a flush writes every column, so
-   * these rows must never enter the identity map.
-   */
+  /** The file's content: what setContent() gave it, else what is stored. Not kept: ask only for the files that need it. */
+  async contentOf(f: DriveFile): Promise<FileContent> {
+    if (f.newContent) return f.newContent;
+    const [r] = await this.rows(sql`SELECT html_content, text_content FROM wiki.drive_file WHERE id = ${f.id}`);
+    return { html: (r?.html_content as string) ?? null, text: (r?.text_content as string) ?? null };
+  }
+
+  /** Files to read, with whether they have HTML. Not managed: changes to them are not stored. */
   async listFiles(where: SQL, tail: SQL = sql``): Promise<ListedDriveFile[]> {
     const rs = await this.rows(sql`SELECT ${LIST_COLUMNS}, f.html_content IS NOT NULL AS has_html FROM wiki.drive_file f WHERE ${where} ${tail}`);
-    return rs.map((r) => ({ ...metaFromRow(r), hasHtml: r.has_html as boolean }));
+    return rs.map((r) => ({ ...fileFromRow(r), hasHtml: r.has_html as boolean }));
   }
 
   async querySources(where: SQL, tail: SQL = sql``): Promise<DriveSource[]> {
@@ -191,7 +195,7 @@ export class Session {
     const seenOnly = new Map<number | null, Entry<DriveFile>[]>();
     for (const [, m] of this.files) {
       if (m.snap === null || m.deleted) continue;
-      if (snapshot(m.e) !== m.snap) await updateFile(tx, m, now);
+      if (m.e.newContent || snapshot(m.e) !== m.snap) await updateFile(tx, m, now);
       else if (m.e.seenGeneration !== m.seen) {
         const same = seenOnly.get(m.e.seenGeneration);
         if (same) same.push(m);
@@ -261,37 +265,47 @@ function fileValues(f: DriveFile): SQL {
     ${f.driveVersion}, ${f.md5Checksum}, ${f.sizeBytes}, ${pgTs(f.driveModifiedAt)}, ${pgTs(f.driveCreatedAt)}, ${f.academicYearUser},
     ${f.academicYear}, ${f.academicYearSource}, ${f.subjectId}, ${f.effectiveSubjectId}, ${f.suggestedSubjectId}, ${f.hidden},
     ${f.hiddenByUser}, ${f.publication}, ${f.staffDecision}, ${pgTs(f.publishedAt)}, ${f.reportCount}, ${f.contentVersion},
-    ${f.contentFingerprint}, ${pgTs(f.contentModifiedAt)}, ${f.htmlContent}, ${f.pdfKey}, ${f.originalKey}, ${f.originalContentType},
-    ${f.assetPrefix}, CAST(${JSON.stringify(f.assetNames)} AS jsonb), ${f.textContent}, ${f.metadataOnly}, ${f.exportBlocked},
-    ${f.byReference}, ${f.seenGeneration}, ${f.syncError}, ${pgTs(f.removedAt)}, ${pgTs(f.purgeAfter)}`;
+    ${pgTs(f.contentModifiedAt)}, ${f.seenGeneration}, ${f.syncError}, ${pgTs(f.removedAt)}, ${pgTs(f.purgeAfter)}`;
 }
+
+/** What setContent() and its callers set together. */
+const contentValues = (f: DriveFile): SQL => sql`${f.contentFingerprint}, ${f.pdfKey}, ${f.originalKey}, ${f.originalContentType},
+    ${f.assetPrefix}, CAST(${JSON.stringify(f.assetNames)} AS jsonb), ${f.metadataOnly}, ${f.exportBlocked}, ${f.byReference},
+    ${f.newContent?.html ?? null}, ${f.newContent?.text ?? null}`;
 
 const FILE_COLUMN_NAMES = `source_id, drive_id, parent_drive_id, name, mime_type, kind, owner_email, owned_by_sharer, drive_version,
   md5_checksum, size_bytes, drive_modified_at, drive_created_at, academic_year_user, academic_year, academic_year_source, subject_id,
   effective_subject_id, suggested_subject_id, hidden, hidden_by_user, publication, staff_decision, published_at, report_count,
-  content_version, content_fingerprint, content_modified_at, html_content, pdf_key, original_key, original_content_type, asset_prefix,
-  asset_names, text_content, metadata_only, export_blocked, by_reference, seen_generation, sync_error, removed_at, purge_after`;
+  content_version, content_modified_at, seen_generation, sync_error, removed_at, purge_after`;
+const COPY_COLUMN_NAMES = `content_fingerprint, pdf_key, original_key, original_content_type, asset_prefix, asset_names, metadata_only,
+  export_blocked, by_reference`;
 const FILE_COLUMNS = sql.raw(FILE_COLUMN_NAMES);
-const CONTENT_COLUMNS = ['html_content', 'text_content'];
-const LIST_COLUMNS = sql.raw(['id', 'created_at', 'updated_at', ...FILE_COLUMN_NAMES.split(/,\s*/)]
-  .filter((c) => !CONTENT_COLUMNS.includes(c)).map((c) => `f.${c}`).join(', '));
+const CONTENT_COLUMNS = sql.raw(`${COPY_COLUMN_NAMES}, html_content, text_content`);
+const LIST_COLUMNS = sql.raw(['id', 'created_at', 'updated_at', ...FILE_COLUMN_NAMES.split(/,\s*/), ...COPY_COLUMN_NAMES.split(/,\s*/)]
+  .map((c) => `f.${c}`).join(', '));
 
 async function insertFile(tx: Tx, m: Entry<DriveFile>, now: Micros) {
   const f = m.e;
   f.createdAt ??= now;
   f.updatedAt = now;
-  await tx.execute(sql`INSERT INTO wiki.drive_file (id, ${FILE_COLUMNS}, created_at, updated_at)
-    VALUES (${f.id}, ${fileValues(f)}, ${pgTs(f.createdAt)}, ${pgTs(f.updatedAt)})`);
-  m.snap = snapshot(f);
-  m.seen = f.seenGeneration;
+  await tx.execute(sql`INSERT INTO wiki.drive_file (id, ${FILE_COLUMNS}, ${CONTENT_COLUMNS}, created_at, updated_at)
+    VALUES (${f.id}, ${fileValues(f)}, ${contentValues(f)}, ${pgTs(f.createdAt)}, ${pgTs(f.updatedAt)})`);
+  stored(m);
+}
+
+function stored(m: Entry<DriveFile>): void {
+  delete m.e.newContent;
+  m.snap = snapshot(m.e);
+  m.seen = m.e.seenGeneration;
 }
 
 async function updateFile(tx: Tx, m: Entry<DriveFile>, now: Micros) {
   const f = m.e;
   f.updatedAt = now;
-  await tx.execute(sql`UPDATE wiki.drive_file SET (${FILE_COLUMNS}, updated_at) = (${fileValues(f)}, ${pgTs(f.updatedAt)}) WHERE id = ${f.id}`);
-  m.snap = snapshot(f);
-  m.seen = f.seenGeneration;
+  // The copy's columns go together: writing back only its fingerprint and keys could undo half of a copy stored meanwhile.
+  const content = f.newContent ? sql`, (${CONTENT_COLUMNS}) = (${contentValues(f)})` : sql``;
+  await tx.execute(sql`UPDATE wiki.drive_file SET (${FILE_COLUMNS}, updated_at) = (${fileValues(f)}, ${pgTs(f.updatedAt)})${content} WHERE id = ${f.id}`);
+  stored(m);
 }
 
 /** A walk marks every file it reaches: one statement, so an unchanged file's content is not rewritten. */

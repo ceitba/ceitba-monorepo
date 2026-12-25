@@ -184,12 +184,12 @@ export function summary(f: ListedDriveFile, p: string, community: boolean): File
   };
 }
 
-export function detail(f: DriveFile, p: string, subjectName: string | null, a: AuthorResponse, reportedByMe: boolean) {
+export function detail(f: DriveFile, html: string | null, p: string, subjectName: string | null, a: AuthorResponse, reportedByMe: boolean) {
   return {
     id: f.id, name: f.name, kind: f.kind, path: p, sizeBytes: f.sizeBytes, driveModifiedAt: odt(f.driveModifiedAt),
-    publishedAt: odt(f.publishedAt), hasHtml: f.htmlContent != null, hasPdf: hasPdf(f), hasOriginal: hasOriginal(f),
+    publishedAt: odt(f.publishedAt), hasHtml: html != null, hasPdf: hasPdf(f), hasOriginal: hasOriginal(f),
     pdfMimeType: pdfMimeType(f), originalMimeType: originalMimeType(f), exportBlocked: f.exportBlocked,
     driveUrl: driveUrl(f.driveId, f.mimeType), academicYear: f.academicYear, academicYearSource: f.academicYearSource,
-    subjectId: f.effectiveSubjectId, subjectName, author: a, html: f.htmlContent, reportedByMe, community: a.community,
+    subjectId: f.effectiveSubjectId, subjectName, author: a, html, reportedByMe, community: a.community,
   };
 }

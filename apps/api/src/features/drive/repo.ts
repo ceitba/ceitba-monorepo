@@ -1,7 +1,7 @@
 // The drive feature's queries. Session (session.ts) stays the unit of work: entities
 // come back managed through s.queryFiles / s.querySources (identity map, dirty
 // checking, auto flush before each query), so every function here takes the Session.
-// Lists that only show metadata use s.listFiles (no content, not managed).
+// Lists that only show metadata use s.listFiles (not managed).
 // Plain rows (counts, reports, subjects, users) come back as data.
 
 import { sql, type SQL } from 'drizzle-orm';

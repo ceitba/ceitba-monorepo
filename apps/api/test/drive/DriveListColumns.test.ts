@@ -1,8 +1,9 @@
-// The lists (subject files, folder tree, staff queue) read files without their stored content.
+// The lists (subject files, folder tree, staff queue), an edit and a sync read files without their stored content.
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, spyOn, test } from 'bun:test';
 import { sql } from 'drizzle-orm';
 import { mintJwt, seedStaff } from '../../contract/support/identity';
 import { FakeDriveClient } from '../../src/external/drive';
+import { setContent } from '../../src/features/drive/model';
 import * as repo from '../../src/features/drive/repo';
 import { driveServices } from '../../src/features/drive/services';
 import { inSession, Session } from '../../src/features/drive/session';
@@ -90,19 +91,34 @@ describe('listed files', () => {
     expect(r.total).toBe(2);
     expectNoContent();
   });
+
+  test('anEditReadsNoContentAndKeepsIt', async () => {
+    const r = await t.request('PATCH', `/v1/me/drive/files/${PDF}`, { body: { hidden: true }, headers: { Authorization: `Bearer ${await mintJwt({ email: OWNER, name: OWNER })}` } });
+    expect(r.status).toBe(200);
+    expectNoContent();
+    expect((await t.sql`SELECT hidden, text_content FROM wiki.drive_file WHERE id = ${PDF}`)[0]).toEqual({ hidden: true, text_content: TEXT });
+    expect(await content()).toEqual({ name: 'Resumen', html_content: HTML, text_content: TEXT });
+  });
+
+  test('aWalkReadsNoContent', async () => {
+    const { store } = driveServices(t.deps);
+    const { generation } = await store.startWalk(SOURCE, 'root', []);
+    expect(await store.applyWalk(SOURCE, 'Apuntes', { walked: [], frontier: [], incomplete: false, warning: null, skippedShortcuts: 0 }, generation)).toBe(true);
+    expect((await t.sql`SELECT count(*)::int AS n FROM wiki.drive_file WHERE removed_at IS NOT NULL`)[0]!.n).toBe(3);
+    expectNoContent();
+    expect(await content()).toEqual({ name: 'Resumen', html_content: HTML, text_content: TEXT });
+  });
 });
 
-test('listedFilesHaveEveryColumnButTheContent', async () => {
+test('contentIsReadOnRequest', async () => {
   const [managed, listed] = await inSession(t.deps.db, async (s) =>
     [(await s.queryFiles(sql`f.id = ${DOC}`))[0]!, (await s.listFiles(sql`f.id = ${DOC}`))[0]!] as const);
-  const { htmlContent, textContent, ...meta } = managed;
-  expect([htmlContent, textContent]).toEqual([HTML, TEXT]);
-  expect(listed).toEqual({ ...meta, hasHtml: true });
+  expect(listed).toEqual({ ...managed, hasHtml: true });
+  expect(await inSession(t.deps.db, async (s) => s.contentOf((await s.fileById(DOC))!))).toEqual({ html: HTML, text: TEXT });
 });
 
 test('listSeesPendingChangesAndLaterFlushesKeepTheContent', async () => {
   await inSession(t.deps.db, async (s) => {
-    // Listed first: had the row entered the identity map, fileById would return it without content.
     await repo.listFilesOfSource(s, SOURCE);
     const f = (await s.fileById(DOC))!;
     f.name = 'Resumen 2';
@@ -110,4 +126,28 @@ test('listSeesPendingChangesAndLaterFlushesKeepTheContent', async () => {
     f.name = 'Resumen 3';
   });
   expect(await content()).toEqual({ name: 'Resumen 3', html_content: HTML, text_content: TEXT });
+});
+
+test('newContentReplacesTheStoredOneAndIsReadBeforeTheFlush', async () => {
+  const copy = { version: 2, fingerprint: 'fp2', html: '<p>v2</p>', pdfKey: 'k.pdf', originalKey: null, originalContentType: null,
+    assetPrefix: null, assetNames: [], text: null, metadataOnly: false };
+  await inSession(t.deps.db, async (s) => {
+    const f = (await s.fileById(DOC))!;
+    setContent(f, copy);
+    expect(await s.contentOf(f)).toEqual({ html: '<p>v2</p>', text: null });
+    await s.flush();
+    expect(await s.contentOf(f)).toEqual({ html: '<p>v2</p>', text: null });
+    f.name = 'Resumen v2';
+  });
+  expect(await content()).toEqual({ name: 'Resumen v2', html_content: '<p>v2</p>', text_content: null });
+});
+
+test('anOlderEditDoesNotMixItsCopyWithOneStoredMeanwhile', async () => {
+  await inSession(t.deps.db, async (s) => {
+    const f = (await s.fileById(DOC))!;
+    await t.sql`UPDATE wiki.drive_file SET content_fingerprint = 'new', pdf_key = 'new.pdf', html_content = 'new', text_content = 'new' WHERE id = ${DOC}`;
+    f.name = 'Editado';
+  });
+  expect((await t.sql`SELECT name, content_fingerprint, pdf_key, html_content, text_content FROM wiki.drive_file WHERE id = ${DOC}`)[0])
+    .toEqual({ name: 'Editado', content_fingerprint: 'new', pdf_key: 'new.pdf', html_content: 'new', text_content: 'new' });
 });

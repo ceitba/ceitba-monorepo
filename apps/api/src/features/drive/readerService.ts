@@ -149,7 +149,7 @@ export class DriveReaderService {
       const owner = v.source.userId == null ? undefined : (await views.usersById(s, [v.source.userId])).get(v.source.userId);
       const subjectName = v.file.effectiveSubjectId == null ? null : ((await views.subjectNames(s, [v.file.effectiveSubjectId])).get(v.file.effectiveSubjectId) ?? null);
       const reported = (await repo.countReportsOfFileBy(s, fileId, user.id)) > 0;
-      return views.detail(v.file, views.path(v.file, folders), subjectName, views.author(v.source, owner), reported);
+      return views.detail(v.file, (await s.contentOf(v.file)).html, views.path(v.file, folders), subjectName, views.author(v.source, owner), reported);
     }, { readOnly: true });
   }
 
