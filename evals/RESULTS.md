@@ -1,7 +1,7 @@
 # Results, 25 December 2026
 
 Claude Code with `claude-sonnet-5-6`, medium effort, on a subscription. "Before" is the agent files of `BASE`; "after" is
-the same code with the changes of the pull request "rules for focus, undo and visible failures in UI work". **Four tries per case
+the same code with the changes of #148. **Four tries per case
 and side**, so one try is 25 points of a case: read the totals, not single rows.
 
 | Split | Before | After |
