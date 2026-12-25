@@ -15,7 +15,7 @@ import { sql, type SQL } from 'drizzle-orm';
 import type { Database, Db, Tx } from '../../db/client';
 import { withTx } from '../../db/client';
 import { parsePgTimestamp, systemNowMicros, toPgTimestamp, type Micros } from '../../lib/time';
-import type { DriveFile, DriveSource, DriveSourceWalk } from './model';
+import type { DriveFile, DriveFileMeta, DriveSource, DriveSourceWalk, ListedDriveFile } from './model';
 
 interface Entry<T> { e: T; snap: string | null; deleted: boolean }
 
@@ -30,7 +30,7 @@ const pgTs = (us: Micros | null) => (us == null ? null : toPgTimestamp(us));
 const num = (v: unknown): number | null => (v == null ? null : Number(v));
 const json = (v: unknown): string[] => (v == null ? [] : typeof v === 'string' ? (JSON.parse(v) as string[]) : (v as string[]));
 
-export function fileFromRow(r: Row): DriveFile {
+function metaFromRow(r: Row): DriveFileMeta {
   return {
     id: r.id as string, sourceId: r.source_id as string, driveId: r.drive_id as string, parentDriveId: (r.parent_drive_id as string) ?? null,
     name: r.name as string, mimeType: r.mime_type as string, kind: r.kind as DriveFile['kind'], ownerEmail: (r.owner_email as string) ?? null,
@@ -42,14 +42,17 @@ export function fileFromRow(r: Row): DriveFile {
     hidden: !!r.hidden, hiddenByUser: !!r.hidden_by_user, publication: r.publication as DriveFile['publication'],
     staffDecision: (r.staff_decision as DriveFile['staffDecision']) ?? null, publishedAt: ts(r.published_at),
     reportCount: Number(r.report_count), contentVersion: num(r.content_version), contentFingerprint: (r.content_fingerprint as string) ?? null,
-    contentModifiedAt: ts(r.content_modified_at), htmlContent: (r.html_content as string) ?? null, pdfKey: (r.pdf_key as string) ?? null,
+    contentModifiedAt: ts(r.content_modified_at), pdfKey: (r.pdf_key as string) ?? null,
     originalKey: (r.original_key as string) ?? null, originalContentType: (r.original_content_type as string) ?? null,
-    assetPrefix: (r.asset_prefix as string) ?? null, assetNames: json(r.asset_names), textContent: (r.text_content as string) ?? null,
+    assetPrefix: (r.asset_prefix as string) ?? null, assetNames: json(r.asset_names),
     metadataOnly: !!r.metadata_only, exportBlocked: !!r.export_blocked, byReference: !!r.by_reference,
     seenGeneration: num(r.seen_generation), syncError: (r.sync_error as string) ?? null, removedAt: ts(r.removed_at),
     purgeAfter: ts(r.purge_after), createdAt: ts(r.created_at), updatedAt: ts(r.updated_at),
   };
 }
+
+export const fileFromRow = (r: Row): DriveFile =>
+  ({ ...metaFromRow(r), htmlContent: (r.html_content as string) ?? null, textContent: (r.text_content as string) ?? null });
 
 export function sourceFromRow(r: Row): DriveSource {
   return {
@@ -106,6 +109,15 @@ export class Session {
   async queryFiles(where: SQL, tail: SQL = sql``): Promise<DriveFile[]> {
     const rs = await this.rows(sql`SELECT f.* FROM wiki.drive_file f WHERE ${where} ${tail}`);
     return rs.map((r) => this.manage(this.files, r.id as string, fileFromRow(r)));
+  }
+
+  /**
+   * Files to read, without html_content and text_content. Not managed: a flush writes every column, so
+   * these rows must never enter the identity map.
+   */
+  async listFiles(where: SQL, tail: SQL = sql``): Promise<ListedDriveFile[]> {
+    const rs = await this.rows(sql`SELECT ${LIST_COLUMNS}, f.html_content IS NOT NULL AS has_html FROM wiki.drive_file f WHERE ${where} ${tail}`);
+    return rs.map((r) => ({ ...metaFromRow(r), hasHtml: r.has_html as boolean }));
   }
 
   async querySources(where: SQL, tail: SQL = sql``): Promise<DriveSource[]> {
@@ -240,11 +252,15 @@ function fileValues(f: DriveFile): SQL {
     ${f.byReference}, ${f.seenGeneration}, ${f.syncError}, ${pgTs(f.removedAt)}, ${pgTs(f.purgeAfter)}`;
 }
 
-const FILE_COLUMNS = sql.raw(`source_id, drive_id, parent_drive_id, name, mime_type, kind, owner_email, owned_by_sharer, drive_version,
+const FILE_COLUMN_NAMES = `source_id, drive_id, parent_drive_id, name, mime_type, kind, owner_email, owned_by_sharer, drive_version,
   md5_checksum, size_bytes, drive_modified_at, drive_created_at, academic_year_user, academic_year, academic_year_source, subject_id,
   effective_subject_id, suggested_subject_id, hidden, hidden_by_user, publication, staff_decision, published_at, report_count,
   content_version, content_fingerprint, content_modified_at, html_content, pdf_key, original_key, original_content_type, asset_prefix,
-  asset_names, text_content, metadata_only, export_blocked, by_reference, seen_generation, sync_error, removed_at, purge_after`);
+  asset_names, text_content, metadata_only, export_blocked, by_reference, seen_generation, sync_error, removed_at, purge_after`;
+const FILE_COLUMNS = sql.raw(FILE_COLUMN_NAMES);
+const CONTENT_COLUMNS = ['html_content', 'text_content'];
+const LIST_COLUMNS = sql.raw(['id', 'created_at', 'updated_at', ...FILE_COLUMN_NAMES.split(/,\s*/)]
+  .filter((c) => !CONTENT_COLUMNS.includes(c)).map((c) => `f.${c}`).join(', '));
 
 async function insertFile(tx: Tx, m: Entry<DriveFile>, now: Micros) {
   const f = m.e;

@@ -1,10 +1,11 @@
 // The drive feature's queries. Session (session.ts) stays the unit of work: entities
 // come back managed through s.queryFiles / s.querySources (identity map, dirty
 // checking, auto flush before each query), so every function here takes the Session.
+// Lists that only show metadata use s.listFiles (no content, not managed).
 // Plain rows (counts, reports, subjects, users) come back as data.
 
 import { sql, type SQL } from 'drizzle-orm';
-import type { DriveFile, DriveSource } from './model';
+import type { DriveFile, DriveSource, ListedDriveFile } from './model';
 import type { Session } from './session';
 
 type Row = Record<string, unknown>;
@@ -55,19 +56,21 @@ export const filesByIds = (s: Session, ids: string[]): Promise<DriveFile[]> => s
 
 export const filesOfSources = (s: Session, sourceIds: string[]): Promise<DriveFile[]> => s.queryFiles(sql`f.source_id IN ${uuids(sourceIds)}`);
 
-export const foldersOfSources = (s: Session, sourceIds: string[]): Promise<DriveFile[]> =>
-  s.queryFiles(sql`f.kind = 'FOLDER' AND f.source_id IN ${uuids(sourceIds)}`);
+export const listFilesOfSource = (s: Session, sourceId: string): Promise<ListedDriveFile[]> => s.listFiles(sql`f.source_id = ${sourceId}`);
+
+export const foldersOfSources = (s: Session, sourceIds: string[]): Promise<ListedDriveFile[]> =>
+  s.listFiles(sql`f.kind = 'FOLDER' AND f.source_id IN ${uuids(sourceIds)}`);
 
 /** A subject's published files, by name. */
-export const publishedFilesOfSubject = (s: Session, subjectId: string): Promise<DriveFile[]> =>
-  s.queryFiles(sql`f.effective_subject_id = ${subjectId} AND f.publication = 'PUBLISHED'`, sql`ORDER BY f.name ASC`);
+export const publishedFilesOfSubject = (s: Session, subjectId: string): Promise<ListedDriveFile[]> =>
+  s.listFiles(sql`f.effective_subject_id = ${subjectId} AND f.publication = 'PUBLISHED'`, sql`ORDER BY f.name ASC`);
 
 const staffFileFilter = (publication: string) =>
   sql`f.publication = ${publication} AND f.source_id IN (SELECT id FROM wiki.drive_source WHERE status <> 'PENDING_REVIEW')`;
 
 /** The staff queue: files with `publication` of reviewed sources, most recently updated first, one page. */
-export const staffFilesPage = (s: Session, publication: string, size: number, offset: number): Promise<DriveFile[]> =>
-  s.queryFiles(staffFileFilter(publication), sql`ORDER BY f.updated_at DESC, f.id LIMIT ${size} OFFSET ${offset}`);
+export const staffFilesPage = (s: Session, publication: string, size: number, offset: number): Promise<ListedDriveFile[]> =>
+  s.listFiles(staffFileFilter(publication), sql`ORDER BY f.updated_at DESC, f.id LIMIT ${size} OFFSET ${offset}`);
 
 export const countStaffFiles = (s: Session, publication: string): Promise<number> =>
   count(s, sql`SELECT count(*)::int8 AS n FROM wiki.drive_file f WHERE ${staffFileFilter(publication)}`);

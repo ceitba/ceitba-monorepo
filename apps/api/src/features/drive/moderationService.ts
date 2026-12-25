@@ -13,7 +13,7 @@ import type { PageResponse, StaffFileResponse, StaffReportResponse, StaffSourceR
 import { fileNotFound, sourceNotFound } from './errors';
 import { kbTakedown } from './kbHooks';
 import { DRIVE_FILE_KINDS, type DriveFileKind, type DriveStaffDecision } from './logic/types';
-import { isFolderFile, PUBLICATIONS, SOURCE_STATUSES, type DriveFile, type DriveSource } from './model';
+import { isFolderFile, PUBLICATIONS, SOURCE_STATUSES, type DriveFileMeta, type DriveSource } from './model';
 import type { DriveRecalculator } from './recalculator';
 import { inSession, Session, ts } from './session';
 import * as repo from './repo';
@@ -195,7 +195,7 @@ export class DriveModerationService {
     });
   }
 
-  private async staffFiles(s: Session, page: DriveFile[]): Promise<StaffFileResponse[]> {
+  private async staffFiles(s: Session, page: DriveFileMeta[]): Promise<StaffFileResponse[]> {
     if (!page.length) return [];
     const sourceById = new Map<string, DriveSource>();
     for (const src of await repo.sourcesByIds(s, [...new Set(page.map((f) => f.sourceId))])) sourceById.set(src.id, src);

@@ -61,6 +61,11 @@ export interface DriveFile {
   updatedAt: Micros | null;
 }
 
+/** A file's columns without its content, for code that only reads metadata. */
+export type DriveFileMeta = Readonly<Omit<DriveFile, 'htmlContent' | 'textContent'>>;
+/** A row of Session.listFiles. */
+export type ListedDriveFile = DriveFileMeta & { readonly hasHtml: boolean };
+
 export interface DriveSource {
   id: string;
   userId: string | null;
@@ -125,9 +130,9 @@ export function storageKeys(f: Pick<DriveFile, 'pdfKey' | 'originalKey' | 'asset
   return keys;
 }
 
-export const isFolderFile = (f: DriveFile) => f.kind === 'FOLDER';
+export const isFolderFile = (f: DriveFileMeta) => f.kind === 'FOLDER';
 export const isRemovedFromDrive = (f: DriveFile) => f.removedAt != null;
-export const hasContent = (f: DriveFile) => f.contentFingerprint != null;
+export const hasContent = (f: DriveFileMeta) => f.contentFingerprint != null;
 
 /** The student's choice; sticks across syncs. */
 export function setHiddenByUser(f: DriveFile, hidden: boolean): void {

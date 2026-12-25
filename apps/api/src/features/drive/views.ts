@@ -8,7 +8,7 @@ import type {
   AuthorResponse, FileSummaryResponse, SourceResponse, StaffSourceResponse, TreeItemResponse,
 } from './dto';
 import { driveUrl, PDF, servedType } from './logic/driveMedia';
-import { hasContent, isCommunity, isFolderFile, type DriveFile, type DriveSource } from './model';
+import { hasContent, isCommunity, isFolderFile, type DriveFile, type DriveFileMeta, type DriveSource, type ListedDriveFile } from './model';
 import * as repo from './repo';
 import type { Session } from './session';
 
@@ -101,7 +101,7 @@ export async function staffSources(s: Session, list: DriveSource[]): Promise<Sta
   });
 }
 
-export async function tree(s: Session, items: DriveFile[], planSubjects: Set<string>): Promise<TreeItemResponse[]> {
+export async function tree(s: Session, items: DriveFileMeta[], planSubjects: Set<string>): Promise<TreeItemResponse[]> {
   const idByDriveId = new Map<string, string>();
   for (const f of items) idByDriveId.set(f.driveId, f.id);
   const names = await subjectNames(s, items.flatMap((f) => [f.subjectId, f.effectiveSubjectId, f.suggestedSubjectId]));
@@ -112,7 +112,7 @@ export async function tree(s: Session, items: DriveFile[], planSubjects: Set<str
 
 const nameOf = (names: Map<string, string>, id: string | null) => (id == null ? null : (names.get(id) ?? null));
 
-export function treeItem(f: DriveFile, idByDriveId: Map<string, string>, names: Map<string, string>, planSubjects: Set<string>): TreeItemResponse {
+export function treeItem(f: DriveFileMeta, idByDriveId: Map<string, string>, names: Map<string, string>, planSubjects: Set<string>): TreeItemResponse {
   return {
     id: f.id,
     parentId: f.parentDriveId == null ? null : (idByDriveId.get(f.parentDriveId) ?? null),
@@ -142,7 +142,7 @@ export function author(src: DriveSource, owner: UserInfo | undefined): AuthorRes
 }
 
 /** Folder path of `file` inside its source. */
-export function path(file: DriveFile, folders: Map<string, DriveFile>): string {
+export function path(file: DriveFileMeta, folders: Map<string, DriveFileMeta>): string {
   const parts: string[] = [];
   const seen = new Set<string>();
   let parentId = file.parentDriveId;
@@ -156,8 +156,8 @@ export function path(file: DriveFile, folders: Map<string, DriveFile>): string {
   return parts.join('/');
 }
 
-export async function foldersBySource(s: Session, sourceIds: string[]): Promise<Map<string, Map<string, DriveFile>>> {
-  const out = new Map<string, Map<string, DriveFile>>();
+export async function foldersBySource(s: Session, sourceIds: string[]): Promise<Map<string, Map<string, ListedDriveFile>>> {
+  const out = new Map<string, Map<string, ListedDriveFile>>();
   const ids = [...new Set(sourceIds)];
   if (!ids.length) return out;
   for (const f of await repo.foldersOfSources(s, ids)) {
@@ -169,16 +169,16 @@ export async function foldersBySource(s: Session, sourceIds: string[]): Promise<
 
 const PDF_KINDS = new Set(['PDF', 'DOC', 'SLIDES', 'SHEET']);
 
-export const streamable = (f: DriveFile) => f.byReference && hasContent(f) && !f.metadataOnly && !f.exportBlocked;
-export const hasPdf = (f: DriveFile) => f.pdfKey != null || (streamable(f) && PDF_KINDS.has(f.kind));
-export const hasOriginal = (f: DriveFile) => f.originalKey != null || (streamable(f) && f.originalContentType != null);
-const pdfMimeType = (f: DriveFile) => (hasPdf(f) ? PDF : null);
-const originalMimeType = (f: DriveFile) => (hasOriginal(f) ? servedType(f.originalContentType, f.name) : null);
+export const streamable = (f: DriveFileMeta) => f.byReference && hasContent(f) && !f.metadataOnly && !f.exportBlocked;
+export const hasPdf = (f: DriveFileMeta) => f.pdfKey != null || (streamable(f) && PDF_KINDS.has(f.kind));
+export const hasOriginal = (f: DriveFileMeta) => f.originalKey != null || (streamable(f) && f.originalContentType != null);
+const pdfMimeType = (f: DriveFileMeta) => (hasPdf(f) ? PDF : null);
+const originalMimeType = (f: DriveFileMeta) => (hasOriginal(f) ? servedType(f.originalContentType, f.name) : null);
 
-export function summary(f: DriveFile, p: string, community: boolean): FileSummaryResponse {
+export function summary(f: ListedDriveFile, p: string, community: boolean): FileSummaryResponse {
   return {
     id: f.id, name: f.name, kind: f.kind, path: p, sizeBytes: f.sizeBytes, driveModifiedAt: odt(f.driveModifiedAt),
-    publishedAt: odt(f.publishedAt), hasHtml: f.htmlContent != null, hasPdf: hasPdf(f), hasOriginal: hasOriginal(f),
+    publishedAt: odt(f.publishedAt), hasHtml: f.hasHtml, hasPdf: hasPdf(f), hasOriginal: hasOriginal(f),
     pdfMimeType: pdfMimeType(f), originalMimeType: originalMimeType(f), exportBlocked: f.exportBlocked,
     driveUrl: driveUrl(f.driveId, f.mimeType), academicYear: f.academicYear, academicYearSource: f.academicYearSource, community,
   };
