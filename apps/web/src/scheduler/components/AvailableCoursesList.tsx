@@ -38,7 +38,7 @@ const QuarterSection: React.FC<{
               key={course.subject_id}
               course={course}
               isSelected={isSelected}
-              onClick={() => onCourseClick(course)}
+              onClick={onCourseClick}
             />
           )
         })}
