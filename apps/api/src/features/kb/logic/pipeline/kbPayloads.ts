@@ -10,9 +10,10 @@ import { jIsBlank, jStrip, lowerRoot } from '../javaString';
 import { asText, deepCopy, isArray, nodeToString, path, prettyJackson, type JsonObject, type JsonValue, type Node } from '../jsonNode';
 import type { KbModelReader } from '../ports';
 import { normalizeSubjectText as normalize } from '../../../../lib/subjectText';
-import { MAX_TOKENS_CAP } from '../llm/syncLlmExecutor';
 import type { KbEffectiveSettings } from '../admin/kbSettings';
 import { javaSplit } from '../../../../lib/javaCompat';
+
+const UNKNOWN_MODEL_OUTPUT = 32_768;
 
 export const PROMPT_VERSION = 'v2'; // v2: 8k-token digest chunks, bounded digest schema
 
@@ -23,13 +24,8 @@ export const EXCERPT_CHARS = 42_000;
 
 const PROMPTS_DIR = new URL('../../prompts/', import.meta.url);
 
-/**
- * Reasoning models spend part of max_tokens on thinking before the answer: the
- * configured answer budget plus room for it (low 4000, medium 8000, high 16000;
- * unset effort = the provider's default, medium), capped at the sync cap and the
- * model's own output limit. Never lower than what was configured.
- */
-export function withHeadroom(maxTokens: number, effort: string | null, modelMaxOutput: number | null): number {
+// Used only for cost and quota estimates.
+function withHeadroom(maxTokens: number, effort: string | null): number {
   let extra: number;
   switch (effort == null ? 'medium' : lowerRoot(effort)) {
     case 'minimal':
@@ -45,9 +41,7 @@ export function withHeadroom(maxTokens: number, effort: string | null, modelMaxO
     default:
       extra = 8000;
   }
-  let cap = MAX_TOKENS_CAP;
-  if (modelMaxOutput != null && modelMaxOutput > 0) cap = Math.min(cap, modelMaxOutput);
-  return Math.max(maxTokens, Math.min(cap, maxTokens + extra));
+  return maxTokens + extra;
 }
 
 export function estimateTokens(params: Node): number {
@@ -59,7 +53,7 @@ export class KbPayloads {
 
   constructor(private readonly models: KbModelReader | null) {}
 
-  /** params for a pipeline stage with the settings' max_tokens and reasoning_effort (stageKey: DIGEST|PLAN|WRITE|RETRY). */
+  /** params for a pipeline stage with the stage estimate and reasoning_effort (stageKey: DIGEST|PLAN|WRITE|RETRY). */
   async tunedFor(model: string, stageKey: string, s: KbEffectiveSettings, stable: string | null, variable: string): Promise<JsonObject> {
     return this.tuned(model, stageKey, s.maxTokens(stageKey), s.reasoningEffort(stageKey), stable, variable);
   }
@@ -67,8 +61,15 @@ export class KbPayloads {
   async tuned(model: string, stageKey: string, maxTokens: number, effort: string | null, stable: string | null, variable: string): Promise<JsonObject> {
     const m = this.models == null ? null : await this.models.findById(model);
     const reasoning = m != null && m.supportsReasoningEffort;
-    if (reasoning) maxTokens = withHeadroom(maxTokens, effort, m!.maxOutputTokens);
-    const p = this.params(model, lowerRoot(stageKey), maxTokens, stable, variable);
+    const limit = m?.maxOutputTokens;
+    let output = limit != null && limit > 0 ? limit : UNKNOWN_MODEL_OUTPUT;
+    const p = this.params(model, lowerRoot(stageKey), output, stable, variable);
+    if (m?.contextWindow != null && m.contextWindow > 0) {
+      output = Math.min(output, Math.max(1, m.contextWindow - estimateTokens(p)));
+      p.max_tokens = output;
+    }
+    const estimate = reasoning ? withHeadroom(maxTokens, effort) : maxTokens;
+    p.estimatedOutputTokens = Math.min(output, Math.max(1, estimate));
     if (effort != null && reasoning) p.reasoning_effort = effort;
     return p;
   }

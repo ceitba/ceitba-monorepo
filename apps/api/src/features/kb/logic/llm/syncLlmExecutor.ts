@@ -17,7 +17,7 @@ import { DoQuotaExhaustedError, LlmApiError, type SyncChatClient } from '../exte
 import type { DoQuotaTracker } from '../external/doQuotaTracker';
 import { fromChatCompletion, llmResult, type LlmResult } from '../external/llmOutputParser';
 import { jStrip } from '../javaString';
-import { asInt, asLong, asText, at, canConvertToInt, deepCopy, nodeToString, path, size, type JsonObject, type JsonValue } from '../jsonNode';
+import { asInt, asLong, asText, at, canConvertToInt, nodeToString, path, size, type JsonObject, type JsonValue } from '../jsonNode';
 import { Semaphore } from '../semaphore';
 import { chatBody } from './kbChatPayloads';
 import { isCustom, type KbEndpointRegistry, type Target } from './kbEndpointRegistry';
@@ -45,13 +45,11 @@ export interface Outcome {
   latencyMs: number;
 }
 
-export const MAX_TOKENS_CAP = 32_000;
-
 const modelOf = (line: LlmLine): string => asText(path(line.params, 'model'), '')!;
 
-/** Rough tokens of a request (prompt at ~4 chars/token plus max_tokens). */
+/** Rough tokens of a request (prompt at ~4 chars/token plus expected output). */
 export function estimateTokens(line: LlmLine): number {
-  return Math.trunc(nodeToString(line.params).length / 4) + asLong(path(line.params, 'max_tokens'), 4096);
+  return Math.trunc(nodeToString(line.params).length / 4) + asLong(path(line.params, 'estimatedOutputTokens'), asLong(path(line.params, 'max_tokens'), 4096));
 }
 
 const elapsedMs = (t0: number): number => Math.trunc(performance.now() - t0);
@@ -181,7 +179,7 @@ export class SyncLlmExecutor {
 
   /**
    * Empty/unparseable tool arguments or a cut at max_tokens: retried once
-   * (never more) with double max_tokens (cap 32k), then failed (path gets "+retry").
+   * (never more) with the same model limit, then failed (path gets "+retry").
    */
   async runTracked(line: LlmLine): Promise<Outcome> {
     const started = performance.now();
@@ -189,9 +187,7 @@ export class SyncLlmExecutor {
     const first = await this.attempt(line, attempts);
     let result = first;
     if (!first.ok && startsWithRetryable(first.error)) {
-      const params = deepCopy(line.params) as JsonObject;
-      params.max_tokens = Math.min(MAX_TOKENS_CAP, asInt(path(params, 'max_tokens'), 4096) * 2);
-      const second = await this.attempt({ customId: line.customId, params }, attempts);
+      const second = await this.attempt(line, attempts);
       result = llmResult(
         line.customId,
         second.ok,

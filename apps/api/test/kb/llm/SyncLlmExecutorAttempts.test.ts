@@ -1,6 +1,6 @@
 // Port of apps/api/src/test/java/org/ceitba/api/service/kb/llm/SyncLlmExecutorAttemptsTest.java
 // Each HTTP call is an attempt (own usage, latency, reasoning tokens);
-// max_tokens is doubled at most once; a stop condition abandons queued requests.
+// retries preserve the model limit; a stop condition abandons queued requests.
 import { describe, expect, test } from 'bun:test';
 import type { SyncChatClient } from '../../../src/features/kb/logic/external/llmApi';
 import { asInt, path, readTree, type JsonObject, type JsonValue } from '../../../src/features/kb/logic/jsonNode';
@@ -39,13 +39,13 @@ function client(cuts: number, maxTokensSeen: number[]): SyncChatClient {
 }
 
 describe('SyncLlmExecutorAttemptsTest', () => {
-  test('truncatedAnswerIsRetriedOnceWithDoubleMaxTokensAndEachAttemptTracked', async () => {
+  test('truncatedAnswerIsRetriedOnceAtModelLimitAndEachAttemptTracked', async () => {
     const seen: number[] = [];
     const exec = new SyncLlmExecutor(client(1, seen), kbLlmProperties(null, 'k', 'sync', 4, false));
-    const o = await exec.runTracked({ customId: 'c1', params: params(4000) });
+    const o = await exec.runTracked({ customId: 'c1', params: params(128000) });
     expect(o.result.ok).toBe(true);
     expect(o.result.path).toBe('tool+retry');
-    expect(seen).toEqual([4000, 8000]);
+    expect(seen).toEqual([128000, 128000]);
     expect(o.attempts).toHaveLength(2);
     expect(o.attempts[0]!.tokensOut).toBe(4000);
     expect(o.attempts[0]!.reasoningTokens).toBe(3900);
@@ -53,20 +53,20 @@ describe('SyncLlmExecutorAttemptsTest', () => {
     expect(o.latencyMs).toBeGreaterThanOrEqual(0);
   });
 
-  test('neverDoublesTwice', async () => {
+  test('neverRetriesTwice', async () => {
     const seen: number[] = [];
     const exec = new SyncLlmExecutor(client(5, seen), kbLlmProperties(null, 'k', 'sync', 4, false));
-    const o = await exec.runTracked({ customId: 'c1', params: params(4000) });
+    const o = await exec.runTracked({ customId: 'c1', params: params(128000) });
     expect(o.result.ok).toBe(false);
     expect(o.result.error!.startsWith('TRUNCATED')).toBe(true);
-    expect(seen).toEqual([4000, 8000]);
+    expect(seen).toEqual([128000, 128000]);
   });
 
   test('stopAbandonsQueuedRequests', async () => {
     const seen: number[] = [];
     const exec = new SyncLlmExecutor(client(0, seen), kbLlmProperties(null, 'k', 'sync', 1, false));
     const lines: LlmLine[] = [];
-    for (let i = 0; i < 6; i++) lines.push({ customId: 'c' + i, params: params(4000) });
+    for (let i = 0; i < 6; i++) lines.push({ customId: 'c' + i, params: params(128000) });
     let done = 0;
     await exec.run(lines, () => done++, () => done >= 2);
     expect(done).toBe(2);

@@ -61,11 +61,11 @@ DETECT → DIGEST (batch) → PLAN (batch) → WRITE (batch) → [RETRY (batch, 
    - A file split in chunks where some failed keeps the merged digest of the others, stored under its fingerprint with
      `partial: true` and `failedChunks`; PLAN/WRITE see `partial: true`, and the next run digests the file again
      (a partial digest never counts as "known") and replaces it.
-   - Reasoning models (`supportsReasoningEffort`) get headroom on top of the stage's `maxTokens`, because their
-     thinking counts against `max_tokens`/`max_completion_tokens`: +1000 minimal, +4000 low, +8000 medium (or unset),
-     +16000 high, capped at the sync cap (32000) and the model's `maxOutputTokens`. A TRUNCATED/EMPTY answer is
-     retried once with double `max_tokens` (cap 32000) in sync and in batch (the batch line renames it to
-     `max_completion_tokens` for OpenAI).
+   - All stages and evals request the catalog model’s positive `maxOutputTokens` (32768 when unknown).
+     When the context window is known, subtract the estimated prompt size from it to bound the output.
+     Sync and batch retry empty or truncated answers once at the same limit. Stage `maxTokens` values
+     estimate quota and cost only. Reasoning estimates add 1000 for minimal/none, 4000 for low, 8000 for
+     medium or unset, and 16000 for high, up to the model limit. Cost estimates use half this allowance.
    - Output: JSON via tool use:
      `{ topics: [{ name, aliases, summary, keyPoints, formulas }], materialKind, unitHint, language }`.
    - Multi-chunk files are merged deterministically in code; no LLM merge.
@@ -199,7 +199,7 @@ Every DO response (429s included) updates an in-memory snapshot of its `x-rateli
   the free probe refreshes the snapshot (at most once a minute) and the check repeats. The 429 back-off remains the fallback.
 - **Sync daily tokens (`tokens_per_day`):** `DoChatClient` throws `DoQuotaExhaustedError` at once (no retries), and
   `SyncLlmExecutor` (`src/features/kb/logic/llm/syncLlmExecutor.ts`) also stops before a request when the snapshot (under 30 min old) has fewer daily tokens left than it
-  needs (prompt chars / 4 + `max_tokens`). `KbRunEngine` (`src/features/kb-pipeline/engine.ts`) then pauses instead of failing: unanswered requests stay SUBMITTED
+  needs (prompt chars / 4 + estimated output). `KbRunEngine` (`src/features/kb-pipeline/engine.ts`) then pauses instead of failing: unanswered requests stay SUBMITTED
   without answer (the state a restart resumes from, never FAILED), their job stays open, and the run goes WAITING with the
   reason until +30 min (in memory; the batch poller kicks the run when due; reset headers are 0, so a stale snapshot is
   ignored and a real request re-checks). Batch usage does not count toward `tokens_per_day`.
@@ -312,10 +312,10 @@ In-process, in `test/kb-pipeline/` (`BatchPipelineIT.test.ts`, `SyncPipelineIT.t
   `runId:stage:subject:slug:chunk` key is kept in `kb_run_request.item_key`.
 - **Structured output.** Tools + forced `tool_choice`; with no tool call the content is parsed as JSON, then one
   retry with `response_format: json_object` (tool named in the system prompt). Empty/unparseable tool arguments or
-  `finish_reason=length` are failures, retried once with double `max_tokens` (cap 32k) and counted in
+  `finish_reason=length` are failures, retried once at the same output limit and counted in
   `emptyToolCallRate`.
 - **Reasoning models.** Per-stage `reasoning_effort` (settings `reasoningEffort`) is sent only to catalog models with
-  `supportsReasoningEffort`; `max_tokens` per stage defaults to 4000 / 6000 / 12000 / 12000.
+  `supportsReasoningEffort`; stage estimates default to 4000 / 6000 / 12000 / 12000.
 - **Dry run** stops after PLAN (operations are shown, nothing is written).
 - **Advancing runs:** a run or eval is advanced **as soon as it is created** (`POST /pipeline/runs`, dry runs included,
   `POST /evals`, approve-cost), in the background, one advance per run (`KbRunEngine.kick`), so a long sync stage of one run never delays
@@ -372,8 +372,8 @@ In-process, in `test/kb-pipeline/` (`BatchPipelineIT.test.ts`, `SyncPipelineIT.t
 - **Concurrency:** SYNC stages run up to `KB_SYNC_CONCURRENCY` (default 4) requests at once, across every model of the
   stage (an eval's configurations run their PLAN/WRITE requests together). Each answer is persisted as it arrives
   (restart-safe). Stages are barriers: PLAN starts when every digest is in.
-- **Retries:** an empty/unparseable tool answer or a cut at `max_tokens` is retried once with double `max_tokens`
-  (cap 32k), never more; each HTTP call is its own usage row (`attempt`, `latency_ms`, `reasoning_tokens`).
+- **Retries:** empty, unparseable or truncated answers get one retry at the same limit. Each HTTP call
+  has its own usage row (`attempt`, `latency_ms`, `reasoning_tokens`).
 - **Wall time (GLM, sync, measured on DO):** about 15-17 s for a request producing ~600 output tokens; a digest chunk
   of 8k tokens takes roughly 10-30 s; DO served 4 concurrent requests in about the time of one. Throughput is roughly
   concurrency ÷ average latency.
@@ -409,7 +409,7 @@ dry runs of the earlier Java API died in DIGEST running out of memory when it di
   - BATCH (`collectBatch`): output and error files are downloaded into memory and parsed line by line; results are
     recorded 100 per transaction (idempotent: answered requests are skipped on a retry); the audit copy is stripped of
     `reasoning_content` line by line and stored from memory.
-  - the cost check sums `est_tokens` and `max_tokens` per model in SQL (`pendingEstimate`); leftover/retry handling and
+  - the cost check sums `est_tokens` and `estimatedOutputTokens` (legacy requests use `max_tokens`) per model in SQL (`pendingEstimate`); leftover/retry handling and
     `after()` page by id (DIGEST stored in id order, a file's chunks being consecutive; PLAN/WRITE/RETRY one subject's
     rows at a time).
   - Still per run (not per request): the run's subjects with their inputs/drafts. Bounded by the subject count.

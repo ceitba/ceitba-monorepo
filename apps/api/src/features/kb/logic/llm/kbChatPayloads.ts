@@ -80,6 +80,7 @@ export function batchLine(customId: string, params: JsonValue, provider: string 
   } else {
     const p = deepCopy(params);
     if (isObject(p)) {
+      delete p.estimatedOutputTokens;
       delete p.reasoning_effort; // not an Anthropic Messages field
       if (batchModelId != null) p.model = batchModelId;
     }

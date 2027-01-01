@@ -177,7 +177,7 @@ export class KbCostService {
     return inTx(this.db, () => usage.sumCostSince(since));
   }
 
-  /** Rough cost of requests before submitting them: input tokens plus half of max_tokens as output. */
+  /** Rough cost of requests before submitting them: input tokens plus half the stage allowance as output. */
   async estimate(model: string, mode: string, inputTokens: number, maxOutputTokens: number): Promise<Dec> {
     return cost(await this.models.findById(model), mode, inputTokens, 0, Math.trunc(maxOutputTokens / 2));
   }
