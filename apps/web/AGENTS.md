@@ -53,7 +53,7 @@ Lint and build don't see these, and they are what reviews keep finding. Go throu
    previous, else the heading or `#main-content`. This includes removing the last item, and the failure path
    (`docs/EDITORIAL_UI_SYSTEM.md` §10 "Focus after an action").
 2. **Undo**: do the action twice, then press the *first* toast's "Deshacer". It must not overwrite the second change:
-   dismiss the older toast, or check that the value is still the one you left (§10 "Undo").
+   dismiss the older toast and check that the current value still matches the one the action left (§10 "Undo").
 3. **Failure**: every block that fetches, secondary ones too, shows `ErrorState` with `onRetry`; `console.error` alone
    hides it (§8).
 

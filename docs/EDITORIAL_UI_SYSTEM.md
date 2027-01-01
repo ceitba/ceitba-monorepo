@@ -643,11 +643,12 @@ happens whenever an action removes its own button (deleting a row, deciding
 an item of a queue) and with every `loading` button, because `loading`
 disables it. Mouse testing never shows it.
 
-After the update is on screen, put focus on, in this order: the same control
-of the next item, of the previous one, or, when none is left, the list's
-heading or `#main-content` (`tabIndex={-1}`). If the request fails and the
-control was disabled meanwhile, give it the focus back. Move focus only if it
-was on that control or already fell to `<body>`, never away from something
+After the update renders, restore focus to the original control if it is
+still present and enabled, whether the request succeeded or failed. Otherwise,
+focus the equivalent control on the next item, then the previous item if needed.
+If neither is available, focus the list heading or `#main-content` (`tabIndex={-1}`).
+Only restore focus if the original control had focus and the browser dropped
+it to `<body>`. Never move focus away from something
 the user has moved to. `Modal` restores focus only to an element that still
 exists: when a dialog deletes the row that opened it, this rule applies too.
 
