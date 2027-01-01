@@ -24,7 +24,7 @@ and require the STAFF role.
 | `retryRejected` | `KB_RETRY_REJECTED` | |
 | `subjectOverrides` | `{}` | `{ "<subjectId>": { modelWrite?, modelPlan?, paused?: bool } }` |
 | `reasoningEffort` | `{digest: low, plan: low, write: medium, retry: medium}` | §8 |
-| `maxTokens` | `{digest: 4000, plan: 6000, write: 12000, retry: 12000}` | 256..32000 each |
+| `maxTokens` | `{digest: 4000, plan: 6000, write: 12000, retry: 12000}` | 256..32000 each. Stage estimates for quota and cost only |
 | `autoRefreshPrices` | `true` | refresh prices from DO's catalog (`POST /models/sync`) right before each scheduled run |
 
 Endpoints:
@@ -148,7 +148,7 @@ URL. Revisit if endpoint management is ever opened to non-STAFF roles.
 ## 3. Cost analytics
 
 - Every HTTP call records `model, mode, stage, subjectId, inputTokens, cachedInputTokens, outputTokens, costUsd` in
-  `wiki.kb_llm_usage`, plus `attempt` (1-based within the request: the json_object fallback and the doubled-max_tokens
+  `wiki.kb_llm_usage`, plus `attempt` (1-based within the request: the json_object fallback and the empty or truncated answer
   retry are separate rows), `latency_ms` (sync) and `reasoning_tokens` (when the API reports
   `completion_tokens_details.reasoning_tokens`). Aggregate queries run over it.
 - `GET /costs?from&to&groupBy=week|model|stage|subject` returns rows of `{ key, inputTokens, cachedInputTokens, outputTokens, costUsd, requests }`.

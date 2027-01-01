@@ -247,16 +247,16 @@ export const requests = {
     return session().update(sql`UPDATE wiki.kb_run_request SET status = 'FAILED', error = ${error}
       WHERE batch_job_id = ${jobId}::uuid AND status = 'SUBMITTED'`);
   },
-  /** [model, sum(est_tokens), sum(max_tokens)] of a stage's PENDING requests. */
+  /** [model, sum(est_tokens), sum(output estimates)] of a stage's PENDING requests. */
   async pendingEstimate(runId: string, stage: string): Promise<[string, number, number][]> {
     const rows = await session().query<Row>(sql`SELECT model, COALESCE(SUM(est_tokens), 0) AS est,
-      COALESCE(SUM(COALESCE(CAST(params ->> 'max_tokens' AS bigint), 4096)), 0) AS max
+      COALESCE(SUM(COALESCE(CAST(params ->> 'estimatedOutputTokens' AS bigint), CAST(params ->> 'max_tokens' AS bigint), 4096)), 0) AS max
       FROM wiki.kb_run_request WHERE run_id = ${runId}::uuid AND stage = ${stage} AND status = 'PENDING' GROUP BY model`);
     return rows.map((r) => [String(r.model), num(r.est), num(r.max)]);
   },
   async estimateOf(customIds: readonly string[]): Promise<[string, number, number][]> {
     const rows = await session().query<Row>(sql`SELECT model, COALESCE(SUM(est_tokens), 0) AS est,
-      COALESCE(SUM(COALESCE(CAST(params ->> 'max_tokens' AS bigint), 4096)), 0) AS max
+      COALESCE(SUM(COALESCE(CAST(params ->> 'estimatedOutputTokens' AS bigint), CAST(params ->> 'max_tokens' AS bigint), 4096)), 0) AS max
       FROM wiki.kb_run_request WHERE custom_id = ${anyOf(customIds)} GROUP BY model`);
     return rows.map((r) => [String(r.model), num(r.est), num(r.max)]);
   },
