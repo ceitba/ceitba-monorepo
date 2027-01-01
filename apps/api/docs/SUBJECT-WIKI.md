@@ -135,7 +135,9 @@ embedding call; `501` when no embedding server is configured). It returns
   `JobLock`, `DEPLOY.md`): a page is pending when it has no chunks for its current `revision` and the configured
   model. Imports and pipeline runs only bump `revision`; the
   next sweep sends only the chunks whose text (`content`) has no row for that page and model to the embedding server,
-  copies the stored vectors of the rest, and replaces the page's rows in one transaction (the HTTP call runs
+  one chunk per request (`KB_EMBEDDING_BATCH_SIZE`, default 1: a search made during a sweep waits for the request in
+  flight, and bigger batches don't make the sweep faster on the self-hosted server), copies the stored vectors of the
+  rest, and replaces the page's rows in one transaction (the HTTP call runs
   outside it, and a page edited meanwhile is left for the next sweep). A new wikilink that leaves the text as it was
   therefore costs no embedding call. Rows of `HIDDEN`/`REMOVED` pages stay; searches only return
   `PUBLISHED` pages, and a restored page needs no new vectors. Until the sweep reaches an edited page, searches
