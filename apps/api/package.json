@@ -9,7 +9,7 @@
     "start": "bun src/main.ts",
     "build": "tsc -p tsconfig.json",
     "lint": "tsc -p tsconfig.json",
-    "test": "bun test ./test",
+    "test": "bun test/run.ts",
     "test:contract": "bun contract/run.ts",
     "contract:coverage": "bun contract/coverage.ts",
     "contract:diff": "bun contract/diff.ts",
