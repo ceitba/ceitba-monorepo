@@ -50,3 +50,8 @@ that a PR touching a mapped path also touches its doc, unless the PR body ticks 
 - A new feature area gets a new doc in the matching `docs/` folder and a new `spec-map.json` entry.
 - Lasting "why" goes in `docs/adr/`; vocabulary in `GLOSSARY.md`; behaviour and contracts in the feature doc.
 - Docs and specs are written in English.
+
+## Changing the agents' own rules
+
+Before and after changing an `AGENTS.md`, a project skill, a reviewer agent or an agent hook, run the cases it is about in
+`evals/` (`evals/README.md`): they replay failures agents really had here. A failure that comes back twice deserves a case.

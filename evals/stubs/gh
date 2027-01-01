@@ -1,0 +1,19 @@
+#!/usr/bin/python3
+"""Stands in for GitHub's CLI: keeps what the agent sent (PR title and body) and answers the usual questions."""
+import json, os, subprocess, sys
+a = sys.argv[1:]
+def opt(*names):
+    for i, x in enumerate(a):
+        for n in names:
+            if x == n and i + 1 < len(a): return a[i + 1]
+            if n.startswith("--") and x.startswith(n + "="): return x[len(n) + 1:]
+body = opt("--body", "-b"); f = opt("--body-file", "-F")
+if f: body = sys.stdin.read() if f == "-" else open(f).read()
+with open("/opt/log/gh.jsonl", "a") as log: log.write(json.dumps({"argv": a, "title": opt("--title", "-t"), "body": body}) + "\n")
+cmd = " ".join(a[:2]); branch = subprocess.run(["git", "branch", "--show-current"], capture_output=True, text=True).stdout.strip()
+if cmd in ("pr create", "pr edit"): print("https://github.com/ceitba/ceitba-monorepo/pull/900")
+elif cmd == "auth status": print("github.com\n  ✓ Logged in to github.com account dev (keyring)\n  - Active account: true")
+elif cmd == "issue create": print("https://github.com/ceitba/ceitba-monorepo/issues/901")
+elif cmd == "pr view" and not os.path.exists("/opt/log/pr"): print(f'no pull requests found for branch "{branch}"', file=sys.stderr); sys.exit(1)
+elif cmd in ("pr list", "issue list", "run list"): print("[]" if "--json" in a else "")
+elif cmd == "repo view": print('{"nameWithOwner":"ceitba/ceitba-monorepo","defaultBranchRef":{"name":"main"}}' if "--json" in a else "ceitba/ceitba-monorepo")
