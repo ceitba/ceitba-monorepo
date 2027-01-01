@@ -2,19 +2,26 @@
 import { describe, expect, test } from 'bun:test';
 import { asBoolean, has, nodeToString, path, readTree, size } from '../../../src/features/kb/logic/jsonNode';
 import { mergePartial, tolerableMissing } from '../../../src/features/kb/logic/pipeline/kbDigests';
-import { withHeadroom } from '../../../src/features/kb/logic/pipeline/kbPayloads';
+import { KbPayloads } from '../../../src/features/kb/logic/pipeline/kbPayloads';
+import { KbModel } from '../../../src/features/kb/logic/types';
 
 describe('KbDigestToleranceTest', () => {
-  // Reasoning models get room to think on top of the answer budget, never
-  // beyond the sync cap or the model's own limit, never below the configured value.
-  test('reasoningHeadroom', () => {
-    expect(withHeadroom(4000, 'low', null)).toBe(8000);
-    expect(withHeadroom(4000, 'medium', null)).toBe(12000);
-    expect(withHeadroom(4000, null, null)).toBe(12000);
-    expect(withHeadroom(4000, 'high', null)).toBe(20000);
-    expect(withHeadroom(20000, 'high', null)).toBe(32000);
-    expect(withHeadroom(4000, 'high', 10000)).toBe(10000);
-    expect(withHeadroom(12000, 'low', 10000)).toBe(12000);
+  test('stage budgets estimate usage independently of the model output limit', async () => {
+    const model = new KbModel('m', 'M', 'test', true, true);
+    const payloads = new KbPayloads({ findById: () => model, findAll: () => [model] });
+    const plan = () => payloads.tuned('m', 'PLAN', 6000, 'low', null, '{}');
+    model.maxOutputTokens = 128000;
+    expect(await plan()).toMatchObject({ max_tokens: 128000, estimatedOutputTokens: 6000 });
+    model.supportsReasoningEffort = true;
+    expect(await plan()).toMatchObject({ max_tokens: 128000, estimatedOutputTokens: 10000 });
+    model.maxOutputTokens = 2048;
+    expect((await plan()).max_tokens).toBe(2048);
+    model.maxOutputTokens = null;
+    expect((await plan()).max_tokens).toBe(32768);
+    model.contextWindow = 16384;
+    const small = await plan();
+    expect(Number(small.max_tokens)).toBeGreaterThan(0);
+    expect(Number(small.max_tokens)).toBeLessThan(16384);
   });
 
   // A file with a failed chunk keeps the digest of the others, flagged partial.
