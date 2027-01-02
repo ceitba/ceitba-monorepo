@@ -1,5 +1,7 @@
 // Formatting helpers for the "Wiki IA" admin views.
 
+import type { TFunction } from 'i18next'
+
 export function usd(n: number | null | undefined, digits?: number): string {
   if (n == null || Number.isNaN(n)) return '—'
   // Sub-cent amounts (probes, small runs) keep 4 decimals so they don't
@@ -44,14 +46,14 @@ export function range(low: number | null | undefined, high: number | null | unde
 }
 
 // "según las últimas N ejecuciones" / "estimado por el volumen de apuntes".
-export function basisText(basis: string | null | undefined, runs: number | null | undefined, t: (k: string, o?: Record<string, unknown>) => string): string {
+export function basisText(basis: string | null | undefined, runs: number | null | undefined, t: TFunction): string {
   if (basis === 'history') return t('manage.wikiAi.forecast.basis.history', { count: runs ?? 0 })
   if (basis === 'corpus') return t('manage.wikiAi.forecast.basis.corpus')
   if (basis === 'blend') return t('manage.wikiAi.forecast.basis.blend', { count: runs ?? 0 })
   return ''
 }
 
-export function ago(iso: string | null | undefined, now: number, t: (k: string, o?: Record<string, unknown>) => string): string {
+export function ago(iso: string | null | undefined, now: number, t: TFunction): string {
   if (!iso) return '—'
   const s = Math.max(0, Math.round((now - new Date(iso).getTime()) / 1000))
   if (s < 60) return t('manage.wikiAi.progress.agoSec', { n: s })
