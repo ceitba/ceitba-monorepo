@@ -71,7 +71,7 @@ export default defineSection('kb', schema, ({ env }) => ({
     documentTemplate: env.str('KB_EMBEDDING_DOCUMENT_TEMPLATE', ''),
     useFake: env.bool('KB_EMBEDDING_USE_FAKE', env.bool('KB_LLM_USE_FAKE', false)),
     intervalMs: env.duration('KB_EMBEDDING_INTERVAL', 'PT5M'),
-    batchSize: env.int('KB_EMBEDDING_BATCH_SIZE', 16),
+    batchSize: env.int('KB_EMBEDDING_BATCH_SIZE', 1),   // a search waits for the request in flight
     requestTimeoutMs: env.duration('KB_EMBEDDING_REQUEST_TIMEOUT', 'PT2M'),
   },
   secretsKey: env.str('KB_SECRETS_KEY', ''),

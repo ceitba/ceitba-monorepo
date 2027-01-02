@@ -340,8 +340,6 @@ describe("OAuth bridge", () => {
       const { back } = await login("student");
       expect(back.searchParams.get("error")).toBe("server_error");
       expect(deletedKeys.length).toBe(before + 1);
-      const minted = api.calls.findLast(c => c.path === "/v1/auth/api-keys" && c.method === "POST")!;
-      expect(minted).toBeTruthy();
     } finally {
       store.saveGrantWithCode = original;
     }

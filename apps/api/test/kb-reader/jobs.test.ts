@@ -3,7 +3,6 @@
 // keeps readiness down until the startup hooks return: test/jobs/lifecycle.test.ts).
 import { describe, expect, test } from 'bun:test';
 import { Availability } from '../../src/deps';
-import { JOBS } from '../../src/jobs/joblock';
 import { featureJobs } from '../../src/jobs/scheduler';
 import jobs from '../../src/features/kb-reader/jobs';
 import { silentLogger } from '../../src/infra/logger';
@@ -27,8 +26,6 @@ describe('kb-reader jobs', () => {
       ['KbRelationJob#run', 'KB_RELATIONS', { cron: '0 30 4 * * *' }, true],
       ['KbEmbeddingJob#run', 'KB_EMBEDDINGS', { fixedDelayMs: 300_000, initialDelayMs: 60_000 }, true],
     ]);
-    expect(JOBS.KB_RELATIONS.id).toBe(4);
-    expect(JOBS.KB_EMBEDDINGS.id).toBe(5);
 
     // Discovery does no work; the startup run (ApplicationReadyEvent) is a hook, under the same lock.
     expect(locks).toEqual([]);

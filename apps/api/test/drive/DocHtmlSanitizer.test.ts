@@ -40,9 +40,6 @@ describe('DocHtmlSanitizerTest', () => {
   });
 });
 
-/** Also modulo inter-tag whitespace (kept from when the port printed compactly). */
-const compact = (s: string) => s.replace(/>\s+</g, '><').replace(/^\s+|\s+$/g, '').replace(/\n\s*/g, ' ');
-
 describe('interop: DocHtmlSanitizer against jsoup', () => {
   test('unwrapGoogleRedirect matrix', () => {
     for (const [href, expected] of INTEROP.unwrap) {
@@ -59,7 +56,6 @@ describe('interop: DocHtmlSanitizer against jsoup', () => {
     test(`sanitize(raw) ${c.name}: byte-identical html, same text`, () => {
       const r = sanitizeDocHtml(c.raw, new Map([['images/image1.png', 'image1.png']]), '/assets/');
       expect(r.html).toBe(c.rawHtml); // byte-identical to jsoup (pretty-print whitespace included)
-      expect(compact(r.html)).toBe(compact(c.rawHtml));
       expect(r.text).toBe(c.rawText);
     });
   }

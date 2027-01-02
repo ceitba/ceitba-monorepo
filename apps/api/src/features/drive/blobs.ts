@@ -24,23 +24,24 @@ export function blobPrefix(driveId: string, fingerprint: string): string {
   return `drive/${driveId.replace(/[^A-Za-z0-9_-]/g, '_')}/${blobHash(fingerprint)}/`;
 }
 
-const NONE = '00000000-0000-0000-0000-000000000000';
+const DELETE_CONCURRENCY = 4;
 
 /** Keys of `refs` that no row outside `excludedRowIds` still uses. */
 export async function releasable(s: Session, refs: BlobRef[], excludedRowIds: string[]): Promise<string[]> {
-  const excluded = excludedRowIds.length ? [...new Set(excludedRowIds)] : [NONE];
-  const out = new Set<string>();
-  const checked = new Set<string>();
+  const copies = new Map<string, BlobRef>();
   for (const r of refs) {
-    if (r.fingerprint == null || r.keys.length === 0) continue;
-    if (checked.has(`${r.driveId}\n${r.fingerprint}`)) continue;
-    checked.add(`${r.driveId}\n${r.fingerprint}`);
-    const [c] = await s.rows(sql`SELECT count(*)::int AS n FROM wiki.drive_file
-      WHERE drive_id = ${r.driveId} AND content_fingerprint = ${r.fingerprint}
-        AND id NOT IN (${sql.join(excluded.map((i) => sql`${i}::uuid`), sql`, `)})`);
-    if (Number(c!.n) === 0) for (const k of r.keys) out.add(k);
+    const id = `${r.driveId}\n${r.fingerprint}`;
+    if (r.fingerprint != null && r.keys.length > 0 && !copies.has(id)) copies.set(id, r);
   }
-  return [...out];
+  if (copies.size === 0) return [];
+  const list = [...copies.values()];
+  const wanted = JSON.stringify(list.map((r, i) => ({ i, d: r.driveId, f: r.fingerprint })));
+  // The query names the copies nobody uses, not the used ones: a copy it does not name is kept.
+  const free = await s.rows(sql`SELECT w.i FROM jsonb_to_recordset(CAST(${wanted}::text AS jsonb)) AS w(i int, d text, f text)
+    WHERE NOT EXISTS (SELECT 1 FROM wiki.drive_file x WHERE x.drive_id = w.d AND x.content_fingerprint = w.f
+      AND x.id <> ALL(${`{${excludedRowIds.join(',')}}`}::uuid[]))
+    ORDER BY w.i`);
+  return [...new Set(free.flatMap((r) => list[Number(r.i)]!.keys))];
 }
 
 export class DriveJanitor {
@@ -55,12 +56,16 @@ export class DriveJanitor {
   }
 
   async deleteNow(keys: string[]): Promise<void> {
-    for (const key of keys) {
-      try {
-        await this.storage.delete(key);
-      } catch (e) {
-        this.log.warn({ key, err: (e as Error).message }, 'Drive sync: could not delete stored object');
+    const queue = keys.values(); // shared by the workers
+    const worker = async () => {
+      for (const key of queue) {
+        try {
+          await this.storage.delete(key);
+        } catch (e) {
+          this.log.warn({ key, err: (e as Error).message }, 'Drive sync: could not delete stored object');
+        }
       }
-    }
+    };
+    await Promise.all(Array.from({ length: DELETE_CONCURRENCY }, worker));
   }
 }

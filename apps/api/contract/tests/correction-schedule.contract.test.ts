@@ -262,6 +262,8 @@ describe('ScheduleCorrectionIT', () => {
     expect((await vote(student(6), id, 'CONFIRM')).status).toBe('PENDING');
     expect(await statusOf(id)).toBe('PENDING');
     expect((await vote(student(7), id, 'CONFIRM')).status).toBe('APPLIED');
+    // Also waits for the push, so it can't land in the next test's count.
+    expect(await appliedPushEvents()).toBe(1);
   });
 
   test('secondCorrectionReachingTheThresholdSupersedesTheAppliedOne', async () => {

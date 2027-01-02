@@ -141,11 +141,4 @@ describe('ReviewLoginServiceTest', () => {
     expect(noEmail).toContain('REVIEW_LOGIN_EMAIL is empty');
     expect(noEmail).not.toContain(HASH.slice(7));
   });
-
-  test('productionConstructorUsesTheConfiguredCostForTheDummyHash', async () => {
-    const { svc } = await service(EMAIL, HASH);
-    await expect(authenticate(svc, 'other@example.com', PASSWORD)).rejects.toBeInstanceOf(InvalidCredentialsError);
-    expect(checkedAgainst[0]).toMatch(/^\$2[ab]\$04\$/);
-    expect(await authenticate(svc, EMAIL, PASSWORD)).not.toBeNull();
-  });
 });

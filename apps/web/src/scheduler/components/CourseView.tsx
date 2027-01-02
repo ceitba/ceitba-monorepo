@@ -1,4 +1,4 @@
-import React, { useState } from "react"
+import React, { useCallback, useLayoutEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import SearchBox from "./SearchBox"
 import { type Subject } from "../hooks/useSubjects"
@@ -157,6 +157,14 @@ const CourseView: React.FC<CourseViewProps> = ({
     onCommissionSelect(subject)
   }
 
+  // Same function on every render, so the memoized cards skip redrawing, but it
+  // always runs the latest handler.
+  const latestSubjectSelect = useRef(handleSubjectSelect)
+  useLayoutEffect(() => {
+    latestSubjectSelect.current = handleSubjectSelect
+  })
+  const handleCourseClick = useCallback((subject: Subject) => latestSubjectSelect.current(subject), [])
+
   if (loading) return <CourseViewSkeleton />
 
   if (error) {
@@ -194,7 +202,7 @@ const CourseView: React.FC<CourseViewProps> = ({
           <AvailableCoursesList
             courses={sortedSubjectsByYear}
             selectedCourses={selectedCourses}
-            onCourseClick={handleSubjectSelect}
+            onCourseClick={handleCourseClick}
             isExchange={isExchange}
           />
         </div>
@@ -246,7 +254,7 @@ const CourseView: React.FC<CourseViewProps> = ({
           <AvailableCoursesList
             courses={sortedSubjectsByYear}
             selectedCourses={selectedCourses}
-            onCourseClick={handleSubjectSelect}
+            onCourseClick={handleCourseClick}
             isExchange={isExchange}
           />
         </div>

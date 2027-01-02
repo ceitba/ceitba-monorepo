@@ -126,11 +126,11 @@ describe('PlanEntryOverridesIT', () => {
     expect(await rows()).toEqual(before);
   });
 
-  test('anUnregisteredPlanStaysLive', async () => {
+  // The route is public: a made-up plan id must not cost a call to ITBA.
+  test('anUnregisteredPlanIs404WithoutAskingItba', async () => {
     itba.stubPlanBody('Y-UNREG', plan({ name: 'Algoritmos', code: '93.12', credits: '6' }));
-    for (let i = 0; i < 2; i++) expect((await api.get('/v1/subjects?plan=Y-UNREG')).status).toBe(200);
-    expect(itba.requests.length).toBe(2);
-    expect((await api.db`SELECT count(*)::int AS n FROM public.plan_entry WHERE plan_id = 'Y-UNREG'`)[0]!.n).toBe(0);
+    expect((await api.get('/v1/subjects?plan=Y-UNREG')).status).toBe(404);
+    expect(itba.requests).toEqual([]);
   });
 
   test('aBackfilledPlanIsServedFromTheDatabaseWhenItbaFails', async () => {

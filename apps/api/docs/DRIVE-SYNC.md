@@ -122,6 +122,10 @@ Sources show the year the material was made, not their last update (notes and TP
   disconnect, block or account deletion during a running sync is never undone; objects uploaded for a row that
   vanished meanwhile are deleted. An unexpected error fails only its source (counted towards `ERROR`); the scheduled
   run carries on and the 30-day purge always runs.
+- A file's stored HTML and text are never loaded with the row: a source can have thousands of files, and all their
+  text at once does not fit in the API's memory. A walk or an edit reads only metadata; the content is read one file
+  at a time where it is needed (`Session.contentOf`). The stored content, its fingerprint and its object keys are
+  written together, and only when the file got new content, so an edit never overwrites what a sync stored.
 - Requested syncs (register, `POST .../sync`, staff reprocess) run on their own in-process queue, 2 at a time with at
   most 500 waiting (`DriveSyncTrigger` in `src/features/drive/sync.ts`), apart from the other background work; when
   the queue is full the request is left to the scheduled run.

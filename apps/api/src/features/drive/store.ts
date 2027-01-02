@@ -14,7 +14,7 @@ import { byReference, needsFetch, REF } from './logic/driveSyncRules';
 import type { DriveFileKind } from './logic/types';
 import {
   applyHiddenDefault, communitySource, hasContent, isCommunity, isRemovedFromDrive, markIncomplete, newDriveFile, newWalk,
-  setContent, startWalk, type DriveFile, type DriveSource, type DriveSourceStatus,
+  setContent, startWalk, type DriveFile, type DriveSource, type DriveSourceStatus, type FileContent,
 } from './model';
 import type { DriveSyncProps } from './props';
 import type { DriveRecalculator } from './recalculator';
@@ -245,7 +245,8 @@ export class DriveSyncStore {
     f.driveCreatedAt = live.driveCreatedAt;
     applyHiddenDefault(f);
     if (f.subjectId == null) f.subjectId = live.subjectId;
-    if (!hasContent(f) && hasContent(live)) copyContent(live, f);
+    const content = !hasContent(f) && hasContent(live) ? await s.contentOfCopy(live) : null;
+    if (content) copyContent(live, content, f); // else the next sync fetches it
     const dropped = refOf(live);
     const droppedId = live.id;
     await kbTakedown(this.deps).forgetFiles(s, this.janitor, [droppedId]);
@@ -291,7 +292,8 @@ export class DriveSyncStore {
   previousContent(fileId: string): Promise<PreviousContent | null> {
     return inSession(this.db, async (s) => {
       const f = await s.fileById(fileId);
-      return f ? { fingerprint: f.contentFingerprint, text: f.textContent, byReference: f.byReference } : null;
+      const content = f && (await s.contentOfCopy(f));
+      return content ? { fingerprint: f.contentFingerprint, text: content.text, byReference: f.byReference } : null;
     }, { readOnly: true });
   }
 
@@ -311,9 +313,10 @@ export class DriveSyncStore {
   /** Shares another row's stored copy of the same content; false when no row holds it. */
   private async reuseContent(s: Session, f: DriveFile, fingerprint: string): Promise<boolean> {
     const holder = (await this.contentHolders(s, f.driveId, fingerprint, f.id))[0];
-    if (!holder) return false;
+    const content = holder && (await s.contentOfCopy(holder));
+    if (!content) return false;
     const old = refOf(f);
-    copyContent(holder, f);
+    copyContent(holder, content, f);
     if (old.fingerprint !== fingerprint) this.janitor.deleteAfterCommit(s, await releasable(s, [old], []));
     return true;
   }
@@ -491,12 +494,12 @@ function applyMetadata(f: DriveFile, w: WalkedItem, ownerEmail: string | null, c
 }
 
 /** The stored HTML points its images at /files/<row id>/assets/: rewritten for the receiving row. */
-export function copyContent(from: DriveFile, to: DriveFile): void {
-  const html = from.htmlContent == null ? null
-    : from.htmlContent.replaceAll(`/api/v1/wiki/files/${from.id}/assets/`, `/api/v1/wiki/files/${to.id}/assets/`);
+export function copyContent(from: DriveFile, content: FileContent, to: DriveFile): void {
+  const html = content.html == null ? null
+    : content.html.replaceAll(`/api/v1/wiki/files/${from.id}/assets/`, `/api/v1/wiki/files/${to.id}/assets/`);
   setContent(to, {
     version: from.contentVersion, fingerprint: from.contentFingerprint, html, pdfKey: from.pdfKey, originalKey: from.originalKey,
-    originalContentType: from.originalContentType, assetPrefix: from.assetPrefix, assetNames: from.assetNames, text: from.textContent,
+    originalContentType: from.originalContentType, assetPrefix: from.assetPrefix, assetNames: from.assetNames, text: content.text,
     metadataOnly: from.metadataOnly,
   });
   to.byReference = from.byReference;

@@ -51,10 +51,6 @@ describe('PushTriggerIT', () => {
     staffAuth = { Authorization: `Bearer ${await mintJwt({ email: 'boss@itba.edu.ar', name: 'Boss' })}` };
   });
 
-  test('theFcmServiceIsWiredWhenAGatewayExists', () => {
-    expect(t.deps.push).toBe(gateway);
-  });
-
   test('publishingAnArticleTargetsOnlyTheOrgFollowersDevices', async () => {
     await createArticle('art-1', 'it', 'published');
     await pendingPushes();

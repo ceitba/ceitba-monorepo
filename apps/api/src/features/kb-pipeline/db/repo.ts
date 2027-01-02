@@ -133,6 +133,12 @@ export const runSubjects = {
     return hydrate(await session().query<Row>(sql`SELECT ${RUN_SUBJECT_COLUMNS} FROM wiki.kb_run_subject
       WHERE run_id = ${runId}::uuid ORDER BY priority DESC, subject_id ASC`), runSubjectMapper, runSubjectOf);
   },
+  /** [status, subjects] of a run, without loading the rows (their drafts and inputs are large). */
+  async countsByStatus(runId: string): Promise<[string, number][]> {
+    const rows = await session().query<Row>(sql`SELECT status, count(*) AS n FROM wiki.kb_run_subject
+      WHERE run_id = ${runId}::uuid GROUP BY status`);
+    return rows.map((r) => [String(r.status), num(r.n)]);
+  },
   async findById(runId: string, subjectId: string): Promise<KbRunSubject | null> {
     const s = session();
     const m = s.find(runSubjectMapper, `${runId}|${subjectId}`);
@@ -176,11 +182,8 @@ export const requests = {
     return out;
   },
   async saveAll(list: KbRunRequest[]): Promise<void> {
-    const s = session();
-    for (const r of list) {
-      if (r.createdAt == null) r.createdAt = jvmNow();
-      await s.persist(requestMapper, r);
-    }
+    for (const r of list) if (r.createdAt == null) r.createdAt = jvmNow();
+    await session().persistAll(requestMapper, list);
   },
   async detach(list: KbRunRequest[]): Promise<void> {
     const s = session();
@@ -244,16 +247,16 @@ export const requests = {
     return session().update(sql`UPDATE wiki.kb_run_request SET status = 'FAILED', error = ${error}
       WHERE batch_job_id = ${jobId}::uuid AND status = 'SUBMITTED'`);
   },
-  /** [model, sum(est_tokens), sum(max_tokens)] of a stage's PENDING requests. */
+  /** [model, sum(est_tokens), sum(output estimates)] of a stage's PENDING requests. */
   async pendingEstimate(runId: string, stage: string): Promise<[string, number, number][]> {
     const rows = await session().query<Row>(sql`SELECT model, COALESCE(SUM(est_tokens), 0) AS est,
-      COALESCE(SUM(COALESCE(CAST(params ->> 'max_tokens' AS bigint), 4096)), 0) AS max
+      COALESCE(SUM(COALESCE(CAST(params ->> 'estimatedOutputTokens' AS bigint), CAST(params ->> 'max_tokens' AS bigint), 4096)), 0) AS max
       FROM wiki.kb_run_request WHERE run_id = ${runId}::uuid AND stage = ${stage} AND status = 'PENDING' GROUP BY model`);
     return rows.map((r) => [String(r.model), num(r.est), num(r.max)]);
   },
   async estimateOf(customIds: readonly string[]): Promise<[string, number, number][]> {
     const rows = await session().query<Row>(sql`SELECT model, COALESCE(SUM(est_tokens), 0) AS est,
-      COALESCE(SUM(COALESCE(CAST(params ->> 'max_tokens' AS bigint), 4096)), 0) AS max
+      COALESCE(SUM(COALESCE(CAST(params ->> 'estimatedOutputTokens' AS bigint), CAST(params ->> 'max_tokens' AS bigint), 4096)), 0) AS max
       FROM wiki.kb_run_request WHERE custom_id = ${anyOf(customIds)} GROUP BY model`);
     return rows.map((r) => [String(r.model), num(r.est), num(r.max)]);
   },

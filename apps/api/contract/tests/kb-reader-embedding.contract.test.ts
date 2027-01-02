@@ -87,6 +87,7 @@ describe('KbEmbeddingIT', () => {
       expect(r.json.results[0].slug).toBe('valor-actual-neto');
       expect(r.json.results[0].subjectId).toBe('61.12');
       expect(r.json.results[0].content).not.toBe('');
+      expect(r.text).toMatch(/"score":0\.\d+[,}]/);
       r = await api.get('/v1/wiki/kb/search', { as: reader, query: { q: 'bien de uso', subjectId: '81.07' } });
       expect(r.status).toBe(200);
       expect(r.json.results[0].subjectId).toBe('81.07');

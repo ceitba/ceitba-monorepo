@@ -1,13 +1,8 @@
 // Port of apps/api/src/test/java/org/ceitba/api/service/push/PushMessageTest.java
 import { describe, expect, test } from 'bun:test';
-import { pushForResource, pushMessage, PushMessageError } from '../../src/features/push/logic/pushMessage';
+import { pushMessage, PushMessageError } from '../../src/features/push/logic/pushMessage';
 
 describe('PushMessageTest', () => {
-  test('forResourceCarriesTypeAndId', () => {
-    const m = pushForResource('CEITBA', 'Hola', 'article', 'a1');
-    expect(m.data).toEqual({ type: 'article', id: 'a1' });
-  });
-
   test('titleAndBodyAreRequired', () => {
     expect(() => pushMessage(' ', 'b', null)).toThrow(PushMessageError);
     expect(() => pushMessage('t', null, null)).toThrow(PushMessageError);

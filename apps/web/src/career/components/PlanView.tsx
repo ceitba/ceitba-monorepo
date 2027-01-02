@@ -1,35 +1,35 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { computeCareerView, type CareerColumn, type PlanEntryInput, type ProgressInput, type ProgressStatus, type RequirementInput } from '@ceitba/career-core'
+import { computeCareerView, type CareerColumn, type ProgressInput, type ProgressStatus } from '@ceitba/career-core'
 import { Alert, Button, ConfirmDialog, EmptyState, ErrorState, LoadingRegion, Skeleton, ToggleGroup, toast } from '@/components/ui'
 import { startGoogleSignIn } from '@/store/authStore'
-import { fetchPlanEntries, fetchPlanRequirements } from '../api/plans'
+import type { PlanData } from '../api/plans'
 import type { ProgressItem } from '../api/progress'
+import type { LoadPlan } from '../hooks/usePlanLoad'
 import type { ChangeWithInfo, ProgressState } from '../hooks/useProgress'
 import { careerPlanPath } from '../paths'
 import { useIsPhone, useViewChoice } from '../hooks/useViewChoice'
 import { todayInArgentina } from '../utils/today'
 import CareerList from './CareerList'
-import CareerMap from './CareerMap'
+import CareerMap, { type MapZoom } from './CareerMap'
 import OutsidePlan from './OutsidePlan'
 import RolloverBanner from './RolloverBanner'
 import SubjectDetail from './SubjectDetail'
 import Summary from './Summary'
-
-interface PlanData { entries: PlanEntryInput[]; requirements: RequirementInput[] }
 
 const sameMark = (a: ProgressItem | undefined, b: ProgressItem | undefined) => (
   a?.status === b?.status && (a?.year ?? null) === (b?.year ?? null) && (a?.period ?? null) === (b?.period ?? null)
 )
 
 // This shows one plan as a map or list, with the student's progress on it and the actions that change it
-export default function PlanView({ planId, signedIn, progress }: { planId: string; signedIn: boolean; progress: ProgressState }) {
+export default function PlanView({ planId, loadPlan, signedIn, progress }: { planId: string; loadPlan: LoadPlan; signedIn: boolean; progress: ProgressState }) {
   const { t } = useTranslation()
   const [data, setData] = useState<PlanData | null>(null)
   const [failed, setFailed] = useState(false)
   const [tick, setTick] = useState(0)
   const phone = useIsPhone()
   const [choice, setChoice] = useViewChoice()
+  const [mapZoom, setMapZoom] = useState<MapZoom>({ zoom: 1, fitted: false })
   const viewMode = phone ? 'list' : choice
   const [openId, setOpenId] = useState<string | null>(null)
   // Outside-plan subjects may have left every plan (so PUT cannot restore them): snapshot the row so ConfirmDialog stays open with busy/error while saving
@@ -39,11 +39,11 @@ export default function PlanView({ planId, signedIn, progress }: { planId: strin
 
   useEffect(() => {
     let cancelled = false
-    Promise.all([fetchPlanEntries(planId), fetchPlanRequirements(planId)])
-      .then(([entries, requirements]) => { if (!cancelled) { setData({ entries, requirements }); setFailed(false) } })
+    loadPlan(planId)
+      .then((plan) => { if (!cancelled) { setData(plan); setFailed(false) } })
       .catch((e) => { console.error(e); if (!cancelled) setFailed(true) })
     return () => { cancelled = true }
-  }, [planId, tick])
+  }, [planId, loadPlan, tick])
 
   // States only mean something once the progress is loaded. Signed out, or while it loads, the plan shows without them
   const showStates = signedIn && progress.items !== null
@@ -196,7 +196,7 @@ export default function PlanView({ planId, signedIn, progress }: { planId: strin
           />
         )}
         {viewMode === 'map'
-          ? <CareerMap view={view} showStates={showStates} onOpen={setOpenId} onMarkColumn={showStates ? (c) => { void markColumn(c) } : undefined} />
+          ? <CareerMap view={view} showStates={showStates} zoomState={mapZoom} onZoomChange={setMapZoom} onOpen={setOpenId} onMarkColumn={showStates ? (c) => { void markColumn(c) } : undefined} />
           : <CareerList view={view} showStates={showStates} onOpen={setOpenId} onMarkColumn={showStates ? (c) => { void markColumn(c) } : undefined} />}
         {showStates && view.outsidePlan.length > 0 && (
           <OutsidePlan

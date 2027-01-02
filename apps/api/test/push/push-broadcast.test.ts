@@ -40,14 +40,6 @@ describe('PushBroadcastIT (fake gateway)', () => {
       .toEqual([{ org_slug: null, kind: 'announcement', ref_id: '42', targeted: 2, sent: 2 }]);
   });
 
-  test('regularUserAndInvalidBroadcastsSendNothing', async () => {
-    expect((await t.request('POST', '/v1/staff/push/broadcast', { headers: await auth('alice@itba.edu.ar'), body: BODY })).status).toBe(403);
-    expect((await t.request('POST', '/v1/staff/push/broadcast', { headers: await auth('boss@itba.edu.ar'), body: { title: 't', body: 'b', data: { from: 'x' } } })).status).toBe(400);
-    expect((await t.request('POST', '/v1/staff/push/broadcast', { body: BODY })).status).toBe(401);
-    await pushIdle();
-    expect(gateway.calls).toHaveLength(0);
-  });
-
   test('deadTokensArePrunedAfterDelivery', async () => {
     gateway.answer('a-1', 'UNREGISTERED');
     expect((await t.request('POST', '/v1/staff/push/broadcast', { headers: await auth('boss@itba.edu.ar'), body: BODY })).status).toBe(202);

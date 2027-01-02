@@ -4,7 +4,7 @@
 
 import { equalsIgnoreCase, jIsBlank, lowerRoot } from './javaString';
 import { Dec, dec } from './decimal';
-import { asBoolean, asInt, asText, at, deepCopy, isObject, path, type JsonValue } from './jsonNode';
+import { asBoolean, asText, at, isObject, path, type JsonValue } from './jsonNode';
 import type { Odt } from './odt';
 import { javaTrim } from '../../../lib/javaCompat';
 
@@ -303,15 +303,6 @@ export class KbRunRequest {
   failed(error: string): void {
     this.status = 'FAILED';
     this.error = error;
-  }
-
-  /** For the resubmission of an empty/truncated answer (batch mode). */
-  doubleMaxTokens(cap: number): void {
-    if (isObject(this.params)) {
-      const copy = deepCopy(this.params);
-      copy.max_tokens = Math.min(cap, asInt(path(this.params, 'max_tokens'), 4096) * 2);
-      this.params = copy;
-    }
   }
 
   /** Asked once more with amended params; the next answer replaces the result, tokens add up. */

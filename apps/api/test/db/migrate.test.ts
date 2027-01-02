@@ -51,7 +51,6 @@ describe('checksums and versions', () => {
   });
 
   test('advisoryLockNumberIsFlywaysOne', () => {
-    expect(javaStringHashCode('"public"."flyway_schema_history"')).toBe(javaStringHashCode('"public"."flyway_schema_history"'));
     expect(flywayLockNumber('public')).toBe(77431708279161n + BigInt(javaStringHashCode('"public"."flyway_schema_history"')));
     // String.hashCode of "abc" is 96354 in Java.
     expect(javaStringHashCode('abc')).toBe(96354);

@@ -16,7 +16,6 @@ function service(nowIso: string) {
   const today = local.slice(0, 10);
   const minute = Number(local.slice(11, 13)) * 60 + Number(local.slice(14, 16));
   return {
-    today,
     availability: (day: string | null, building: string | null, at: string | null, min: number | null) => availability(rows, today, minute, day, building, at, min),
   };
 }
@@ -36,7 +35,6 @@ describe('ClassroomAvailabilityServiceTest', () => {
     expect(r.minMinutes).toBe(60);
     expect(r.openFrom).toBe('08:00');
     expect(r.openUntil).toBe('23:00');
-    expect(svc.today).toBe('2026-09-21');
   });
 
   test('freeWindowsBetweenClassesWithTouchingBoundaries', () => {

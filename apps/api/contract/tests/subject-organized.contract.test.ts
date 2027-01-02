@@ -4,7 +4,7 @@
 // (2026-10-02 ART) becomes `d()`: every date keeps its distance to the real
 // ART today. externalItbaCallRunsOutsideAnyTransaction needs the client inside
 // the process: test/subject/organized-subjects-tx.test.ts.
-import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'bun:test';
 import type { Sql } from 'postgres';
 import { rebase, startMockItba, todayArt } from '../../test/itba/mockItba';
 import { apiKey, bearer, mintJwt, seedCareer, seedPlan, seedUser, TEST_SYNC_KEY, useServer } from '../support';
@@ -27,6 +27,10 @@ const saveCommission = (id: string, code: string, name: string, start: string, e
   commission(api.db, id, code, name, start, end, [['TUESDAY', '08:00', classroom, 'SDT', '11:00']]);
 
 describe('OrganizedSubjectsIT', () => {
+  beforeAll(async () => {
+    await api.db`INSERT INTO public.careers (id, name, updated_at) VALUES ('S', 'Informática', now()) ON CONFLICT DO NOTHING`;
+    await api.db`INSERT INTO public.plan (id, career_id, name, updated_at) VALUES ('S10-Rev23', 'S', 'Plan 2023', now()) ON CONFLICT DO NOTHING`;
+  });
   beforeEach(async () => {
     itba.reset();
     await api.db`DELETE FROM public.commission`;

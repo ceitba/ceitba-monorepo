@@ -127,12 +127,6 @@ describe('MediaUploadServiceTest', () => {
     await svc.signProposalAttachment(BOB, req('image/png', 1));
   });
 
-  test('publicUrl_isTheBucketUrlOfTheKey', () => {
-    const { svc } = setup(10);
-    expect(svc.publicUrl('proposals/x.png')).toBe('https://media.test/proposals/x.png');
-    expect(svc.publicUrl('proposals/legacy/x.jpg')).toBe('https://media.test/proposals/legacy/x.jpg');
-  });
-
   test('unconfiguredStorage_answersNotConfigured', () => {
     const unconfigured = new UnconfiguredObjectStorage();
     expect(unconfigured.publicUrl()).toBeNull();

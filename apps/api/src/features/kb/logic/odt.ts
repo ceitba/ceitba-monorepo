@@ -198,9 +198,12 @@ function parseOffset(s: string): number | null {
   return sign * total;
 }
 
+// Building a formatter is far slower than using one, and this runs once per row read.
+const offsetFormatters = new Map<string, Intl.DateTimeFormat>();
+
 /** The zone's UTC offset (seconds) at an instant, from the platform's tz database. */
 export function zoneOffsetAt(epochSecond: number, zone: string): number {
-  const f = new Intl.DateTimeFormat('en-US', {
+  const f = offsetFormatters.get(zone) ?? new Intl.DateTimeFormat('en-US', {
     timeZone: zone,
     hourCycle: 'h23',
     year: 'numeric',
@@ -210,6 +213,7 @@ export function zoneOffsetAt(epochSecond: number, zone: string): number {
     minute: '2-digit',
     second: '2-digit',
   });
+  offsetFormatters.set(zone, f);
   const p = Object.fromEntries(f.formatToParts(new Date(epochSecond * 1000)).map((x) => [x.type, x.value]));
   const local = Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day), Number(p.hour), Number(p.minute), Number(p.second)) / 1000;
   return local - epochSecond;

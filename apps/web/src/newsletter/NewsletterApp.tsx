@@ -9,8 +9,6 @@ import i18n from './i18nNewsletter'
 import { ADMIN_PATH, MY_ARTICLES_PATH, newsletterPath } from './paths'
 import './newsletter.css'
 import PublicLayout from './layouts/PublicLayout'
-import WriterLayout from './layouts/WriterLayout'
-import AreaAuthGuard from './admin/AreaAuthGuard'
 import { CONTRIBUTIONS_ENABLED } from './config/features'
 
 import ArticlesPage        from './pages/ArticlesPage'
@@ -18,33 +16,22 @@ import ArticleDetailPage   from './pages/ArticleDetailPage'
 import EventsPage          from './pages/EventsPage'
 import OrganizationsPage   from './pages/OrganizationsPage'
 import OrgPortalPage       from './pages/OrgPortalPage'
-
-import MyArticlesPage      from './pages/mine/MyArticlesPage'
-import MyEventsPage        from './pages/mine/MyEventsPage'
-import EventFormPage       from './pages/mine/EventFormPage'
-import OrgProfilePage      from './pages/mine/OrgProfilePage'
-import OrgFollowersPage    from './pages/mine/OrgFollowersPage'
-import OrgMembersPage      from './pages/mine/OrgMembersPage'
-import OrgAnalyticsPage    from './pages/mine/OrgAnalyticsPage'
-import OrgMailPage         from './pages/mine/OrgMailPage'
 import EventDetailPage     from './pages/EventDetailPage'
-import EventAttendeesPage  from './pages/mine/EventAttendeesPage'
 import UnsubscribePage     from './pages/UnsubscribePage'
 import CorrectionVotePage  from './pages/CorrectionVotePage'
+
+// Mis publicaciones: readers never need it.
+const WriterApp = lazy(() => import('./WriterApp'))
 
 // Contributor workflow — still backed by localStorage mocks, so it is hidden
 // behind CONTRIBUTIONS_ENABLED (see config/features.js). Lazy so the mock
 // stores are never loaded while the flag is off.
 const ContributorLayout             = lazy(() => import('./layouts/ContributorLayout'))
 const ContributorAuthGuard          = lazy(() => import('./admin/ContributorAuthGuard'))
-// The article editor bundles TipTap; keep it out of the public chunk.
-const ArticleFormPage               = lazy(() => import('./pages/mine/ArticleFormPage'))
 const ContributorSuggestionsPage    = lazy(() => import('./pages/contributor/ContributorSuggestionsPage'))
 const ContributorSuggestArticlePage = lazy(() => import('./pages/contributor/ContributorSuggestArticlePage'))
 const ContributorSuggestEventPage   = lazy(() => import('./pages/contributor/ContributorSuggestEventPage'))
 const ContributorReviewChangesPage  = lazy(() => import('./pages/contributor/ContributorReviewChangesPage'))
-
-const editor = <Suspense fallback={<PageFallback />}><ArticleFormPage /></Suspense>
 
 // Writing, events and org profiles used to live under /admin, open to every
 // signed-in user; they moved to /mine. Old links (bookmarks, /manage, emails)
@@ -79,29 +66,7 @@ export default function NewsletterApp() {
     <I18nextProvider i18n={i18n} defaultNS="newsletter">
       <Routes>
         {/* ── Mis publicaciones (anyone signed in) ─────── */}
-        <Route
-          path="mine"
-          element={
-            <AreaAuthGuard>
-              <WriterLayout />
-            </AreaAuthGuard>
-          }
-        >
-          <Route index                       element={<Navigate to={MY_ARTICLES_PATH} replace />} />
-          <Route path="articles"             element={<MyArticlesPage />} />
-          <Route path="articles/new"         element={editor} />
-          <Route path="articles/:id/edit"    element={editor} />
-          <Route path="events"               element={<MyEventsPage />} />
-          <Route path="events/new"           element={<EventFormPage />} />
-          <Route path="events/:id/edit"      element={<EventFormPage />} />
-          <Route path="events/:id/attendees" element={<EventAttendeesPage />} />
-          <Route path="org/:slug"            element={<OrgProfilePage />} />
-          <Route path="org/:slug/stats"      element={<OrgAnalyticsPage />} />
-          <Route path="org/:slug/members"    element={<OrgMembersPage />} />
-          <Route path="org/:slug/followers"  element={<OrgFollowersPage />} />
-          <Route path="org/:slug/mail"       element={<OrgMailPage />} />
-          <Route path="*"                    element={<Navigate to={MY_ARTICLES_PATH} replace />} />
-        </Route>
+        <Route path="mine/*" element={<Suspense fallback={<PageFallback />}><WriterApp /></Suspense>} />
 
         {/* ── Old /admin links ─────────────────────────────── */}
         <Route path="admin/articles/*" element={<RedirectToMine />} />

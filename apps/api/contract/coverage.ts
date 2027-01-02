@@ -11,7 +11,7 @@
 //                                                 # contract run against target t (default ts), or a registered
 //                                                 # (non-hidden) route is missing from the document
 //
-// CI runs `--check` right after the TS contract run, on that run's hits.
+// CI runs `--check` after the contract shards, on the hits of all of them (.github/workflows/api-tests.yml).
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';

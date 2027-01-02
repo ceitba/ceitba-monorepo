@@ -588,7 +588,9 @@
     "eyebrow": "Student Center",
     "title": "CEITBA",
     "subtitle": "The voice and executive arm of students at the Instituto Tecnológico de Buenos Aires.",
-    "description": "We work to improve the university experience for every ITBA student, representing their interests, organizing activities, and building tools that make academic life easier."
+    "description": "We work to improve the university experience for every ITBA student, representing their interests, organizing activities, and building tools that make academic life easier.",
+    "ctaScheduler": "Build my schedule",
+    "ctaEvents": "See events"
   },
   "home": {
     "benefits": {
@@ -603,6 +605,16 @@
       "body": "Whether you'd like to join a team, pitch a project, or raise a topic that matters to you — get in touch. CEITBA is open to the whole ITBA community.",
       "contact": "Get in touch",
       "follow": "Follow on Instagram"
+    },
+    "thisWeek": {
+      "eyebrow": "Agenda and news",
+      "title": "This week at CEITBA",
+      "events": "Upcoming events",
+      "seeEvents": "See agenda",
+      "noEvents": "No events in the coming days.",
+      "latest": "Latest story",
+      "seeNewsletter": "See newsletter",
+      "noArticles": "No stories published yet."
     }
   },
   "apps": {

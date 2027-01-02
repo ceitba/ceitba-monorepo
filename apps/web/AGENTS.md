@@ -15,7 +15,8 @@ bun run dev                                  # Vite dev server, :5173
 bun run build | lint                         # build = tsc (app + workers) + vite build; lint --max-warnings 0
 ```
 
-There is no JS test runner: lint + build is the whole CI gate. Copy `apps/web/.env.example` → `.env.local` and point
+ESLint and tsc keep their caches in `apps/web/node_modules/.cache` and `.tmp`, so a rerun only checks what changed; delete
+them to force a full run. CI always starts cold. There is no JS test runner: lint + build is the whole CI gate. Copy `apps/web/.env.example` → `.env.local` and point
 it at a local API. `VITE_API_URL` **includes** `/api/v1`. Production build env is in `.github/spa-apps.json`.
 
 ## Layout
@@ -42,6 +43,19 @@ One router (a data router, so pages can use `useBlocker`), one shell (`Navbar`, 
   use `dark:` variants with the `night-*` tokens.
 - Lint: the React Compiler rules of `eslint-plugin-react-hooks` 7 are enforced in `src/scheduler/` and `src/career/`
   only so far (`eslint.config.js`). New sections should opt in.
+
+## Before you finish a UI change
+
+Lint and build don't see these, and they are what reviews keep finding. Go through every button you added or changed:
+
+1. **Focus**: after the click, is that button still on the page and enabled? If its row or card goes away, or it is
+   `disabled`/`loading` during a request, focus falls to `<body>`. Move it: same control of the next item, else the
+   previous, else the heading or `#main-content`. This includes removing the last item, and the failure path
+   (`docs/EDITORIAL_UI_SYSTEM.md` §10 "Focus after an action").
+2. **Undo**: do the action twice, then press the *first* toast's "Deshacer". It must not overwrite the second change:
+   dismiss the older toast and check that the current value still matches the one the action left (§10 "Undo").
+3. **Failure**: every block that fetches, secondary ones too, shows `ErrorState` with `onRetry`; `console.error` alone
+   hides it (§8).
 
 ## i18n
 

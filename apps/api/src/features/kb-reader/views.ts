@@ -14,7 +14,7 @@ import type {
   KbStaffPageResponse,
 } from './dto';
 import * as repo from './repo';
-import type { KbPageRow } from './repo';
+import type { KbPageListRow, KbPageRow } from './repo';
 
 /** DriveViews.COMMUNITY_LABEL. */
 export const COMMUNITY_LABEL = 'Comunidad';
@@ -23,7 +23,7 @@ export const COMMUNITY_LABEL = 'Comunidad';
 export const wire = (type: string): string => type.toLowerCase();
 
 /** Readers see PUBLISHED pages; staff also HIDDEN ones. */
-export function visible(p: KbPageRow | null | undefined, staff: boolean): p is KbPageRow {
+export function visible<T extends KbPageListRow>(p: T | null | undefined, staff: boolean): p is T {
   return p != null && (p.status === 'PUBLISHED' || (staff && p.status === 'HIDDEN'));
 }
 
@@ -45,17 +45,17 @@ export function compareIgnoreCase(a: string, b: string): number {
 }
 
 /** KbViews.ORDER: index first, then topics, then concepts (enum order); by title, ignoring case. */
-export function order(a: KbPageRow, b: KbPageRow): number {
+export function order(a: KbPageListRow, b: KbPageListRow): number {
   const t = KB_PAGE_TYPES.indexOf(a.type as KbPageType) - KB_PAGE_TYPES.indexOf(b.type as KbPageType);
   return t !== 0 ? t : compareIgnoreCase(a.title, b.title);
 }
 
-export const sorted = (rows: KbPageRow[]): KbPageRow[] => [...rows].sort(order);
+export const sorted = (rows: KbPageListRow[]): KbPageListRow[] => [...rows].sort(order);
 
 /** An OffsetDateTime column read through Hibernate. */
 export const dbOffsetDateTime = (pg: string): string => formatOffsetDateTime(parsePgTimestamp(pg));
 
-export function summary(p: KbPageRow): KbPageSummaryResponse {
+export function summary(p: KbPageListRow): KbPageSummaryResponse {
   return { id: p.id, slug: p.slug, title: p.title, type: wire(p.type), summary: p.summary, aliases: [...p.aliases] };
 }
 
@@ -84,7 +84,7 @@ export class KbViews {
 
     // Links of this page.
     const out = await repo.linksFrom(db, p.id);
-    const targets = new Map<string, KbPageRow>();
+    const targets = new Map<string, KbPageListRow>();
     for (const t of await repo.pagesByIds(db, out.map((l) => l.toPageId))) targets.set(t.id, t);
     const links: KbLinkResponse[] = [...out]
       .sort((a, b) => javaCompareStrings(a.raw, b.raw))

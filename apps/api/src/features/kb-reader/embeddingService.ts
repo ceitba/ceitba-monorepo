@@ -3,7 +3,7 @@
 //
 // Indexing: embedPending() finds PUBLISHED pages without chunks for their
 // current revision and the configured model, cuts them (KbChunker), embeds the
-// chunks and replaces the page's rows. The HTTP call runs outside any
+// chunks whose text is new and replaces the page's rows. The HTTP call runs outside any
 // transaction; the write re-checks the revision, so a page edited meanwhile is
 // left for the next sweep.
 //
@@ -41,6 +41,8 @@ export interface EmbeddingStore {
   findPageIdsToEmbed(model: string, limit: number): Promise<string[]>;
   countPagesToEmbed(model: string): Promise<number>;
   findPage(id: string): Promise<EmbeddingPage | null>;
+  /** The page's stored vectors of `model`, content -> pgvector text. Optional: without it every chunk is embedded. */
+  findVectors?(pageId: string, model: string): Promise<Map<string, string>>;
   deleteChunks(pageId: string): Promise<void>;
   insertChunk(pageId: string, revision: number, ordinal: number, heading: string | null, anchor: string | null, content: string, model: string, embedding: string): Promise<void>;
   enableIterativeScan(): Promise<void>;
@@ -61,6 +63,7 @@ export function dbStoreTx(deps: Pick<Deps, 'db'>): StoreTx {
       const p = await repo.pageById(tx, id);
       return p && { id: p.id, status: p.status, revision: p.revision, title: p.title, summary: p.summary, markdown: p.markdown };
     },
+    findVectors: (pageId, model) => repo.chunkVectors(tx, pageId, model),
     deleteChunks: (pageId) => repo.deleteChunks(tx, pageId),
     insertChunk: (pageId, revision, ordinal, heading, anchor, content, model, embedding) =>
       repo.insertChunk(tx, { pageId, revision, ordinal, heading, anchor, content, model, embedding }),
@@ -163,25 +166,30 @@ export class KbEmbeddingService {
     return { embedded, failed: failed.size, remaining };
   }
 
-  // Embeds one page's current revision; false when it changed or stopped
+  // Embeds one page's current revision, reusing the vectors of chunks whose
+  // text did not change (a new link bumps the revision only); false when it changed or stopped
   // being PUBLISHED while the vectors were computed (nothing written).
   async embedPage(pageId: string): Promise<boolean> {
     const snap = await this.tx(async (s) => {
       const p = await s.findPage(pageId);
       if (!p || p.status !== 'PUBLISHED') return null;
-      return { revision: p.revision, chunks: chunk(p.title, p.summary, p.markdown) };
+      const vectors = await s.findVectors?.(pageId, this.props.model) ?? new Map<string, string>();
+      return { revision: p.revision, chunks: chunk(p.title, p.summary, p.markdown), vectors };
     }, { readOnly: true });
     if (snap == null) return false;
 
-    const vectors = await this.embedAll(snap.chunks.map((c: Chunk) => this.props.document(c.title, c.body)));
+    const { vectors } = snap;
+    const missing = new Map<string, Chunk>();   // by text: a repeated chunk is embedded once
+    for (const c of snap.chunks) if (!vectors.has(c.text())) missing.set(c.text(), c);
+    const embedded = await this.embedAll([...missing.values()].map((c) => this.props.document(c.title, c.body)));
+    [...missing.keys()].forEach((text, i) => vectors.set(text, literal(embedded[i]!)));
 
     return this.tx(async (s) => {
       const page = await s.findPage(pageId);
       if (!page || page.status !== 'PUBLISHED' || page.revision !== snap.revision) return false;
       await s.deleteChunks(pageId);
-      for (let i = 0; i < snap.chunks.length; i++) {
-        const c = snap.chunks[i]!;
-        await s.insertChunk(pageId, snap.revision, c.ordinal, c.heading, c.anchor, c.text(), this.props.model, literal(vectors[i]!));
+      for (const c of snap.chunks) {
+        await s.insertChunk(pageId, snap.revision, c.ordinal, c.heading, c.anchor, c.text(), this.props.model, vectors.get(c.text())!);
       }
       return true;
     });

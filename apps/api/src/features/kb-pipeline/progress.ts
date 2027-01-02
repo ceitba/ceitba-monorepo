@@ -62,13 +62,14 @@ export class KbProgressService {
         }
         expectedPlan = configs * subjects;
       } else {
-        const subs = await runSubjects.findByRunIdOrderByPriorityDescSubjectIdAsc(run.id);
-        expectedPlan = subs.filter((s) => s.status !== 'DEFERRED').length;
-        for (const s of subs) {
-          if (s.status === 'DEFERRED' || s.status === 'DRY') continue;
-          pubTotal++;
-          if (s.status === 'PUBLISHED') pubDone++;
-          if (s.status === 'FAILED') pubFailed++;
+        expectedPlan = 0;
+        for (const [status, n] of await runSubjects.countsByStatus(run.id)) {
+          if (status === 'DEFERRED') continue;
+          expectedPlan += n;
+          if (status === 'DRY') continue; // planned, never published
+          pubTotal += n;
+          if (status === 'PUBLISHED') pubDone = n;
+          if (status === 'FAILED') pubFailed = n;
         }
       }
       return new Run(run.isEval(), run.stage ?? 'DONE', run.status, run.dryRun, run.startedAt, run.finishedAt, run.stageLog,

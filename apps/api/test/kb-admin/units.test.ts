@@ -48,7 +48,7 @@ describe('SpringCron', () => {
 
 describe('values', () => {
   test('readJacksonTreeKeepsDoubleNodes', () => {
-    expect(toJavaJson(readJacksonTree('{"a":5.0,"b":5,"c":1e3,"d":2.50,"e":[1.5,2]}'))).toBe('{"a":5.0,"b":5,"c":1000.0,"d":2.5,"e":[1.5,2]}');
+    expect(toJavaJson(readJacksonTree('{"a":5.0,"b":5,"c":1e3,"d":2.50,"e":[1.5,2],"f":1e-7}'))).toBe('{"a":5.0,"b":5,"c":1000.0,"d":2.5,"e":[1.5,2],"f":1.0E-7}');
   });
 
   test('odtJsonIsJacksonsIsoOffsetDateTime', () => {

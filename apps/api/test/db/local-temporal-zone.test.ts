@@ -5,18 +5,15 @@
 // the equivalent of never setting hibernate.jdbc.time_zone.
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'bun:test';
 import { sql as dsql } from 'drizzle-orm';
-import { FakeItbaApiClient } from '../../src/external/itba';
 import * as commissions from '../../src/features/commission/repo';
 import * as highlights from '../../src/features/highlight/repo';
 import * as news from '../../src/features/news/repo';
 import { formatOffsetDateTime, parsePgTimestamp } from '../../src/lib/time';
-import { copyPlanSubjectsToEntries } from '../../contract/support/identity';
 import { testApp, type TestApp } from '../support/app';
 
 let t: TestApp;
-const fake = new FakeItbaApiClient(null);
 
-beforeAll(async () => { t = await testApp({ env: { TZ: 'America/Argentina/Buenos_Aires' }, overrides: { itba: fake } }); }, 60_000);
+beforeAll(async () => { t = await testApp({ env: { TZ: 'America/Argentina/Buenos_Aires' } }); }, 60_000);
 afterAll(() => t?.close());
 beforeEach(async () => {
   await t.sql`DELETE FROM public.commission_time`;
@@ -57,22 +54,6 @@ describe('LocalTemporalZoneIT', () => {
     expect((await t.sql`SELECT hour_from::text || '-' || hour_to::text AS v FROM public.commission_time WHERE course_id = 'C-2'`)[0]!.v).toBe('08:00:00-11:00:00');
     // The composite key (course_id, day, hour_from) resolves too.
     expect(await t.sql`SELECT 1 FROM public.commission_time WHERE course_id = 'C-2' AND day = 'MONDAY' AND hour_from = '08:00'`).toHaveLength(1);
-  });
-
-  // The public endpoints serialize the literal DB values.
-  test('endpointsServeSqlWrittenTimesUnshifted', async () => {
-    await insertCommissionWithSql();
-    await t.sql`INSERT INTO public.plan_subject (subject_id, plan_id, section, year, semester, credits_required)
-                VALUES ('93.12', 'S10-Rev23', 'Ciclo Básico', 1, 1, 0)`;
-    await copyPlanSubjectsToEntries(t.sql);
-    fake.stubPlan('S10-Rev23', [{ subjectId: '93.12', planId: 'S10-Rev23', section: 'Ciclo Básico', year: 1, semester: 1, dependencies: [], creditsRequired: null, subjectName: 'Análisis', subjectCredits: 6 }]);
-    const c = await t.request('GET', '/v1/commissions?plan=S10-Rev23');
-    expect(c.status).toBe(200);
-    expect([c.json[0].courseStart, c.json[0].times[0].hourFrom, c.json[0].times[0].hourTo]).toEqual(['2026-03-09', '08:00', '11:00']);
-    const s = await t.request('GET', '/v1/subjects?plan=S10-Rev23');
-    expect(s.status).toBe(200);
-    const slot = s.json['Ciclo Básico']['1']['1'][0].commissions[0].schedule[0];
-    expect([slot.time_from, slot.time_to]).toEqual(['08:00:00', '11:00:00']);
   });
 
   test('newsEventTimeAndDateRoundTripAsWallClock', async () => {

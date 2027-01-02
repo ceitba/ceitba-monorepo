@@ -1,8 +1,8 @@
 // Port of apps/api/src/test/java/org/ceitba/api/web/kb/pipeline/KbAdminEvalIT.java (in process, see
 // contract/IN-PROCESS.md): the tests that advance an eval with the fake executors
-// (engine.advanceActive, a held batch), the half of the model sync that scripts DO's
-// catalog items, and the KbPipelineAcceptanceIT tests it inherits (default env: auto
-// mode, GLM models run sync). The black-box tests of the same IT are
+// (engine.advanceActive, a held batch) and the half of the model sync that scripts DO's
+// catalog items. The KbPipelineAcceptanceIT tests it inherits in Java run in
+// test/kb-pipeline/{Batch,Sync}PipelineIT.test.ts. The black-box tests of the same IT are
 // contract/tests/kb-admin-{settings,models,costs}.contract.test.ts. Requests go through the
 // staff routes, like MockMvc with staff().
 
@@ -11,7 +11,6 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { mintJwt, seedStaff, seedUser } from '../../contract/support/identity';
 import type { FakeDoModelCatalog } from '../../src/external/llm';
-import { acceptanceTests } from '../kb-pipeline/acceptance';
 import { Acceptance, CONT, FIN, text } from '../kb-pipeline/support';
 
 const a = new Acceptance();
@@ -42,8 +41,6 @@ describe('KbAdminEvalIT', () => {
     await seedUser(a.sql, 'staff@itba.edu.ar', { name: 'Staff' });
     await seedStaff(a.sql, 'staff@itba.edu.ar');
   });
-
-  acceptanceTests(a, 'SYNC');
 
   test('modelSyncTakesPricesFromDoCatalogWithoutClobberingProbesOrManualFields', async () => {
     // The catalog rows are shared by every test of this app: restored afterwards.

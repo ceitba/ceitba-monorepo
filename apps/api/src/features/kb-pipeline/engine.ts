@@ -32,7 +32,7 @@ import { parse as parseOutput, type LlmResult } from '../kb/logic/external/llmOu
 import type { BatchLlmExecutor } from '../kb/logic/llm/batchLlmExecutor';
 import type { KbLlmRouter } from '../kb/logic/llm/kbLlmRouter';
 import type { KbUsageRecorder } from '../kb/logic/llm/kbUsageRecorder';
-import { MAX_TOKENS_CAP, type Outcome as SyncOutcome, type SyncLlmExecutor } from '../kb/logic/llm/syncLlmExecutor';
+import { type Outcome as SyncOutcome, type SyncLlmExecutor } from '../kb/logic/llm/syncLlmExecutor';
 import { deepCopy, isObject, isArray, nodeToString, path, readTree, type JsonObject, type JsonValue } from '../kb/logic/jsonNode';
 import { ART_ZONE, formatHHmm, type Now, type Odt } from '../kb/logic/odt';
 import { estimateTokens } from '../kb/logic/pipeline/kbPayloads';
@@ -557,7 +557,7 @@ export class KbRunEngine {
       const ids: string[] = [];
       await this.forPages(await requests.idsByRunStageStatus(runId, stage, ['SUBMITTED', 'PENDING']), async (rows) => {
         for (const r of rows) {
-          // Sync already retried empty/truncated answers with double max_tokens.
+          // Sync already retried empty/truncated answers at the model limit.
           if (syncJobs.has(r.batchJobId) && emptyOrTruncated(r.error)) {
             r.failed(r.error!);
             continue;
@@ -577,7 +577,6 @@ export class KbRunEngine {
       if ((handler.costLimited?.() ?? true) && (await this.blockedByCost(runId, stage, leftover))) return false;
       await inTx(this.db, () => this.forPages(leftover, async (rows) => {
         for (const r of rows) {
-          if (emptyOrTruncated(r.error)) r.doubleMaxTokens(MAX_TOKENS_CAP);
           r.status = 'PENDING';
         }
       }));

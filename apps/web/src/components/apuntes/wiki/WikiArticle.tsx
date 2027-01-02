@@ -9,9 +9,10 @@ import KindIcon from '../KindIcon'
 import YearBadge from '../YearBadge'
 import CommunityBadge from '../CommunityBadge'
 import { CitationContext, CitationHighlightContext, type CitationContextValue } from './citationContext'
+import { loadWikiMarkdown } from './loadWikiMarkdown'
 import { citationOrder } from './wikilinks'
 
-const WikiMarkdown = lazy(() => import('./WikiMarkdown'))
+const WikiMarkdown = lazy(loadWikiMarkdown)
 
 // One wiki page: AI disclaimer header, Markdown body (lazy chunk) in a ~70ch
 // column, and a side panel (below on mobile) with sources, backlinks and

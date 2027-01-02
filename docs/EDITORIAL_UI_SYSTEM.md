@@ -169,6 +169,13 @@ text at weight 700–800 feel commanding. Never use 700 for body copy.
 - Headlines: default (0)
 - Body: default (0)
 
+**Text on zoomable maps** (the wiki graph, the Carrera map): "fit" always shows
+the whole map, however small that makes it. Below the zoom where body text would
+fall under about 9px on screen, hide that text visually (keep it for screen
+readers) and show a short identifier large instead, like the wiki graph's
+`.zoom-low` and the Carrera map's `.is-far` (subject code, state label and
+column labels grow). Never stop "fit" at a zoom floor that cuts part of the map.
+
 **Never use Inter or Roboto.** They are neutral workhorses — appropriate for
 dashboards, wrong for editorial. The moment you set a headline in Fraunces, the
 page has character.
@@ -485,11 +492,14 @@ Rules:
   `title` tooltip).
 - Icon-only buttons only for universally understood icons; everything else
   carries a text label.
-- A multi-select of chips (e.g. the professors of a review) is `outline`
-  buttons with `pressed`: the selected ones get a primary border and tint,
-  never the filled `primary`, and keep a ✓ so selection isn't colour alone.
-  `textCase="text"` sets the label in body type when it is content (a name)
-  rather than a command; don't override the kit's typography with `!` classes.
+- `outline` and `ghost` buttons accept `pressed` (`aria-pressed` plus a
+  primary border and tint, never the filled `primary`; unpressed `ghost`
+  toggles keep a transparent border so toggling never shifts width). A
+  multi-select of chips (e.g. the professors of a review) is `outline` with
+  `pressed` and keeps a ✓ so selection isn't colour alone; a toolbar toggle
+  (e.g. "Ajustar" on a map) is `ghost` with `pressed`. `textCase="text"` sets
+  the label in body type when it is content (a name) rather than a command;
+  don't override the kit's typography with `!` classes.
 
 ### Form inputs
 
@@ -552,8 +562,9 @@ and side panels.
 ### Error state
 
 `<ErrorState message onRetry backTo />`. A failed load never looks like an
-empty list, and the user is never left without a way forward: always a retry,
-a way back, or both. Copy is ours, in plain language — never a raw server
+empty list or a missing section (secondary blocks too: use `compact`), and
+the user is never left without a way forward: always a retry, a way back, or
+both. Copy is ours, in plain language — never a raw server
 message or `e.message` (log those to the console instead).
 
 - **Action failed** (save, delete, export): keep the user where they were.
@@ -623,6 +634,36 @@ Every interactive element must be keyboard accessible and screen-reader friendly
 ```
 
 Amber focus rings are both accessible (high contrast) and brand-consistent.
+
+### Focus after an action
+
+When the focused control unmounts or becomes `disabled`, the browser drops
+focus to `<body>`: a keyboard user is sent back to the top of the page. It
+happens whenever an action removes its own button (deleting a row, deciding
+an item of a queue) and with every `loading` button, because `loading`
+disables it. Mouse testing never shows it.
+
+After the update renders, restore focus to the original control if it is
+still present and enabled, whether the request succeeded or failed. Otherwise,
+focus the equivalent control on the next item, then the previous item if needed.
+If neither is available, focus the list heading or `#main-content` (`tabIndex={-1}`).
+Only restore focus if the original control had focus and the browser dropped
+it to `<body>`. Never move focus away from something
+the user has moved to. `Modal` restores focus only to an element that still
+exists: when a dialog deletes the row that opened it, this rule applies too.
+
+### Undo
+
+"Deshacer" runs seconds later, when things may have changed again. It takes
+back its own change and nothing else:
+
+- A newer change of the same thing retires the older offer: keep the id that
+  `toast.success` returns and `toast.dismiss` it.
+- Before writing, compare the current value (a ref, not the closure's copy)
+  with the one the action left. If it differs, don't write.
+- Send only the field the action changed when the API allows it, not a
+  snapshot of the whole item.
+- Its failure shows with `toast.error`.
 
 ### ARIA patterns
 

@@ -6,11 +6,11 @@ import { RateLimitExceededError } from '../../src/http/errors';
 import { TEST_JWT_SECRET } from '../../contract/support/env';
 
 describe('client ip', () => {
-  test('private peers', () => {
+  test('privatePeerDetection', () => {
     for (const a of ['127.0.0.1', '10.1.2.3', '172.16.0.1', '172.31.255.255', '192.168.1.1', '169.254.1.1', '::1', 'fe80::1', 'fd00::1', '::ffff:127.0.0.1', 'fec0::1']) expect(isPrivatePeer(a)).toBe(true);
-    for (const a of ['8.8.8.8', '172.32.0.1', '2001:db8::1', 'example.com', '', '::ffff:8.8.8.8']) expect(isPrivatePeer(a)).toBe(false);
+    for (const a of ['8.8.8.8', '172.32.0.1', '2001:db8::1', 'example.com', '', '::ffff:8.8.8.8', null]) expect(isPrivatePeer(a)).toBe(false);
   });
-  test('right-most X-Forwarded-For entry, only from a private peer', () => {
+  test('untrustedXff_isIgnored, and the right-most entry counts only from a private peer', () => {
     expect(resolveClientIp('127.0.0.1', '1.1.1.1, 2.2.2.2', true)).toBe('2.2.2.2');
     expect(resolveClientIp('8.8.8.8', '1.1.1.1', true)).toBe('8.8.8.8');
     expect(resolveClientIp('127.0.0.1', '1.1.1.1', false)).toBe('127.0.0.1');

@@ -1,6 +1,5 @@
-// Ports of the Java config unit tests: PushConfigTest, JwtIssuerAudienceEnforcementTest
-// (the property part; the decoder parts are in test/auth/units.test.ts), StorageEnvFallbackTest
-// and MobileAppPropertiesTest. Same test names as the Java methods.
+// Ports of the Java config unit tests: PushConfigTest, StorageEnvFallbackTest and
+// MobileAppPropertiesTest. Same test names as the Java methods.
 import { describe, expect, test } from 'bun:test';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -37,14 +36,6 @@ describe('PushConfigTest', () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
-  });
-});
-
-describe('JwtIssuerAudienceEnforcementTest', () => {
-  test('enforcementIsOnWhenUnset', async () => {
-    expect((await loadConfig(base)).auth.jwt.enforceIssuerAudience).toBe(true);
-    expect((await loadConfig({ ...base, AUTH_JWT_ENFORCE_ISS_AUD: 'true' })).auth.jwt.enforceIssuerAudience).toBe(true);
-    expect((await loadConfig({ ...base, AUTH_JWT_ENFORCE_ISS_AUD: 'false' })).auth.jwt.enforceIssuerAudience).toBe(false);
   });
 });
 

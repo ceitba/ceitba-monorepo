@@ -299,8 +299,4 @@ describe('ProposalFirestoreImporterTest', () => {
     expect(rows.votes).toEqual([]);
     expect(warnings).toContain('votes is not a map; ignored');
   });
-
-  test('isAlwaysAvailable', () => {
-    expect(importer.isAvailable()).toBe(true);
-  });
 });

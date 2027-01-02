@@ -1,6 +1,8 @@
 import { apiGet } from '@/api/client'
 import type { PlanEntryInput, RequirementInput } from '@ceitba/career-core'
 
+export interface PlanData { entries: PlanEntryInput[]; requirements: RequirementInput[] }
+
 // GET /plans/{planId}/subjects answers in the old plan_subject shape, and I flatten it here. planId may contain spaces, so I always URL-encode it
 interface PlanSubjectRaw {
   subjectId: string

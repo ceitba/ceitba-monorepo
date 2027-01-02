@@ -97,9 +97,6 @@ describe('GoogleDocsHtmlTest', () => {
   });
 });
 
-/** Also modulo inter-tag whitespace (kept from when the port printed compactly). */
-const compact = (s: string) => s.replace(/>\s+</g, '><').replace(/^\s+|\s+$/g, '').replace(/\n\s*/g, ' ');
-
 describe('interop: GoogleDocsHtml + DocHtmlSanitizer against jsoup', () => {
   test('css selectors', () => {
     expect(cssSelectors('@import url(x);.c1,.c2{font-weight:700;color:red}.a>li:before{content:"x"} ol.lst-kix_x-1 { list-style-type: lower-roman } p{}'))
@@ -109,7 +106,6 @@ describe('interop: GoogleDocsHtml + DocHtmlSanitizer against jsoup', () => {
     test(`sanitize(normalize(raw)) ${c.name}: byte-identical html, same text and assets`, () => {
       const r = sanitizeDocHtml(normalizeGoogleDocsHtml(c.raw), new Map([['images/image1.png', 'image1.png']]), '/assets/');
       expect(r.html).toBe(c.html); // byte-identical to jsoup (pretty-print whitespace included)
-      expect(compact(r.html)).toBe(compact(c.html));
       expect(r.text).toBe(c.text);
       expect(r.usedAssets).toEqual(c.used);
     });

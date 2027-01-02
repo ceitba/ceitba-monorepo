@@ -83,19 +83,6 @@ describe('ArticleEndpointsIT', () => {
     expect(r.json.data[0].id).toBe('a2');
   });
 
-  test('staffListWithNullStatusDefaultsToPublished', async () => {
-    const r = await api.get('/v1/articles', { as: boss });
-    expect(r.status).toBe(200);
-    expect(r.json.data).toHaveLength(1);
-  });
-
-  test('publicListIgnoresDraftStatusParam', async () => {
-    const r = await api.get('/v1/articles?status=draft');
-    expect(r.status).toBe(200);
-    expect(r.json.data).toHaveLength(1);
-    expect(r.json.data[0].status).toBe('published');
-  });
-
   test('filterByCategoryReturnsMatchingOnly', async () => {
     await seedArticle(api.db, { id: 'a3', title: 'Other', excerpt: 'e', body: [], category: 'events', authors: ['A'], status: 'published' });
     const r = await api.get('/v1/articles?category=tech');

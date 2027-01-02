@@ -30,7 +30,8 @@ describe('KbChatPayloadsTest', () => {
   });
 
   test('anthropicBatchLinesDropReasoningEffort', () => {
-    const line = batchLine('abc-P-000001', params(), 'anthropic');
+    const line = batchLine('abc-P-000001', { ...params(), estimatedOutputTokens: 4000 }, 'anthropic');
+    expect(has(path(line, 'params'), 'estimatedOutputTokens')).toBe(false);
     expect(has(path(line, 'params'), 'reasoning_effort')).toBe(false);
     const openai = batchLine('abc-P-000001', params(), 'openai');
     expect(asText(path(openai, 'url'))).toBe('/v1/chat/completions');

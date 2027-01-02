@@ -13,6 +13,10 @@ export const PUBLICATIONS: DrivePublication[] = ['PRIVATE', 'NEEDS_REVIEW', 'PUB
 export const REPORT_REASONS = ['COPYRIGHT', 'PERSONAL_DATA', 'WRONG_SUBJECT', 'SPAM', 'OTHER'] as const;
 export type DriveReportReason = (typeof REPORT_REASONS)[number];
 
+/** A file's stored HTML and text: up to megabytes per file. */
+export interface FileContent { html: string | null; text: string | null }
+
+/** A row without its stored content: Session.contentOf reads that, one file at a time. */
 export interface DriveFile {
   id: string;
   sourceId: string;
@@ -43,13 +47,11 @@ export interface DriveFile {
   contentVersion: number | null;
   contentFingerprint: string | null;
   contentModifiedAt: Micros | null;
-  htmlContent: string | null;
   pdfKey: string | null;
   originalKey: string | null;
   originalContentType: string | null;
   assetPrefix: string | null;
   assetNames: string[];
-  textContent: string | null;
   metadataOnly: boolean;
   exportBlocked: boolean;
   byReference: boolean;
@@ -59,7 +61,14 @@ export interface DriveFile {
   purgeAfter: Micros | null;
   createdAt: Micros | null;
   updatedAt: Micros | null;
+  /** Content to store at the next flush; absent = the stored one stays as it is. */
+  newContent?: FileContent;
 }
+
+/** A file's columns, for code that only reads them. */
+export type DriveFileMeta = Readonly<Omit<DriveFile, 'newContent'>>;
+/** A row of Session.listFiles. */
+export type ListedDriveFile = DriveFileMeta & { readonly hasHtml: boolean };
 
 export interface DriveSource {
   id: string;
@@ -109,8 +118,8 @@ export function newDriveFile(sourceId: string, driveId: string): DriveFile {
     ownedBySharer: false, driveVersion: null, md5Checksum: null, sizeBytes: null, driveModifiedAt: null, driveCreatedAt: null,
     academicYearUser: null, academicYear: null, academicYearSource: null, subjectId: null, effectiveSubjectId: null,
     suggestedSubjectId: null, hidden: false, hiddenByUser: false, publication: 'PRIVATE', staffDecision: null, publishedAt: null,
-    reportCount: 0, contentVersion: null, contentFingerprint: null, contentModifiedAt: null, htmlContent: null, pdfKey: null,
-    originalKey: null, originalContentType: null, assetPrefix: null, assetNames: [], textContent: null, metadataOnly: false,
+    reportCount: 0, contentVersion: null, contentFingerprint: null, contentModifiedAt: null, pdfKey: null,
+    originalKey: null, originalContentType: null, assetPrefix: null, assetNames: [], metadataOnly: false,
     exportBlocked: false, byReference: false, seenGeneration: null, syncError: null, removedAt: null, purgeAfter: null,
     createdAt: null, updatedAt: null,
   };
@@ -125,9 +134,9 @@ export function storageKeys(f: Pick<DriveFile, 'pdfKey' | 'originalKey' | 'asset
   return keys;
 }
 
-export const isFolderFile = (f: DriveFile) => f.kind === 'FOLDER';
+export const isFolderFile = (f: DriveFileMeta) => f.kind === 'FOLDER';
 export const isRemovedFromDrive = (f: DriveFile) => f.removedAt != null;
-export const hasContent = (f: DriveFile) => f.contentFingerprint != null;
+export const hasContent = (f: DriveFileMeta) => f.contentFingerprint != null;
 
 /** The student's choice; sticks across syncs. */
 export function setHiddenByUser(f: DriveFile, hidden: boolean): void {
@@ -153,13 +162,12 @@ export interface ContentFields {
 export function setContent(f: DriveFile, c: ContentFields): void {
   f.contentVersion = c.version;
   f.contentFingerprint = c.fingerprint;
-  f.htmlContent = c.html;
   f.pdfKey = c.pdfKey;
   f.originalKey = c.originalKey;
   f.originalContentType = c.originalContentType;
   f.assetPrefix = c.assetPrefix;
   f.assetNames = [...c.assetNames];
-  f.textContent = c.text;
+  f.newContent = { html: c.html, text: c.text };
   f.metadataOnly = c.metadataOnly;
 }
 

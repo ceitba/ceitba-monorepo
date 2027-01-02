@@ -222,6 +222,7 @@ describe('SubjectWikiIT', () => {
     expect(hidden.total).toBe(1);
     const vtdId = hidden.items[0].id;
     expect(hidden.items[0].subjectId).toBe(FIN);
+    expect(hidden.items[0].hiddenReason).toBe('TAKEDOWN');
     // A re-import (now without the removed file) keeps it hidden until staff restore it.
     const reimport = await importPages(FIN, false, {
       'vtd.md': md(FIN, 'concept', 'Valor tiempo del dinero', [f1], `## Idea\nUn peso hoy [[file:${f1}]].\n`),
@@ -255,6 +256,8 @@ describe('SubjectWikiIT', () => {
     expect(kb.pages).toEqual([]);
     expect((await api.get('/v1/staff/kb/pages', { as: await staff() })).json.items[0].reportCount).toBe(3);
     expect((await api.post(`/v1/staff/kb/pages/${id}/restore`, { as: await staff() })).json.status).toBe('PUBLISHED');
+    expect(await api.db`SELECT 1 FROM wiki.kb_page_report WHERE page_id = ${id}`).toHaveLength(0);
+    expect((await api.get('/v1/staff/kb/pages', { as: await staff(), query: { status: 'nope' } })).status).toBe(400);
     expect((await api.post(`/v1/staff/kb/pages/${id}/hide`, { as: await staff() })).json.status).toBe('HIDDEN');
   });
 

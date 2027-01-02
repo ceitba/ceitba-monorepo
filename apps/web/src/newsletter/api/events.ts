@@ -1,5 +1,6 @@
 import { apiGet, apiSend } from '@/api/client'
 import type { Attendee, IsoDate, IsoTime, NewsEvent, NewsEventInput, NewsEventResponse, Page, RsvpResult } from '../types'
+import { addDaysISO, toISODate } from '../utils/dates'
 
 export interface EventFilters {
   category?: string
@@ -90,4 +91,35 @@ export async function fetchMyRsvps(): Promise<string[]> {
 // Members of the event's organization and staff.
 export async function fetchAttendees(id: string): Promise<Attendee[]> {
   return (await apiGet<{ data: Attendee[] }>(`/news/events/${encodeURIComponent(id)}/attendees`)).data
+}
+
+// Whether an event is over at `now` (local time): a past date, or today with
+// an end time that has passed. An event with no end time counts as running
+// until its day ends.
+export function isEventOver(event: NewsEvent, now: Date = new Date()): boolean {
+  const today = toISODate(now)
+  if (event.date !== today) return event.date < today
+  if (!event.endTime) return false
+  const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
+  return event.endTime.slice(0, 5) <= hhmm
+}
+
+// The next `count` events that are not over, looking `days` ahead. The API
+// filters by date only (today's events that already ended come first, as it
+// sorts by eventDate ascending), so pages are walked and over events dropped
+// before taking `count`: three events that ended this morning never push
+// out the next one.
+export async function fetchNextEvents(
+  count: number,
+  { days, now = new Date(), pageSize = 20, maxPages = 5 }: { days: number; now?: Date; pageSize?: number; maxPages?: number },
+): Promise<NewsEvent[]> {
+  const from = toISODate(now)
+  const to = addDaysISO(from, days)
+  const next: NewsEvent[] = []
+  for (let page = 1; page <= maxPages && next.length < count; page++) {
+    const { data } = await fetchEvents({ from, to, page, limit: pageSize })
+    next.push(...data.filter((e) => !isEventOver(e, now)))
+    if (data.length < pageSize) break
+  }
+  return next.slice(0, count)
 }

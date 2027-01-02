@@ -4,7 +4,7 @@
 import { expect, test } from 'bun:test';
 import { CONTRACT_ENV } from '../../contract/support/env';
 import { cloneDatabase, dropDatabase, jdbcParts, pgServerUrl, withDatabase } from '../../contract/support/pg';
-import { start } from '../../src/main';
+import { requestsFinished, start } from '../../src/main';
 import { silentLogger } from '../../src/infra/logger';
 
 test('readinessGoesDownDuringTheDrainThenTheServerStops', async () => {
@@ -66,5 +66,31 @@ test('stopsBeforeTheGracefulWebServerShutdown', async () => {
     await expect(fetch(`${s.url}/api/v1/careers`)).rejects.toThrow();
   } finally {
     await drop();
+  }
+}, 30_000);
+
+test('aSlowDownloadKeepsTheServerUpUntilItIsDelivered', async () => {
+  const size = 20 * 1024 * 1024;
+  const server = Bun.serve({ port: 0, fetch: () => new Response(new Uint8Array(size)) });
+  let received = 0;
+  const client = await Bun.connect({
+    hostname: '127.0.0.1', port: server.port!,
+    socket: { data(_s, chunk) { received += chunk.byteLength; } },
+  });
+  try {
+    client.pause();
+    client.write('GET / HTTP/1.1\r\nHost: x\r\n\r\n');
+    while (server.pendingRequests === 0) await Bun.sleep(5);
+    let finished = false;
+    const done = requestsFinished(server, 100).then(() => { finished = true; });
+    await Bun.sleep(400);
+    expect(finished).toBe(false);
+    client.resume();
+    await done;
+    await Bun.sleep(50);
+    expect(received).toBeGreaterThanOrEqual(size);
+  } finally {
+    client.end();
+    server.stop(true);
   }
 }, 30_000);

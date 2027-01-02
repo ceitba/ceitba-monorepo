@@ -4,7 +4,7 @@
 // which also holds every capability: re-checked for each estimate below.
 // The IT calls DigestSender.runPending() directly; black-box, the worker is
 // the one DigestJob kicks right after a send commits, so the tests that need
-// it run on a second server with DIGEST_JOBS_ENABLED=true (a 2 s send
+// it run on a second server with DIGEST_JOBS_ENABLED=true (a 1 s send
 // interval keeps the issue `sending` long enough to observe) and poll.
 // cancelWhileSendingDropsWhatIsLeft needs the deliveries to stay pending, so
 // it runs with the worker off; its "nothing goes out after the cancel" part
@@ -17,7 +17,7 @@ import {
 
 const ENV = { AUTH_ALLOWED_EMAILS: 'boss@gmail.com' };
 const api = useServer({ env: ENV });
-const worker = useServer({ env: { ...ENV, DIGEST_JOBS_ENABLED: 'true', DIGEST_SEND_INTERVAL: 'PT2S', DIGEST_TICK_INTERVAL: 'PT1H' } });
+const worker = useServer({ env: { ...ENV, DIGEST_JOBS_ENABLED: 'true', DIGEST_SEND_INTERVAL: 'PT1S', DIGEST_TICK_INTERVAL: 'PT1H' } });
 
 // Monday 2026-09-28: articles of 28/9..4/10, events of 5/10..11/10.
 const WEEK = '2026-09-28';
@@ -132,7 +132,6 @@ describe('DigestEndpointsIT', () => {
     expect(p.status).toBe(200);
     expect(p.json.subject).toBe('Edición especial');
     expect(p.json.intro).toBe('Hola\n<b>todos</b>');
-    expect(p.json.autoSendAt).toContain(autoSendAt.slice(0, 16));
     // The in-memory OffsetDateTime keeps the request's offset.
     expect(p.json.autoSendAt).toBe(autoSendAt);
     expect(p.json.articles[0].excluded).toBe(true);

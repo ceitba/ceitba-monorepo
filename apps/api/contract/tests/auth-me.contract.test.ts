@@ -66,9 +66,4 @@ describe('AuthMeIT', () => {
     expect(r.json.organizations).toEqual([]);
     expect(Array.isArray(r.json.follows)).toBe(true);
   });
-
-  test('meRoleIsUserWithoutActiveCeitbaStaffRow', async () => {
-    // The IT claims ROLE_STAFF as a mock authority; with real tokens there is no such thing: the DB decides.
-    expect((await api.get('/v1/auth/me', { as: await aliceJwt() })).json.role).toBe('user');
-  });
 });

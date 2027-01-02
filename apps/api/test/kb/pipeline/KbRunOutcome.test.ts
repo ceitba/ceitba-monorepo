@@ -16,6 +16,5 @@ describe('KbRunOutcomeTest', () => {
     expect(completed('PARTIAL')).toBe(true);
     expect(completed('SUCCEEDED')).toBe(true);
     expect(completed('FAILED')).toBe(false);
-    expect('PARTIAL'.length).toBeLessThanOrEqual(32); // kb_run.status VARCHAR(32)
   });
 });

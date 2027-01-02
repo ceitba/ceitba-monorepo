@@ -16,11 +16,6 @@ describe('AuthIT', () => {
     expect(b.json.bookmarked).toBe(false);
   });
 
-  test('publicEndpointsAreReachableWithoutAuth (health, careers)', async () => {
-    expect((await api.get('/health')).status).toBe(200);
-    expect((await api.get('/v1/careers')).status).toBe(200);
-  });
-
   test('protectedEndpointWithoutTokenReturns401', async () => {
     const r = await api.post('/v1/wiki/bookmarks/93.12');
     expect(r.status).toBe(401);

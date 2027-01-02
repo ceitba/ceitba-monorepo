@@ -6,8 +6,8 @@
 //   CONTRACT_PG_URL=postgres://user:pass@host:port/postgres   reuse a server
 //   (unset)                                                    start pgvector in Docker (Testcontainers)
 //
-// contract/run.ts starts the server once and passes CONTRACT_PG_URL and
-// CONTRACT_TEMPLATE_DB to its workers.
+// contract/run.ts and test/run.ts start the server once and pass CONTRACT_PG_URL and
+// CONTRACT_TEMPLATE_DB to their workers.
 
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';

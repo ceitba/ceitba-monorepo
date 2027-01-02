@@ -16,12 +16,12 @@ export interface MapLayout {
 }
 
 export function layoutColumns(view: CareerView): MapLayout {
-  const cardW = 184
-  const cardH = 96
+  const cardW = 216
+  const cardH = 128
   const colGap = 72
   const rowGap = 16
   const pad = 16
-  const header = 56
+  const header = 68
   const maxRows = Math.max(1, ...view.columns.map((c) => c.ids.length))
   const pos = new Map<string, { x: number; y: number }>()
   const columnX: number[] = []

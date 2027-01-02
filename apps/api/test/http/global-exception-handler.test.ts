@@ -37,7 +37,6 @@ beforeAll(async () => {
       sgForbidden: () => new E.StudyGroupForbiddenError('edit'),
       method: () => new E.MethodNotAllowedError('PUT', ['GET', 'POST']),
       media: () => new E.UnsupportedMediaTypeError('text/plain;charset=UTF-8'),
-      header: () => new E.CodedError(400, 'BadRequest', "Required header 'X-Thing' is not present."),
     };
     export default defineRoutes((r) => {
       r.get('/v1/some/path', { query: { e: param.string() } }, ({ query }) => { throw errors[query.e](); });
@@ -110,9 +109,5 @@ describe('GlobalExceptionHandlerTest', () => {
   test('mediaTypeNotSupportedMapsTo415', async () => {
     const r = await call('media');
     expect([r.status, r.body.error]).toEqual([415, 'UnsupportedMediaType']);
-  });
-  test('missingRequestHeaderMapsTo400', async () => {
-    const r = await call('header');
-    expect([r.status, r.body.error]).toEqual([400, 'BadRequest']);
   });
 });

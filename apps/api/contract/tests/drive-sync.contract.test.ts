@@ -161,8 +161,6 @@ describe('DriveSyncIT', () => {
     const L = local(me);
     const info = await api.get('/v1/me/drive/info', { as: await as(me) });
     expect(info.status).toBe(200);
-    expect(info.json.botEmail).toBe('apuntes-bot@ceitba-dev.iam.gserviceaccount.com');
-    expect(info.json.consentVersion).toBe(CONSENT);
     expect(info.text).toBe(JSON.stringify({
       botEmail: 'apuntes-bot@ceitba-dev.iam.gserviceaccount.com', consentVersion: '2026-10',
       consentText: 'Al conectar esta carpeta autorizás al CEITBA a leer su contenido con una cuenta de servicio de '

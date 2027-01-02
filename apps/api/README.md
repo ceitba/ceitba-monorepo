@@ -35,7 +35,8 @@ bun --env-file=.env src/main.ts       # the app on :8080 (or: bun run dev, with 
 
 ```sh
 bun run build                         # tsc (the typecheck; there is no emit)
-bun run test                          # unit + in-process tests (test/); the DB ones start pgvector with Testcontainers
+bun run test                          # unit + in-process tests (test/), in parallel; needs Docker or CONTRACT_PG_URL
+bun run test ./test/kb-admin          # only those files
 bun contract/run.ts                   # the contract suite: black-box tests against a real server (contract/tests/)
 bun contract/run.ts career auth       # only the files whose name contains "career" or "auth"
 bun contract/coverage.ts              # every OpenAPI operation: has a handler? hit by a contract test?
@@ -131,8 +132,9 @@ bun --env-file=.env src/db/migrate.ts migrate     # or just start the app
 
 ## Deployment (VPS)
 
-Pushes to `main` that change the API run `.github/workflows/deploy.yml`: tests, then the image
-`ghcr.io/ceitba/ceitba-api` (tags `main-<sha>`, `main`, `latest`), then `api-deploy`, which copies
+Pushes to `main` that change the API run `.github/workflows/deploy.yml`: the tests and,
+beside them, the image `ghcr.io/ceitba/ceitba-api` (as `untested-<sha>`), then `api-promote` (tags `main-<sha>`, `main`,
+`latest`, only if the tests passed), then `api-deploy`, which copies
 `docker-compose.yml` and `infra/scripts/deploy-api.sh` to `~/CEITBA-API/` and `infra/caddy/{docker-compose.yml,Caddyfile}`
 to `~/infra/` (never `.env`), checks that `~/CEITBA-API/.env` satisfies the compose file, reloads Caddy and runs
 `deploy-api.sh`: a blue/green switch with no downtime (the new color must be healthy before the old one stops).

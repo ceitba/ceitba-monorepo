@@ -10,14 +10,19 @@ applies pending migrations (`src/db/migrate.ts`, Flyway-compatible).
 | Piece | Where | What it does |
 |---|---|---|
 | Two colors | `apps/api/docker-compose.yml` | Same image (`${API_IMAGE:-ghcr.io/ceitba/ceitba-api:latest}`) and env. No `container_name` and no published port (two can't share either): Caddy reaches them by service name over the `ceitba-proxy` network. Docker health check every 5s on the aggregate `/api/actuator/health` (includes the database: the deploy's gate), `stop_grace_period: 90s` |
-| Caddy | `infra/caddy/Caddyfile` (snippet `api_upstreams`) | `ceitba-api-blue:8080 ceitba-api-green:8080` with `lb_policy first` and active health checks on **readiness** (`/api/actuator/health/readiness`, every 2s, 2s timeout). Traffic goes to the first ready color; a request that can't reach an upstream is retried for up to 15s (`lb_try_duration`). A color that isn't running doesn't resolve and counts as down (Caddy logs a failed check every 2s for it: expected). Readiness rather than the aggregate: a database or disk problem shared by both colors must not take the whole API out of rotation (requests then fail fast, as before) |
+| Caddy | `infra/caddy/Caddyfile` (snippet `api_upstreams`) | `ceitba-api-blue:8080 ceitba-api-green:8080` with `lb_policy first` and active health checks on **readiness** (`/api/actuator/health/readiness`, every 2s, 2s timeout). Traffic goes to the first ready color; a request that can't reach an upstream is retried for up to 15s (`lb_try_duration`). A color that isn't running doesn't resolve and counts as down. The health checker's logger is excluded from Caddy's log (global `log default` block): it wrote a line per failed check, ~120 a minute for the idle color. Its "host is up" lines go with it, so see which color is up with `docker compose ps`; a request that finds no upstream is still logged, as a 503 error (`http.log.error`). Readiness rather than the aggregate: a database or disk problem shared by both colors must not take the whole API out of rotation (requests then fail fast, as before) |
 | Private entrance | `infra/caddy/Caddyfile` (`http://:8081`) | The same upstreams for services on `ceitba-proxy` (the MCP server: `CEITBA_API_URL=http://ceitba-caddy:8081/api`). Not published on the host. Passes the caller's `X-Forwarded-For` through, so the API still keys rate limits on the MCP user's IP |
 | Caddy reload | `infra/caddy/docker-compose.yml`, `deploy.yml` | `~/infra` is bind-mounted as a directory at `/etc/caddy`, so a new Caddyfile is visible in the container and the deploy runs `caddy reload` (no restart). An invalid file is refused and the running config stays |
+| Log rotation | `logging` in the three compose files | Caddy, both API colors and the MCP server keep at most 3 × 10 MB of `json-file` logs per container (Docker's default never rotates). Postgres, MinIO and the embeddings are left out: a changed definition makes the next deploy recreate them, which cuts the database |
 | Deploy script | `infra/scripts/deploy-api.sh` (copied to `~/CEITBA-API/deploy-api.sh`) | Picks the idle color, pulls and starts it, waits for `healthy` (timeout 300s), waits 6s for Caddy's checks, stops the old color. If the new one never gets healthy, crashes (any restart counts) or times out, it is stopped, the old one keeps serving and the job fails |
 | Drain | `src/main.ts` | On SIGTERM the server switches readiness to refusing traffic (`/actuator/health/readiness` → 503), keeps serving for `SHUTDOWN_DRAIN` (5s in compose), then stops gracefully (requests in flight finish, then the jobs and the task executor), so Caddy has moved traffic away before the listener closes |
 | Job locks | `src/jobs/joblock.ts` | Every scheduled job runs once per tick in one process, while two colors (or a Java and a Bun process, during the cutover or a rollback) are up. See below |
 
 ### The deploy, step by step
+
+The image is built while the tests run. `api-image` pushes it as `untested-<sha>`, and once `api-test` passed
+`api-promote` gives that digest its release tags: `latest` (what the VPS pulls), `main` and `main-<sha>`. A failing
+test leaves only the `untested-` tag, so a `main-<sha>` tag always passed the tests. Never deploy an `untested-` one.
 
 `deploy.yml` (`api-deploy` job) copies `infra/caddy/{docker-compose.yml,Caddyfile}` to `~/infra/` and
 `apps/api/docker-compose.yml` + `infra/scripts/deploy-api.sh` to `~/CEITBA-API/`, then on the VPS:
@@ -48,7 +53,7 @@ API is reachable only through Caddy (`curl https://ceitba.org.ar/api/actuator/he
 Memory: each color has `limits: 1G` (`API_MEMORY_LIMIT`, 256M reserved); the Bun server idles at ~100 MB and
 peaked at ~320 MB in the load test (`docs/plans/api-bun-baseline.md`). During a deploy both colors run for
 ~10–20s. The VPS has 2 vCPUs and 4 GB of RAM for everything (Postgres, MinIO, Caddy, MCP, `ceitba-embeddings`
-with a 1G limit, and the API), so keep the sum of the limits in mind before raising one.
+with a 1G limit and up to ~600 MB in use, and the API), so keep the sum of the limits in mind before raising one.
 
 ### What triggers an API deploy
 
@@ -189,8 +194,8 @@ Before merging the cutover, run `bun src/db/migrate.ts validate` against product
 
 ## Rollback
 
-Every `main` build is pushed to GHCR as `ghcr.io/ceitba/ceitba-api:main-<short sha>` (plus `main` and `latest`;
-`deploy.yml`, `docker/metadata-action`). Tags are kept until someone deletes them. To go back to an earlier image,
+Every `main` build that passed the tests is in GHCR as `ghcr.io/ceitba/ceitba-api:main-<short sha>` (plus `main` and
+`latest`; `deploy.yml`, `api-promote`). Tags are kept until someone deletes them. To go back to an earlier image,
 including the last Java one:
 
 1. Find the tag. Only pushes that change the API build an image, so not every `main` commit has one: the last
@@ -224,15 +229,13 @@ A deploy from `main` uses whatever `API_IMAGE` says, so remove the pin (and the 
 
 ## First deploy after switching to blue/green (one time)
 
-The Caddyfile keeps the pre-blue/green `ceitba-api` container as a third, last upstream, through a loopback adapter
-site (`127.0.0.1:8082`) that answers its readiness check with the old container's `/actuator/health` (it has no
-probes): while blue boots next to the old container, Caddy keeps serving from it. The script treats a running
-`ceitba-api` as the old color, then stops and removes it. The legacy Java container has no `JobLock`, so a job firing during
-that overlap can run twice (this deploy only). Also on this deploy only, Caddy's container is recreated once (its
-volume changes from the single Caddyfile to the directory): a ~1–2s cut of the whole site.
+Done on 2026-10-11: that deploy moved traffic from the pre-blue/green `ceitba-api` container to blue, then stopped and
+removed it. For that deploy the Caddyfile kept the old container as a third, last upstream (`127.0.0.1:8082`, a
+loopback adapter site); the fallback is gone since, so Caddy no longer routes to a container named `ceitba-api`. The
+script still treats a running one as the old color and removes it. The legacy Java container had no `JobLock`, so a job
+firing during that overlap could run twice (that deploy only). Also on that deploy only, Caddy's container was recreated
+once (its volume changed from the single Caddyfile to the directory): a ~1–2s cut of the whole site.
 
 The MCP server deploys after the API in the same push, now pointed at `ceitba-caddy:8081`. **Before merging**, update
 or remove `CEITBA_API_URL` in `~/CEITBA-MCP/.env` if it still says `http://ceitba-api:8080/api` (the old example
 value): that name stops resolving once the old container is removed.
-
-Next release (contract): remove the `127.0.0.1:8082` upstream and its site from the Caddyfile.

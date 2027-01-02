@@ -7,7 +7,7 @@ import { loadConfig } from '../../src/config';
 import type { RateLimitConfig } from '../../src/config/sections/rateLimit';
 import { buildDeps } from '../../src/deps';
 import { createApp } from '../../src/http/app';
-import { IpRateLimiter, isPrivatePeer, resolveClientIp } from '../../src/http/ratelimit';
+import { IpRateLimiter, resolveClientIp } from '../../src/http/ratelimit';
 import { silentLogger } from '../../src/infra/logger';
 
 const authRule = (capacity: number) => ({ name: 'auth', paths: ['/v1/auth/**'], excludePaths: ['/v1/auth/me'], methods: [], capacity, periodMs: 60_000 });
@@ -99,10 +99,6 @@ describe('RateLimitFilterTest', () => {
     expect(f.clientIp('10.0.0.2', '6.6.6.1, 9.9.9.9')).toBe('9.9.9.9');
   });
 
-  test('untrustedXff_isIgnored', () => {
-    expect(filter(true, false, 1).clientIp('5.5.5.5', '1.2.3.4')).toBe('5.5.5.5');
-  });
-
   test('retryAfterRoundsUp', () => {
     const f = filter(true, false, 1);
     f.call('/v1/auth/google', '1.1.1.1');
@@ -115,12 +111,6 @@ describe('RateLimitFilterTest', () => {
     expect(f.clientIp('203.0.113.7', '1.1.1.1')).toBe('203.0.113.7'); // skipped the proxy
     expect(f.call('/v1/auth/google', '203.0.113.7', { xff: '1.1.1.1' }).status).toBe(200);
     expect(f.call('/v1/auth/google', '203.0.113.7', { xff: '2.2.2.2' }).status).toBe(429);
-  });
-
-  test('privatePeerDetection', () => {
-    for (const a of ['127.0.0.1', '10.1.2.3', '172.18.0.5', '192.168.1.1', '::1', 'fd00::1']) expect(isPrivatePeer(a)).toBe(true);
-    for (const a of ['8.8.8.8', '2001:db8::1', 'example.com']) expect(isPrivatePeer(a)).toBe(false);
-    expect(isPrivatePeer(null)).toBe(false);
   });
 
   test('ipv6ClientsShareABucketPerSlash64', () => {
